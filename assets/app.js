@@ -2,9 +2,9 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem('rev:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},raw(k,v){try{localStorage.setItem('rev:'+k,JSON.stringify(v))}catch(e){}},set(k,v){if(!LOCAL.has(k)&&!UNION.has(k)){const t=store.get('times',{}),a=split(k,store.get(k,null)),b=split(k,v);for(const e of new Set([...Object.keys(a),...Object.keys(b)]))if(JSON.stringify(a[e])!==JSON.stringify(b[e]))t[k+'/'+e]=Date.now();store.raw('times',t)}store.raw(k,v);if(!LOCAL.has(k))later()}};
 // these stay on this device, everything else can be synced
-const LOCAL=new Set(['theme','link','last','times','marks','out','saved']),UNION=new Set(['pts','log']);
+const LOCAL=new Set(['theme','fs','link','last','times','marks','out','saved']),UNION=new Set(['pts','log']);
 // each tick, moved day or typed time has its own change time, so devices that are open together never undo each other
-const SETS=/^(fin|\w+:done)$/,MAPS=new Set(['when','mins','from','wrong','best','expect','aim','days']);
+const SETS=/^(fin|\w+:done)$/,MAPS=new Set(['when','mins','from','wrong','best','expect','aim','days','notes']);
 const split=(k,v)=>SETS.test(k)?Object.fromEntries((v??[]).map(x=>[x,1])):MAPS.has(k)?v??{}:{'':v},join=(k,o)=>SETS.test(k)?Object.keys(o):MAPS.has(k)?o:o['']??null;
 const COURSE=document.body.dataset.course;
 // wide formulas: split at top-level \quad so the parts wrap on a phone
@@ -46,6 +46,10 @@ function points(n,c,why,say=true){const p=store.get('pts',[]),t=Math.max(Date.no
 function streak(){const d=new Set([...store.get('log',[]).map(x=>DAY(new Date(x[1]))),...store.get('pts',[]).map(x=>DAY(new Date(x[0])))]),x=new Date();x.setHours(12);if(!d.has(DAY(x)))x.setDate(x.getDate()-1);let n=0;while(d.has(DAY(x))){n++;x.setDate(x.getDate()-1)}return n}
 // ---------------------------------------------------------------- the plan: which session is on which day
 const SES=PLAN.s,DATES=PLAN.days.map(d=>d[0]),INFO=Object.fromEntries(PLAN.days.map(d=>[d[0],d]));
+// a new plan: days, start times and lengths moved in the old one no longer fit it, so they are cleared once on each device
+function newPlan(){const was=store.get('planv',null);if(was!==PLAN.v){if(was!==null||store.get('days',null)||Object.keys(store.get('when',{})).length){store.set('days',null);store.set('when',{});store.set('mins',{});addEventListener('DOMContentLoaded',()=>toast('Your study plan is new. Days and times you moved in the old plan were cleared.'))}store.set('planv',PLAN.v)}}
+/** Where a session stands in its subject, in plan order: 3 of 16. */
+const ORD=(()=>{const n={},o={};for(const[,,ids]of PLAN.days)for(const i of ids){const c=SES[i][0];n[c]=(n[c]||0)+1;o[i]=n[c]}return{o,n}})();
 function days(){const mine=store.get('days',null),seen=new Set(),o=Object.fromEntries(DATES.map(d=>[d,[]]));
  if(mine)for(const d of DATES)for(const i of mine[d]??[])if(SES[i]&&!seen.has(i)){seen.add(i);o[d].push(i)}
  for(const[d,,ids]of PLAN.days)for(const i of ids)if(!seen.has(i))o[d].push(i);return o}
@@ -154,7 +158,24 @@ document.addEventListener('answered',e=>{const q=e.target.dataset?.q;if(!q)retur
  if(!e.detail)w[q]=0;else{if(q in w&&++w[q]>=2)delete w[q];points(2,e.target.dataset.c,'q:'+q,false)}store.set('wrong',w)});
 addEventListener('storage',e=>{if(e.key==='rev:run')clock();if(e.key?.startsWith('rev:'))changed()});
 for(const b of $$('[data-subs]'))b.onclick=()=>$('#subs').showModal();
-chip();clock();addEventListener('load',()=>sync());
+newPlan();chip();clock();addEventListener('load',()=>sync());
+// ---------------------------------------------------------------- text size, videos, shortcuts, back to top
+const SIZES=['','112.5%','125%'];
+for(const b of $$('[data-size-btn]'))b.onclick=()=>{const r=document.documentElement,i=(SIZES.indexOf(r.style.fontSize)+1)%SIZES.length;r.style.fontSize=SIZES[i];try{localStorage.setItem('rev:fs',SIZES[i])}catch(e){}toast(['Normal text','Bigger text','Biggest text'][i])};
+const seenV=()=>new Set(store.get('vids:done',[]));
+function markV(id,on){const s=seenV();on?s.add(id):s.delete(id);store.set('vids:done',[...s]);paintV();changed()}
+function paintV(){const s=seenV();for(const a of $$('[data-yt]'))a.classList.toggle('seen',s.has(a.dataset.yt))}
+/** Plays a video in the page. youtube-nocookie keeps YouTube from saving cookies until it plays. */
+function playVid(id,title,by){const on=seenV().has(id),f=h('iframe',{src:`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`,title:title||'Video',allow:'autoplay; encrypted-media; picture-in-picture; fullscreen',allowfullscreen:true});
+ const d=modal('vplay',h('div',{class:'vf'},f),h('h2',{},title||'Video'),by?h('p',{class:'hint'},by):'',h('div',{class:'row'},h('button',{type:'button',class:on?'ghost':'big',onclick:()=>{markV(id,!on);d.close();toast(on?'Marked as not watched':'Marked as watched')}},on?'Not watched yet':'I watched it'),h('a',{class:'ghost',href:'https://www.youtube.com/watch?v='+id,target:'_blank',rel:'noopener'},'Open on YouTube'),h('button',{type:'button',class:'link',onclick:()=>d.close()},'Close')))}
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-yt]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();const c=a.closest('.vid');playVid(a.dataset.yt,c?$('b',c).textContent:a.title||a.textContent,c?$('small',c).textContent:a.dataset.by||a.nextElementSibling?.textContent)});
+document.addEventListener('rev',paintV);paintV();
+addEventListener('keydown',e=>{const el=document.activeElement;if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(el.tagName)||el.closest?.('.tw,pre,.cal')||$('dialog[open]'))return;
+ if(e.key==='?'){e.preventDefault();const d=modal('keys',h('h2',{},'Keyboard shortcuts'),h('ul',{class:'keys'},[['/','Search'],['← →','Page before, next page'],['T','Light or dark'],['?','This list']].map(([k,v])=>h('li',{},h('kbd',{},k),h('span',{},v)))),h('div',{class:'row'},h('button',{type:'button',class:'big',onclick:()=>d.close()},'Close')));return}
+ if(e.key==='t'||e.key==='T'){$('[data-theme-btn]')?.click();return}
+ if(COURSE&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const a=$(`main>article:not([hidden]) .pn a.${e.key==='ArrowLeft'?'prev':'next'}`);if(a){e.preventDefault();location.hash=a.hash}}});
+{const t=h('button',{type:'button',class:'totop','aria-label':'Back to top',hidden:true,onclick:()=>{scrollTo({top:0});$('main')?.focus({preventScroll:true})}},'↑ Top'),bar=COURSE?h('div',{class:'readbar','aria-hidden':'true'}):null;document.body.append(t);if(bar)document.body.append(bar);let raf=0;
+ addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;t.hidden=scrollY<900;if(bar){const H=document.documentElement.scrollHeight-innerHeight;bar.style.transform=`scaleX(${H>0?Math.min(1,scrollY/H):0})`}})},{passive:true})}
 // continue where you stopped
 {const l=store.get('last',null),a=$('[data-resume]');if(a&&l&&NAMES[l[0]]){a.hidden=false;a.href=l[0]+'.html#'+l[1];a.textContent='Continue: '+l[2]}}
 // course pages
@@ -189,5 +210,7 @@ if(COURSE){
   const s=e.target.closest('[data-sols]');if(s){const on=s.getAttribute('aria-pressed')!=='true';s.setAttribute('aria-pressed',on);s.textContent=on?'Close all solutions':'Open all solutions';for(const d of $$('.sol',s.closest('article')))d.open=on}
  });
  addEventListener('hashchange',route);
- addEventListener('DOMContentLoaded',()=>{for(const m of $$('.side .m'))math(m.parentNode);paint();route()});
+ addEventListener('DOMContentLoaded',()=>{for(const m of $$('.side .m'))math(m.parentNode);
+  for(const a of $$('main>article')){const nx=$('.pn a.next',a),cb=$('input[data-done]',a);if(nx&&cb)$('.pn',a).before(h('p',{class:'dnx'},h('button',{type:'button',class:'big',onclick:()=>{if(!cb.checked){cb.checked=true;cb.dispatchEvent(new Event('change'))}location.hash=nx.hash}},'Done, next page')))}
+  paint();route()});
 }
