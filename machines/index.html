@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ESE551 machines revision</title>
+<meta name="claude:search" content="Exam revision site for ESE551 synchronous and DC machines. Explains Lectures 6 and 7 with interactive drawings, solves Sheet 9 step by step, and has a rules sheet, six minigames and a marked 10-mark quiz. White pages with teal bands and one colour per electrical quantity. Also a study guide or cheat sheet for alternators, motors, phasors and power flow.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Saira+Semi+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<nav aria-label="Sections"><div class="wrap">
+<a href="#start">Start</a><a href="#synchronous">Synchronous</a><a href="#dc">DC machine</a><a href="#sheet">Sheet 9</a><a href="#rules">Rules</a><a href="#games">Games</a><a href="#quiz">Quiz</a><a href="last-minute.html">Last minute check</a>
+</div></nav>
+<main>
+
+<!-- ================= START ================= -->
+<section class="view" id="start">
+<div class="enamel band"><div class="wrap two mid">
+  <div>
+    <h1>Synchronous and DC machines, from the first slide to a marked quiz</h1>
+    <p>ESE551 Lectures 6 and 7 plus Sheet 9. Start with this machine: the rotor and the stator field always turn at the same speed. The only thing that changes is the angle between them.</p>
+    <div class="ctl"><label for="h-d">Turn the rotor ahead of the field, or let it fall behind</label><output id="h-do"></output><input type="range" id="h-d" min="-90" max="90" value="37"></div>
+    <div class="read" id="h-read"></div>
+    <p id="h-say"></p>
+    <button class="alt" id="h-pause">Pause the machine</button>
+  </div>
+  <figure><svg id="heroM" viewBox="0 0 440 440" role="img" aria-label="Cross-section of a synchronous machine with the rotor turning at the same speed as the stator field"></svg><figcaption>Blue arrow: the rotating stator field. Red and blue poles: the rotor. Magenta wedge: the angle δ.</figcaption></figure>
+</div></div>
+
+<div class="band"><div class="wrap two">
+  <div>
+    <h2>Tonight's plan</h2>
+    <p>About three hours, then 15 minutes in the morning. Solve on paper first and check here second. Your ticks are saved in this browser.</p>
+    <ul class="plan" id="plan"></ul>
+  </div>
+  <div>
+    <h2>One colour per quantity</h2>
+    <p>Equations, circuits and drawings all use the same colours, so you can see where each number goes.</p>
+    <ul class="where" style="font-size:18px">
+      <li><b class="qv">Blue</b>: terminal voltage <span class="m">\Vt</span></li>
+      <li><b class="qe">Red</b>: induced emf <span class="m">\Ef</span> or <span class="m">\Ea</span></li>
+      <li><b class="qi">Amber</b>: currents <span class="m">\Ia,\ \It,\ \Ifd</span></li>
+      <li><b class="qa">Magenta</b>: angles <span class="m">\dl</span> and <span class="m">\tht</span></li>
+      <li><b class="qp">Teal</b>: power and torque <span class="m">\Pd,\ \Td</span></li>
+    </ul>
+    <h3 style="margin-top:28px">Where the marks go missing</h3>
+    <div class="note trap"><b>Wrong sign</b><p>Generator is plus, motor is minus. Decide it before you write anything else.</p></div>
+    <div class="note trap"><b>Line voltage where phase voltage belongs</b><p>Divide by <span class="m">\sqrt3</span> everywhere except in <span class="m">\Ia = S_r/(\sqrt3\,\VL)</span>.</p></div>
+    <div class="note trap"><b>rpm inside a torque equation</b><p>Convert first: <span class="m">\omega = 2\pi n/60</span>.</p></div>
+    <div class="note slide"><b>Three slide results don't match the circuit equations</b><p>Read <a href="#slide-checks">the slide checks</a> tonight, while you can still ask your lecturer or TA.</p></div>
+  </div>
+</div></div>
+</section>
+
+<!-- ================= SYNCHRONOUS ================= -->
+<section class="view" id="synchronous" hidden>
+<div class="enamel top"><div class="wrap">
+  <h1>Synchronous machine</h1>
+  <p>Lecture 6. The stator carries three-phase AC, the rotor carries DC, and both fields lock together at one speed.</p>
+  <div class="toc"><a href="#sm-use">What it is for</a><a href="#sm-turn">How it turns</a><a href="#sm-rotor">Rotor types</a><a href="#sm-circuit">Equivalent circuit</a><a href="#sm-phasor">Phasor lab</a><a href="#sm-volt">Line or phase</a><a href="#sm-power">Power flow</a><a href="#sm-curve">Power angle</a><a href="#sm-ex">Worked examples</a></div>
+</div></div>
+
+<div class="band" id="sm-use"><div class="wrap two mid">
+  <div>
+    <h2>Mostly a generator, sometimes a very steady motor</h2>
+    <p>Synchronous machines (SMs) are used mainly to <b>generate</b> electrical power. In that role they are called <b>synchronous generators</b> or <b>synchronous alternators</b>. If a question says "alternator", it means generator.</p>
+    <ul>
+      <li>They are usually large: several MVA, feeding from nuclear, hydro or thermal power stations.</li>
+      <li>They also run as <b>motors</b> where constant speed is required, such as pumps.</li>
+      <li>There are two mechanical parts: the <b>stator</b> (also called the armature) and the <b>rotor</b>.</li>
+      <li>The machine is <b>doubly excited</b>, because each part gets its own electrical supply.</li>
+    </ul>
+  </div>
+  <figure><svg data-fig="size" viewBox="0 0 440 280" role="img" aria-label="A large stator ring with a person standing inside it"></svg><figcaption>The stator of a power-station machine is big enough for a person to fit inside.</figcaption></figure>
+</div></div>
+
+<div class="band tint" id="sm-turn"><div class="wrap">
+  <h2>Rotor and field turn at exactly the same speed</h2>
+  <div class="two mid">
+  <div>
+    <ol>
+      <li>Three-phase AC in the <b>stator</b> winding makes a magnetic field that rotates at <span class="m">n_s</span>.</li>
+      <li>DC in the <b>rotor</b> winding makes the rotor an electromagnet with a fixed N and S pole.</li>
+      <li>The flux in the air gap is the sum of the stator flux and the rotor flux.</li>
+      <li>The rotor poles lock onto the rotating field, so the rotor turns at the same speed. There is <b>no slip</b>.</li>
+    </ol>
+    <div class="eq">n_s = n_r = \dfrac{120\,f_s}{p} \qquad \omega_s = \dfrac{2\pi n_s}{60}</div>
+    <ul class="where"><li><span class="m">n_s, n_r</span>: field and rotor speed (rpm)</li><li><span class="m">f_s</span>: supply frequency (Hz)</li><li><span class="m">p</span>: number of poles</li><li><span class="m">\omega_s</span>: speed in rad/s</li></ul>
+  </div>
+  <figure><svg data-fig="feeds" viewBox="0 0 460 320" role="img" aria-label="Stator fed by three-phase AC and rotor fed by DC"></svg><figcaption>Two supplies: three-phase AC into the stator, DC into the rotor.</figcaption></figure>
+  </div>
+  <div class="two" style="margin-top:30px">
+    <div>
+      <h3>Speed calculator</h3>
+      <div class="row"><span class="seg" id="sp-f"><button data-v="50">50 Hz</button><button data-v="60" aria-pressed="true">60 Hz</button></span></div>
+      <div class="ctl"><label for="sp-p">Poles (always even)</label><output id="sp-po"></output><input type="range" id="sp-p" min="2" max="50" step="2" value="6"></div>
+      <div class="read" id="sp-read"></div>
+      <div class="note tip"><b>It works backwards too</b><p>Sheet 9 gives 60 Hz and 1200 rpm. That means <span class="m">p = 120\times60/1200 = 6</span> poles.</p></div>
+    </div>
+    <div>
+      <h3>Compared with an induction machine</h3>
+      <table class="stack"><thead><tr><th></th><th>Synchronous</th><th>Induction</th></tr></thead><tbody>
+        <tr><th>Rotor current</th><td>Fed from a DC supply</td><td>Induced by the stator field</td></tr>
+        <tr><th>Speed</th><td>Exactly <span class="m">n_s</span></td><td>Below <span class="m">n_s</span>, there is slip</td></tr>
+        <tr><th>Excitation</th><td>Doubly excited</td><td>Stator supply only</td></tr>
+        <tr><th>Power factor</th><td>Lagging or leading, set by the rotor excitation current</td><td>Mostly lagging</td></tr>
+      </tbody></table>
+      <div class="note idea"><b>Likely theory question</b><p>"How is the power factor of a synchronous machine controlled?" By changing the <b>rotor (DC) excitation current</b>.</p></div>
+    </div>
+  </div>
+</div></div>
+
+<div class="band" id="sm-rotor"><div class="wrap">
+  <h2>Two rotor shapes, told apart by the air gap</h2>
+  <div class="two">
+    <figure><svg data-fig="cyl" viewBox="0 0 400 356" role="img" aria-label="Cylindrical rotor with uniform air gap"></svg><h3>Cylindrical rotor</h3><p>One <b>distributed</b> winding spread around slots in a smooth cylinder. The air gap to the stator is <b>uniform</b>.</p></figure>
+    <figure><svg data-fig="sal" viewBox="0 0 400 356" role="img" aria-label="Salient rotor with non-uniform air gap"></svg><h3>Salient rotor</h3><p><b>Concentrated</b> windings wrapped on poles that stick out. The air gap is <b>non-uniform</b>. It can have as many as 50 poles.</p></figure>
+  </div>
+  <div class="note tip"><b>Memory hook</b><p>Salient means "sticking out". Poles that stick out make an uneven gap, and each one carries its own concentrated coil. As background beyond the slides: smooth rotors suit fast steam turbines with 2 or 4 poles, and many-pole salient rotors suit slow hydro turbines.</p></div>
+</div></div>
+
+<div class="band tint" id="sm-circuit"><div class="wrap">
+  <h2>The whole machine becomes one source and one reactance</h2>
+  <div class="two">
+    <div>
+      <div class="row"><span class="seg" id="ec-mode"><button data-v="gen" aria-pressed="true">Generator</button><button data-v="mot">Motor</button></span></div>
+      <figure><svg id="ecSvg" viewBox="0 0 470 270" role="img" aria-label="Per-phase equivalent circuit of a synchronous machine"></svg><figcaption>Per-phase equivalent circuit. Switch the mode and watch the current reverse.</figcaption></figure>
+    </div>
+    <div>
+      <div class="eq" id="ec-eq"></div>
+      <p id="ec-say"></p>
+      <ul>
+        <li><span class="m">\Ef</span>: induced emf, also called <b>excitation voltage</b>. The rotor's DC field creates it.</li>
+        <li><span class="m">\Vt</span>: terminal voltage per phase.</li>
+        <li><span class="m">\Ia</span>: armature (stator) current.</li>
+        <li><span class="m">R_a</span>: armature or <b>effective resistance</b>. It includes the effect of the operating temperature caused by the AC flowing in the winding. It is usually neglected.</li>
+        <li><span class="m">X_s</span>: <b>synchronous reactance</b>. It covers all the flux effects of the armature current, both magnetizing and leakage.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note idea"><b>Why the sign flips</b><p>In a generator, the emf pushes current out, so it must exceed the terminal voltage by the drop: <span class="m">\Ef=\Vt+j\Ia X_s</span>. In a motor, the supply pushes current in, so the emf is what remains after the drop: <span class="m">\Ef=\Vt-j\Ia X_s</span>. These are phasor sums, so the magnitudes alone may not follow the same order.</p></div>
+</div></div>
+
+<div class="band" id="sm-phasor"><div class="wrap">
+  <h2>Phasor lab: change the current, watch the emf move</h2>
+  <p>Every synchronous problem is this triangle. <span class="m">\Vt</span> lies flat at 0°. The <span class="m">j\Ia X_s</span> drop is always 90° ahead of <span class="m">\Ia</span>. The arrow that closes the triangle is <span class="m">\Ef</span>.</p>
+  <div class="chips" id="ph-pre"></div>
+  <div class="two">
+    <figure><svg id="phSvg" viewBox="0 0 470 350" role="img" aria-label="Phasor diagram"></svg></figure>
+    <div>
+      <div class="row"><span class="seg" id="ph-mode"><button data-v="gen" aria-pressed="true">Generator</button><button data-v="mot">Motor</button></span></div>
+      <div class="ctl"><label for="ph-i">Armature current</label><output id="ph-io"></output><input type="range" id="ph-i" min="0" max="150" step="0.5" value="100"></div>
+      <div class="ctl"><label for="ph-t">Angle of the current from the voltage</label><output id="ph-to"></output><input type="range" id="ph-t" min="-90" max="90" step="0.5" value="37"></div>
+      <div class="read" id="ph-read"></div>
+      <p id="ph-say"></p>
+    </div>
+  </div>
+  <div class="note tip"><b>What to notice</b><p>Generator: a lagging load needs <b>more</b> excitation and a leading load needs less. Motor: it is the other way round, so an <b>overexcited motor draws leading current</b>. This is the slide's statement that the rotor excitation controls the power factor.</p></div>
+</div></div>
+
+<div class="band tint" id="sm-volt"><div class="wrap">
+  <h2>Line or phase voltage: one exception to remember</h2>
+  <div class="two">
+    <div>
+      <p>A rating such as "440 V" or "13.2 kV" is always the <b>line</b> voltage. The equivalent circuit is <b>per phase</b>, so it needs the phase voltage.</p>
+      <div class="eq">\text{Y: } \Vt = \dfrac{\VL}{\sqrt3} \qquad \Delta\text{: } \Vt = \VL</div>
+      <p>The lecture and the sheet solve everything as Y. Use Y unless the question says Δ.</p>
+    </div>
+    <div>
+      <div class="eq">\Ia = \dfrac{S_r}{\sqrt3\,\VL}</div>
+      <div class="note trap"><b>The only case where the voltage goes in as it is</b><p>In the rated-current equation, put in the nameplate voltage directly, for Y or Δ. Dividing by <span class="m">\sqrt3</span> again is the most common slip on this topic.</p></div>
+    </div>
+  </div>
+  <table class="stack"><thead><tr><th>Equation</th><th>Voltage to use</th><th>For a 440 V machine (Y)</th></tr></thead><tbody>
+    <tr><td><span class="m">\Ia = S_r/(\sqrt3\,\VL)</span></td><td>Line, as given</td><td>440 V</td></tr>
+    <tr><td><span class="m">\Ef = \Vt \pm j\Ia X_s</span></td><td>Phase</td><td>254.03 V</td></tr>
+    <tr><td><span class="m">\Pe = 3\,\Vt\,\Ia\cos\tht</span></td><td>Phase</td><td>254.03 V</td></tr>
+    <tr><td><span class="m">\Pd = 3\,\Ef\Vt\sin\dl/X_s</span></td><td>Phase, for both voltages</td><td>254.03 V</td></tr>
+  </tbody></table>
+</div></div>
+
+<div class="band" id="sm-power"><div class="wrap">
+  <h2>Power flows the same path in both directions</h2>
+  <div class="two">
+    <div>
+      <div class="row"><span class="seg" id="pf-mode"><button data-v="mot" aria-pressed="true">Motor</button><button data-v="gen">Generator</button></span></div>
+      <figure><svg id="pfSm" viewBox="0 0 470 250" role="img" aria-label="Power flow of a synchronous machine"></svg><figcaption>Copper loss is always on the electrical side. Rotational loss is always on the shaft side.</figcaption></figure>
+    </div>
+    <div>
+      <div class="eq">\Pe = 3\,\Vt\,\Ia\cos\tht</div>
+      <p>Electrical power. It is the <b>input</b> of a motor and the <b>output</b> of a generator.</p>
+      <div class="eq">\Pm = \Pd \mp \Prot \qquad \Td=\dfrac{\Pd}{\omega_s} \qquad \Tm=\dfrac{\Pm}{\omega_s}</div>
+      <p>Mechanical power. <b>Plus</b> for a generator, because the shaft must also feed the friction. <b>Minus</b> for a motor, because friction takes its share before the load.</p>
+      <div class="eq">\Pcu = 3\Ia^2R_a \qquad P_{loss} = 3\Ia^2R_a+\Prot</div>
+      <div class="eq">\eta = \dfrac{\Pout}{\Pin}</div>
+    </div>
+  </div>
+  <div class="note tip"><b>When data is missing</b><p>No <span class="m">R_a</span> given means no copper loss. No rotational loss given means <span class="m">\Pm=\Pd</span>. Write that sentence in your answer, as the lecture does.</p></div>
+</div></div>
+
+<div class="band tint" id="sm-curve"><div class="wrap">
+  <h2>More load means a bigger angle, until 90°</h2>
+  <div class="two">
+    <div>
+      <figure><svg id="paSvg" viewBox="0 0 470 310" role="img" aria-label="Developed power against power angle"></svg></figure>
+      <div class="chips" id="pa-pre"></div>
+      <div class="ctl"><label for="pa-e">Excitation voltage</label><output id="pa-eo"></output><input type="range" id="pa-e" min="150" max="700" step="1" value="553"></div>
+      <div class="ctl"><label for="pa-p">Load power</label><output id="pa-po"></output><input type="range" id="pa-p" min="0" max="10" step="0.01" value="5"></div>
+    </div>
+    <div>
+      <div class="eq">\Pd=\dfrac{3\,\Ef\,\Vt}{X_s}\sin\dl</div>
+      <p id="pa-say"></p>
+      <ul>
+        <li><span class="m">\dl</span> is the <b>power angle</b>, between <span class="m">\Vt</span> and <span class="m">\Ef</span>.</li>
+        <li><span class="m">\tht</span> is the <b>power factor angle</b>, between <span class="m">\Vt</span> and <span class="m">\Ia</span>. Don't mix them.</li>
+        <li><b>Maximum power or torque</b>: set <span class="m">\sin\dl=1</span>, so <span class="m">\dl=90^\circ</span>.</li>
+        <li><b>Minimum excitation</b> for a given power: also <span class="m">\sin\dl=1</span>. Lower the excitation slider until the top of the curve just touches the load line, and you have solved Sheet 9 question 3.</li>
+      </ul>
+    </div>
+  </div>
+</div></div>
+
+<div class="band" id="sm-ex"><div class="wrap">
+  <h2>Lecture 6 worked examples</h2>
+  <article class="prob" id="sm-ex1">
+    <h3>Example 1: excitation voltage of an alternator</h3>
+    <dl class="plate"><div><dt>Phases</dt><dd>3</dd></div><div><dt>Rating</dt><dd>1732 kVA</dd></div><div><dt>Line voltage</dt><dd>10 kV</dd></div><div><dt>Frequency</dt><dd>60 Hz</dd></div><div><dt>X<sub>s</sub></dt><dd>20 Ω</dd></div><div><dt>Power factor</dt><dd>Unity</dd></div></dl>
+    <p>The effective resistance is neglected. At rated output, find the excitation voltage and the power angle.</p>
+    <ol class="steps">
+      <li>"Alternator" means generator, so the sign is <b>plus</b>. Unity power factor means <span class="m">\tht=0^\circ</span>.</li>
+      <li>Rated current, with the line voltage as it is:<div class="eq">\Ia=\dfrac{S_r}{\sqrt3\,\VL}=\dfrac{1732000}{\sqrt3\times10000}=100\angle0^\circ\ \text{A}</div></li>
+      <li>Phase voltage and reactance drop. Multiplying by <span class="m">j</span> adds 90°:<div class="eq">\Vt=\dfrac{10000}{\sqrt3}=5773.5\ \text{V}</div><div class="eq">j\Ia X_s = 100\angle0^\circ\times20\angle90^\circ=2000\angle90^\circ=j2000\ \text{V}</div></li>
+      <li>Add them and convert to polar:<div class="eq res">\Ef=5773.5+j2000=6110.1\angle19.11^\circ\ \text{V}</div>So the power angle is <span class="m">\dl=19.11^\circ</span>.</li>
+    </ol>
+  </article>
+  <article class="prob" id="sm-ex2">
+    <h3>Example 2: the same machine as a motor</h3>
+    <dl class="plate"><div><dt>Supply</dt><dd>440 V</dd></div><div><dt>Frequency</dt><dd>60 Hz</dd></div><div><dt>Poles</dt><dd>2</dd></div><div><dt>|E<sub>f</sub>|</dt><dd>6110.1 V</dd></div><div><dt>X<sub>s</sub></dt><dd>20 Ω</dd></div><div><dt>Mechanical power</dt><dd>10 kW</dd></div></dl>
+    <p>Find (a) the new power angle, (b) the stator current and power factor, (c) the maximum developed power and torque.</p>
+    <ol class="steps">
+      <li><b>(a)</b> "Same excitation" means <span class="m">|\Ef|</span> stays at 6110.1 V. The angle does change. No rotational loss is given, so <span class="m">\Pd=\Pm=10</span> kW.<div class="eq">10000=\dfrac{3\times6110.1\times(440/\sqrt3)}{20}\sin\dl</div><div class="eq res">\dl=2.46^\circ</div></li>
+      <li><b>(b)</b> Motor, so rearrange <span class="m">\Ef=\Vt-j\Ia X_s</span>. In a motor the rotor lags, so <span class="m">\Ef</span> sits at <b>minus</b> 2.46°:<div class="eq">\Ia=\dfrac{\Vt-\Ef}{jX_s}=\dfrac{254.03-6110.1\angle{-2.46^\circ}}{20\angle90^\circ}</div><div class="eq">=\dfrac{-5850.4+j262.3}{20\angle90^\circ}=\dfrac{5856.3\angle177.43^\circ}{20\angle90^\circ}</div><div class="eq res">\Ia=292.82\angle87.43^\circ\ \text{A},\quad \cos\tht=0.045\ \text{leading}</div>
+      <div class="note slide"><b>Slide check: slide 13 says "0.04 lagging"</b><p>The size of the current (292.82 A) and of the power factor are right. The word is not. The slide puts <span class="m">\Ef</span> at +2.46° and then loses 180° when it converts <span class="m">-5850-j262</span> to polar: the calculator's <span class="m">\tan^{-1}</span> gives 2.57°, but that point is in the third quadrant.</p><p>You can prove it by putting each answer back into <span class="m">\Vt-j\Ia X_s</span>. With −87.43° you get 5602.6 V. With +87.43° you get 6110.2 V, the excitation you started from. An overexcited motor also has to be leading.</p><p>If the marking follows the slide, it may expect "lagging". Ask tonight if you can. If not, write leading and show the check line.</p></div></li>
+      <li><b>(c)</b> Maximum power is at <span class="m">\sin\dl=1</span>:<div class="eq res">P_{d,max}=\dfrac{3\times6110.1\times(440/\sqrt3)}{20}=232.83\ \text{kW}</div><div class="eq">n_s=\dfrac{120\times60}{2}=3600\ \text{rpm},\quad \omega_s=\dfrac{2\pi\times3600}{60}=377\ \text{rad/s}</div><div class="eq res">T_{d,max}=\dfrac{232830}{377}=617.6\ \text{N·m}</div></li>
+    </ol>
+  </article>
+</div></div>
+</section>
+
+<!-- ================= DC ================= -->
+<section class="view" id="dc" hidden>
+<div class="enamel top"><div class="wrap">
+  <h1>DC machine</h1>
+  <p>Lecture 7. No phasors, no √3. One loop equation, one power chain and three ways to connect the field.</p>
+  <div class="toc"><a href="#dc-why">Two principles</a><a href="#dc-parts">Parts</a><a href="#dc-comm">Commutator</a><a href="#dc-wind">Windings</a><a href="#dc-eq">Equations</a><a href="#dc-types">Three connections</a><a href="#dc-power">Power flow</a><a href="#dc-ex">Worked examples</a><a href="#dc-course">Course summary</a></div>
+</div></div>
+
+<div class="band" id="dc-why"><div class="wrap">
+  <h2>One machine, two physical effects</h2>
+  <p>Light bulbs and heaters need energy in <b>electrical</b> form. Fans and mills need it in <b>mechanical</b> form. An electric machine is the <b>converter</b> between the two, by electromechanical energy conversion. If the electrical side is DC, it is a DC machine.</p>
+  <div class="two">
+    <div>
+      <h3>Generator: mechanical to electrical</h3>
+      <figure><svg id="fxG" viewBox="0 0 460 240" role="img" aria-label="Moving a wire between magnet poles deflects a voltmeter"></svg></figure>
+      <div class="row"><button data-fx="gu">Push the wire up</button><button data-fx="gd">Push it down</button></div>
+      <p>When a conductor <b>moves</b> in a magnetic field, a <b>voltage is induced</b> in it.</p>
+    </div>
+    <div>
+      <h3>Motor: electrical to mechanical</h3>
+      <figure><svg id="fxM" viewBox="0 0 460 240" role="img" aria-label="Passing current through a wire between magnet poles makes it move"></svg></figure>
+      <div class="row"><button data-fx="mu">Current out of the page</button><button data-fx="md">Current into the page</button></div>
+      <p>When a conductor <b>carries current</b> in a magnetic field, it feels a <b>mechanical force</b>.</p>
+    </div>
+  </div>
+</div></div>
+
+<div class="band tint" id="dc-parts"><div class="wrap two mid">
+  <div>
+    <h2>Five parts to name</h2>
+    <p>Tap a part to find it in the drawing.</p>
+    <div class="chips" id="pt-btn"></div>
+    <div class="note idea" id="pt-say" aria-live="polite"></div>
+    <div class="note slide"><b>Slide check: where is the armature?</b><p>Slide 5 writes "stator/armature", which is right for a synchronous machine. In a DC machine the armature winding is on the <b>rotor</b> and the field is on the <b>stator</b>. Slides 6 and 10 show it this way. The last line of slide 5, about a three-phase stator and a DC rotor, describes the synchronous machine.</p></div>
+  </div>
+  <figure><svg id="ptSvg" viewBox="0 0 470 340" role="img" aria-label="Side view of a DC machine"></svg></figure>
+</div></div>
+
+<div class="band" id="dc-comm"><div class="wrap">
+  <h2>The coil makes AC. The commutator delivers DC</h2>
+  <div class="two mid">
+    <figure><svg id="cmSvg" viewBox="0 0 470 400" role="img" aria-label="Rotating coil with commutator and its voltage waveforms"></svg></figure>
+    <div>
+      <p>The voltage induced in a rotating coil is <b>alternating</b> (sinusoidal). The <b>commutator</b> is a split ring that turns with the coil, and the <b>brushes</b> stand still and press on it.</p>
+      <p>Each time the coil voltage crosses zero, the brushes slide over to the other segment. The connection swaps at that instant, so the outside circuit always sees the same polarity.</p>
+      <p>Commutator and brushes together act as a <b>rectifier</b> in a generator and as an <b>inverter</b> in a motor. The result is a <b>unidirectional</b> terminal voltage.</p>
+      <div class="row"><span>Coils on the rotor</span><span class="seg" id="cm-n"><button data-v="1" aria-pressed="true">1</button><button data-v="3">3</button><button data-v="12">12</button></span><button class="alt" id="cm-pause">Pause</button></div>
+      <p id="cm-say"></p>
+    </div>
+  </div>
+</div></div>
+
+<div class="band tint" id="dc-wind"><div class="wrap">
+  <h2>Lap or wave decides the number of parallel paths</h2>
+  <div class="two">
+    <figure><svg data-fig="lap" viewBox="0 0 440 250" role="img" aria-label="Lap winding"></svg><h3>Lap winding</h3><p>Each coil's end joins the start of the next, until the last coil meets the first. The coil <b>laps back onto itself</b> in one continuous loop, so its ends sit on neighbouring segments: here 5 and 6, then 6 and 7.</p><div class="eq">a = p</div></figure>
+    <figure><svg data-fig="wave" viewBox="0 0 440 250" role="img" aria-label="Wave winding"></svg><h3>Wave winding</h3><p>The coils run forward around the machine in a <b>wave</b> pattern. One coil's end joins a commutator segment far ahead, where the next coil begins: here 1 to 6, then 6 to 11.</p><div class="eq">a = 2</div></figure>
+  </div>
+  <div class="note tip"><b>Shortcut</b><p>In a lap winding <span class="m">p/a=1</span>, so the poles cancel out. In a wave winding <span class="m">p/a=p/2</span>, so with more than 2 poles it gives a higher voltage. With 2 poles, lap and wave give the same voltage.</p></div>
+</div></div>
+
+<div class="band" id="dc-eq"><div class="wrap">
+  <h2>Two routes to the induced voltage</h2>
+  <div class="two">
+    <div>
+      <h3>From the circuit</h3>
+      <div class="eq">\Ea = \Vt \mp \Ia R_a</div>
+      <p><b>Plus</b> for a generator, <b>minus</b> for a motor. So <span class="m">\Ea&gt;\Vt</span> in a generator and <span class="m">\Ea&lt;\Vt</span> in a motor. Use that to check every answer.</p>
+      <h3 style="margin-top:22px">From the construction</h3>
+      <div class="eq">\Ea = K_e\,n\,\varphi \qquad K_e=\dfrac{p}{a}\times\dfrac{z}{60}</div>
+      <div class="eq">\Ea = K_T\,\omega_r\,\varphi \qquad K_T=\dfrac{p}{a}\times\dfrac{z}{2\pi}</div>
+      <ul class="where"><li><span class="m">p</span>: poles</li><li><span class="m">a</span>: parallel paths</li><li><span class="m">z</span>: number of conductors</li><li><span class="m">\varphi</span>: flux per pole (Wb)</li><li><span class="m">n</span>: rotor speed (rpm)</li><li><span class="m">\omega_r=2\pi n/60</span> (rad/s)</li></ul>
+      <div class="note idea"><b>They are the same equation</b><p>Speed in rpm goes with <span class="m">K_e</span> and its 60. Speed in rad/s goes with <span class="m">K_T</span> and its <span class="m">2\pi</span>. The 60 is only seconds per minute, although slide 8 labels it "synchronous frequency".</p></div>
+    </div>
+    <div>
+      <h3>Try it with numbers</h3>
+      <div class="row"><span class="seg" id="ea-w"><button data-v="lap" aria-pressed="true">Lap</button><button data-v="wave">Wave</button></span></div>
+      <div class="ctl"><label for="ea-p">Poles</label><output id="ea-po"></output><input type="range" id="ea-p" min="2" max="12" step="2" value="4"></div>
+      <div class="ctl"><label for="ea-z">Conductors</label><output id="ea-zo"></output><input type="range" id="ea-z" min="12" max="600" step="12" value="240"></div>
+      <div class="ctl"><label for="ea-n">Speed</label><output id="ea-no"></output><input type="range" id="ea-n" min="100" max="3000" step="50" value="1500"></div>
+      <div class="ctl"><label for="ea-f">Flux per pole</label><output id="ea-fo"></output><input type="range" id="ea-f" min="5" max="60" step="1" value="30"></div>
+      <div class="eq" id="ea-eq"></div>
+      <div class="note trap"><b>mWb</b><p>30 mWb is <span class="m">30\times10^{-3}</span> Wb. If your voltage comes out in the thousands, check this first.</p></div>
+    </div>
+  </div>
+</div></div>
+
+<div class="band tint" id="dc-types"><div class="wrap">
+  <h2>Three ways to connect the field</h2>
+  <p>Slide 10 tells you to know all three. Switch between them and follow the current.</p>
+  <div class="row"><span class="seg" id="cn-type"><button data-v="sep" aria-pressed="true">Separate</button><button data-v="ser">Series</button><button data-v="sh">Shunt</button></span><span class="seg" id="cn-mode"><button data-v="gen" aria-pressed="true">Generator</button><button data-v="mot">Motor</button></span></div>
+  <div class="two">
+    <figure><svg id="cnSvg" viewBox="0 0 470 300" role="img" aria-label="DC machine connection diagram"></svg></figure>
+    <div><h3 id="cn-h"></h3><p id="cn-say"></p><div id="cn-eq"></div><div id="cn-note"></div></div>
+  </div>
+  <table class="stack"><thead><tr><th>Type</th><th>Field connected to</th><th>Loop equation</th><th>Currents</th></tr></thead><tbody>
+    <tr><th>Separately excited</th><td>An external DC source, such as a battery</td><td><span class="m">\Ea=\Vt\mp\Ia R_a</span></td><td><span class="m">\It=\Ia</span>, and <span class="m">\Ifd</span> is independent</td></tr>
+    <tr><th>Series (self-excited)</th><td>In series with the armature</td><td><span class="m">\Ea=\Vt\mp\Ia(R_a+R_{sr})</span></td><td><span class="m">\It=\Ifd=\Ia</span></td></tr>
+    <tr><th>Shunt (self-excited)</th><td>In parallel with the armature</td><td><span class="m">\Ea=\Vt\mp\Ia R_a,\ \ \Vt=\Ifd R_f</span></td><td>Generator <span class="m">\It=\Ia-\Ifd</span><br>Motor <span class="m">\It=\Ia+\Ifd</span></td></tr>
+  </tbody></table>
+</div></div>
+
+<div class="band" id="dc-power"><div class="wrap">
+  <h2>The same power chain, without the 3</h2>
+  <div class="two">
+    <div>
+      <div class="row"><span class="seg" id="pd-mode"><button data-v="mot" aria-pressed="true">Motor</button><button data-v="gen">Generator</button></span></div>
+      <figure><svg id="pfDc" viewBox="0 0 470 250" role="img" aria-label="Power flow of a DC machine"></svg><figcaption id="pd-cap"></figcaption></figure>
+    </div>
+    <div>
+      <div class="eq">\Pd=\Ea\Ia \qquad \Pcu=\Ia^2R_a</div>
+      <div class="eq">\text{Motor: }\ \Pin=\Vt\Ia=\Pout+\Pcu+\Prot</div>
+      <div class="eq">\Td=K_T\,\Ia\,\varphi=\dfrac{\Pd}{\omega_r} \qquad \Tout=\dfrac{\Pout}{\omega_r}</div>
+      <div class="eq">\eta=\dfrac{\Pout}{\Pin}</div>
+      <p>For a generator, <span class="m">\Vt\Ia</span> is the <b>output</b>, and the shaft supplies the input.</p>
+    </div>
+  </div>
+  <div class="note tip"><b>Two torques</b><p><b>Developed</b> torque uses <span class="m">\Pd</span>. <b>Output</b> torque uses <span class="m">\Pout</span>. In a motor the output torque is always the smaller one.</p></div>
+</div></div>
+
+<div class="band tint" id="dc-ex"><div class="wrap">
+  <h2>Lecture 7 worked examples</h2>
+  <article class="prob" id="dc-ex1">
+    <h3>Example 1: induced voltage from the winding</h3>
+    <dl class="plate"><div><dt>Winding</dt><dd>Lap</dd></div><div><dt>Conductors</dt><dd>12</dd></div><div><dt>Poles</dt><dd>2</dd></div><div><dt>Flux</dt><dd>30 mWb</dd></div><div><dt>Speed</dt><dd>188.5 rad/s</dd></div></dl>
+    <ol class="steps">
+      <li>Lap winding, so <span class="m">a=p=2</span> and <span class="m">p/a=1</span>.</li>
+      <li>The speed is in rad/s, so use <span class="m">K_T</span>:<div class="eq">K_T=\dfrac{p}{a}\times\dfrac{z}{2\pi}=\dfrac{12}{2\pi}=1.91</div></li>
+      <li>Flux in webers:<div class="eq res">\Ea=K_T\,\omega_r\,\varphi=1.91\times188.5\times30\times10^{-3}=10.8\ \text{V}</div></li>
+    </ol>
+    <p>Slide 13 calls <span class="m">a</span> the "turns ratio". It is the number of parallel paths.</p>
+  </article>
+  <article class="prob" id="dc-ex2">
+    <h3>Examples 2 and 3: load voltage as a generator, then as a motor</h3>
+    <dl class="plate"><div><dt>E<sub>a</sub></dt><dd>125 V</dd></div><div><dt>R<sub>a</sub></dt><dd>1.22 Ω</dd></div><div><dt>I<sub>a</sub></dt><dd>10.6 A</dd></div></dl>
+    <ol class="steps">
+      <li>The drop is the same both times: <span class="m">\Ia R_a = 10.6\times1.22=12.93</span> V.</li>
+      <li><b>Generator:</b> <span class="m">\Ea=\Vt+\Ia R_a</span><div class="eq res">\Vt=125-12.93=112.07\ \text{V}</div></li>
+      <li><b>Motor:</b> <span class="m">\Ea=\Vt-\Ia R_a</span><div class="eq res">\Vt=125+12.93=137.93\ \text{V}</div></li>
+      <li>Check: 112.07 &lt; 125 for the generator and 137.93 &gt; 125 for the motor. Both make sense.</li>
+    </ol>
+  </article>
+  <article class="prob" id="dc-ex4">
+    <h3>Example 4: power, torque and efficiency of that motor</h3>
+    <dl class="plate"><div><dt>V<sub>t</sub></dt><dd>137.93 V</dd></div><div><dt>I<sub>a</sub></dt><dd>10.6 A</dd></div><div><dt>Speed</dt><dd>1800 rpm</dd></div><div><dt>Rotational loss</dt><dd>100 W</dd></div></dl>
+    <ol class="steps">
+      <li><b>(a)</b> Input, then subtract the losses:<div class="eq">\Pin=\Vt\Ia=137.93\times10.6=1462.06\ \text{W}</div><div class="eq">\Pcu=\Ia^2R_a=10.6^2\times1.22=137.08\ \text{W}</div><div class="eq res">\Pout=1462.06-137.08-100=1224.98\ \text{W}</div></li>
+      <li>Speed in rad/s: <span class="m">\omega_r=2\pi\times1800/60=188.5</span> rad/s.</li>
+      <li><b>(b)</b> Both torques:<div class="eq">\Pd=\Ea\Ia=125\times10.6=1325\ \text{W}</div><div class="eq res">\Td=\dfrac{1325}{188.5}=7.03\ \text{N·m}\qquad \Tout=\dfrac{1224.98}{188.5}=6.5\ \text{N·m}</div></li>
+      <li><b>(c)</b> Total efficiency:<div class="eq res">\eta=\dfrac{1224.98}{1462.06}=83.78\%</div></li>
+    </ol>
+  </article>
+  <article class="prob" id="dc-ex5">
+    <h3>Example 5: shunt motor with the current unknown</h3>
+    <dl class="plate"><div><dt>Voltage</dt><dd>250 V</dd></div><div><dt>Output</dt><dd>12 kW</dd></div><div><dt>Speed</dt><dd>1200 rpm</dd></div><div><dt>R<sub>a</sub></dt><dd>0.1 Ω</dd></div><div><dt>R<sub>f</sub></dt><dd>125 Ω</dd></div><div><dt>Mechanical loss</dt><dd>500 W</dd></div></dl>
+    <p>Find (a) the induced emf, (b) the input line current, (c) the developed torque and total efficiency.</p>
+    <ol class="steps">
+      <li>A motor's rating is its <b>output</b>, so go backwards up the chain:<div class="eq">\Pd=\Pout+\Prot=12000+500=12500\ \text{W}</div></li>
+      <li>Two equations, two unknowns:<div class="eq">\Ea=250-0.1\,\Ia\qquad 12500=\Ea\Ia</div></li>
+      <li>Substitute to get a quadratic:<div class="eq">\Ia^2-2500\,\Ia+125000=0</div>The roots are 51.04 A and 2448.96 A. Take the <b>small</b> one. The large one would leave only about 5 V of emf.<div class="eq res">\Ia\approx51\ \text{A},\qquad \Ea=250-0.1\times51=244.9\ \text{V}</div>The slide writes 245.1 V, from 12500/51 with the rounded current. Either rounding is fine.</li>
+      <li>Shunt field current:<div class="eq">\Ifd=\dfrac{\Vt}{R_f}=\dfrac{250}{125}=2\ \text{A}</div></li>
+      <li>Line current of a <b>motor</b>: the supply feeds both the armature and the field.<div class="eq res">\It=\Ia+\Ifd=51+2=53\ \text{A}</div>
+      <div class="note slide"><b>Slide check: slide 18 gives 49 A</b><p>It uses <span class="m">\It=\Ia-\Ifd</span>. That is the <b>generator</b> relation, and it fits the drawing on slide 12, where the armature feeds the load and the field. In a motor the current arrows at the terminals reverse, so the currents add. If the marking follows the slide it may expect 49 A, so ask tonight if you can.</p></div></li>
+      <li>Torque:<div class="eq res">\Td=\dfrac{12500}{2\pi\times1200/60}=99.47\ \text{N·m}</div></li>
+      <li>Efficiency as the slide does it, with armature copper loss and mechanical loss only:<div class="eq res">\Pin=12000+0.1\times51^2+500=12760.1\ \text{W},\quad \eta=94.04\%</div>
+      <div class="note slide"><b>Slide check: the field loss is left out</b><p>The field also burns <span class="m">\Vt\Ifd=250\times2=500</span> W. With it, <span class="m">\Pin=\Vt\It=250\times53.04=13261</span> W and <span class="m">\eta=90.5\%</span>. In the exam, state which losses you include.</p></div></li>
+    </ol>
+  </article>
+</div></div>
+
+<div class="band" id="dc-course"><div class="wrap">
+  <h2>Where these two sit in the course</h2>
+  <p>The course opened with magnetism and the ferromagnetic materials that support flux. It then covered four machines. Each one was analysed in the same order: equivalent circuit, power flow, efficiency.</p>
+  <table class="stack"><thead><tr><th>Machine</th><th>Supply</th><th>What to remember</th></tr></thead><tbody>
+    <tr><th>Transformer</th><td>Single-phase</td><td>No moving part. It changes voltage level.</td></tr>
+    <tr><th>Induction machine</th><td>Three-phase</td><td>Rotor current is induced, so there is slip.</td></tr>
+    <tr><th>Synchronous machine</th><td>Three-phase, plus DC on the rotor</td><td>Speed fixed by frequency and poles.</td></tr>
+    <tr><th>DC machine</th><td>DC</td><td>Commutator and brushes keep the terminal voltage one-way.</td></tr>
+  </tbody></table>
+</div></div>
+</section>
+
+<!-- ================= SHEET ================= -->
+<section class="view" id="sheet" hidden>
+<div class="enamel top"><div class="wrap">
+  <h1>Sheet 9, solved in full</h1>
+  <p>Work each part on paper, type your answer, then open the solution. The handwritten answer file covers questions 1 and 3 only, so question 2 is solved here from the lecture's equations.</p>
+  <div class="toc"><a href="#q1">Question 1</a><a href="#q2">Question 2</a><a href="#q3">Question 3</a></div>
+</div></div>
+
+<div class="band" id="q1"><div class="wrap">
+  <h2>Question 1: alternator at a leading power factor</h2>
+  <dl class="plate"><div><dt>Phases</dt><dd>3</dd></div><div><dt>Voltage</dt><dd>440 V</dd></div><div><dt>Rating</dt><dd>10 kVA</dd></div><div><dt>Frequency</dt><dd>60 Hz</dd></div><div><dt>Speed</dt><dd>1200 rpm</dd></div><div><dt>X<sub>s</sub></dt><dd>50.8 Ω</dd></div><div><dt>Power factor</dt><dd>0.8 leading</dd></div></dl>
+  <p>Find the excitation voltage and its power angle at rated output.</p>
+  <div class="two"><div>
+    <div class="try" data-id="q1a" data-ans="13.12" data-u="A" data-l="Rated current \Ia"></div>
+    <div class="try" data-id="q1b" data-ans="552.86" data-u="V" data-l="Excitation voltage |\Ef|"></div>
+    <div class="try" data-id="q1c" data-ans="105.3" data-u="°" data-l="Power angle \dl" data-hint="74.7:That is the raw calculator arctan. The real part is negative, so add 180°."></div>
+  </div><figure><svg data-ph="gen,254.034,13.1216,36.87,50.8" viewBox="0 0 470 330" role="img" aria-label="Phasor diagram for question 1"></svg></figure></div>
+  <details class="sol"><summary>Show the solution to question 1</summary>
+    <ol class="steps">
+      <li>Alternator, so <b>plus</b>. For 0.8 leading, <span class="m">\tht=\cos^{-1}0.8=36.87^\circ</span>, and leading makes the current angle <b>positive</b>.</li>
+      <li>Rated current, with the line voltage as it is:<div class="eq">\Ia=\dfrac{10000}{\sqrt3\times440}=13.12\angle{+36.87^\circ}\ \text{A}</div></li>
+      <li>Phase voltage:<div class="eq">\Vt=\dfrac{440}{\sqrt3}=254.03\angle0^\circ\ \text{V}</div></li>
+      <li>Reactance drop. Multiply sizes, add angles:<div class="eq">j\Ia X_s=(50.8\angle90^\circ)(13.12\angle36.87^\circ)=666.6\angle126.87^\circ</div><div class="eq">=-399.9+j533.3\ \text{V}</div></li>
+      <li>Add the real parts, then convert to polar:<div class="eq">\Ef=254.03-399.9+j533.3=-145.9+j533.3</div><div class="eq res">\Ef=552.9\angle105.3^\circ\ \text{V},\qquad \dl=105.3^\circ</div></li>
+    </ol>
+    <div class="note trap"><b>Quadrant trap</b><p><span class="m">\tan^{-1}(533.3/{-145.9})</span> shows −74.7° on the calculator. The real part is negative and the imaginary part is positive, so the point is in the second quadrant: <span class="m">-74.7^\circ+180^\circ=105.3^\circ</span>. The calculator's own polar conversion handles this for you.</p></div>
+    <p>The handwritten sheet gives 552 V and 105.3°, which agrees.</p>
+  </details>
+</div></div>
+
+<div class="band tint" id="q2"><div class="wrap">
+  <h2>Question 2: the same machine as a motor</h2>
+  <dl class="plate"><div><dt>Supply</dt><dd>440 V</dd></div><div><dt>Frequency</dt><dd>60 Hz</dd></div><div><dt>|E<sub>f</sub>|</dt><dd>552.9 V</dd></div><div><dt>X<sub>s</sub></dt><dd>50.8 Ω</dd></div><div><dt>Speed</dt><dd>1200 rpm</dd></div><div><dt>Mechanical output</dt><dd>5 kW</dd></div></dl>
+  <p>(a) The power angle. (b) The stator current and power factor. (c) The maximum developed torque and power. (d) The supply current and power factor for condition (c).</p>
+  <div class="two"><div>
+    <div class="try" data-id="q2a" data-ans="37.07" data-u="°" data-l="(a) Power angle \dl"></div>
+    <div class="try" data-id="q2b" data-ans="7.52" data-u="A" data-l="(b) Stator current |\Ia|"></div>
+    <div class="try" data-id="q2c" data-ans="0.872" data-u="" data-l="(b) Power factor \cos\tht"></div>
+    <div class="try" data-id="q2d" data-ans="8294" data-u="W" data-l="(c) Maximum power"></div>
+    <div class="try" data-id="q2e" data-ans="66" data-u="N·m" data-l="(c) Maximum torque"></div>
+    <div class="try" data-id="q2f" data-ans="11.98" data-u="A" data-l="(d) Supply current |\Ia|"></div>
+    <div class="try" data-id="q2g" data-ans="0.909" data-u="" data-l="(d) Power factor \cos\tht"></div>
+  </div><div>
+    <figure><svg data-ph="mot,254.034,7.5239,29.31,50.8" viewBox="0 0 470 300" role="img" aria-label="Phasor diagram for question 2b"></svg><figcaption>Part (b): 5 kW load. The current leads.</figcaption></figure>
+    <figure style="margin-top:18px"><svg data-ph="mot,254.034,11.977,-24.68,50.8" viewBox="0 0 470 330" role="img" aria-label="Phasor diagram for question 2d"></svg><figcaption>Part (d): maximum load. The rotor is 90° behind and the current now lags.</figcaption></figure>
+  </div></div>
+  <details class="sol"><summary>Show the solution to question 2</summary>
+    <ol class="steps">
+      <li><b>(a)</b> No losses are given, so <span class="m">\Pd=\Pm=5000</span> W. "Same excitation" fixes <span class="m">|\Ef|=552.9</span> V.<div class="eq">\dfrac{3\,\Ef\Vt}{X_s}=\dfrac{3\times552.9\times254.03}{50.8}=8294\ \text{W}</div><div class="eq res">\sin\dl=\dfrac{5000}{8294}=0.603\quad\Rightarrow\quad\dl=37.07^\circ</div></li>
+      <li><b>(b)</b> Motor: the rotor lags, so write <span class="m">\Ef=552.9\angle{-37.07^\circ}=441.1-j333.3</span> V.<div class="eq">\Ia=\dfrac{\Vt-\Ef}{jX_s}=\dfrac{254.03-441.1+j333.3}{50.8\angle90^\circ}</div><div class="eq">=\dfrac{-187.1+j333.3}{50.8\angle90^\circ}=\dfrac{382.2\angle119.3^\circ}{50.8\angle90^\circ}</div><div class="eq res">\Ia=7.52\angle29.3^\circ\ \text{A},\quad\cos\tht=0.872\ \text{leading}</div>Check: <span class="m">3\times254.03\times7.52\times0.872\approx5000</span> W, which is the load.</li>
+      <li><b>(c)</b> Maximum at <span class="m">\sin\dl=1</span>. Speed: <span class="m">\omega_s=2\pi\times1200/60=125.66</span> rad/s.<div class="eq res">P_{d,max}=8294\ \text{W}\qquad T_{d,max}=\dfrac{8294}{125.66}=66\ \text{N·m}</div></li>
+      <li><b>(d)</b> Condition (c) means <span class="m">\dl=90^\circ</span>, so <span class="m">\Ef=552.9\angle{-90^\circ}=-j552.9</span> V.<div class="eq">\Ia=\dfrac{254.03+j552.9}{50.8\angle90^\circ}=\dfrac{608.4\angle65.3^\circ}{50.8\angle90^\circ}</div><div class="eq res">\Ia=11.98\angle{-24.7^\circ}\ \text{A},\quad\cos\tht=0.909\ \text{lagging}</div>Check: <span class="m">3\times254.03\times11.98\times0.909\approx8294</span> W.</li>
+    </ol>
+    <div class="note slide"><b>If you copy the lecture's method with a positive angle</b><p>With <span class="m">\Ef</span> at +37.07° and slide 13's conversion, part (b) comes out as 7.52∠−29.3° A, "0.872 lagging". The sizes match and only the word changes. In part (d), the same choice gives <span class="m">\cos(-155.3^\circ)=-0.909</span>. A motor can't have a negative input power, which shows that the motor angle must be entered as negative.</p></div>
+  </details>
+</div></div>
+
+<div class="band" id="q3"><div class="wrap">
+  <h2>Question 3: the least excitation that still carries the load</h2>
+  <dl class="plate"><div><dt>Phases</dt><dd>3</dd></div><div><dt>Rating</dt><dd>60 MVA</dd></div><div><dt>Voltage</dt><dd>13.2 kV</dd></div><div><dt>Frequency</dt><dd>60 Hz</dd></div><div><dt>Poles</dt><dd>2</dd></div><div><dt>X<sub>s</sub></dt><dd>6 Ω</dd></div><div><dt>R<sub>a</sub></dt><dd>0</dd></div><div><dt>Shaft input</dt><dd>50 MW</dd></div><div><dt>Rotational loss</dt><dd>2 MW</dd></div></dl>
+  <p>The generator is connected to a constant 13.2 kV system. Find the minimum excitation voltage.</p>
+  <div class="two"><div>
+    <div class="try" data-id="q3a" data-ans="48" data-u="MW" data-l="Developed power \Pd"></div>
+    <div class="try" data-id="q3b" data-ans="12597" data-u="V" data-l="Minimum |\Ef| per phase" data-hint="21818:That is the line value. Divide by √3 for the phase value the solution gives."></div>
+  </div><div>
+    <div class="note idea"><b>Think about it first</b><p>The power is fixed. As you reduce <span class="m">\Ef</span>, <span class="m">\sin\dl</span> must grow to compensate. It can't grow past 1. That limit gives the minimum. Try it on <a href="#sm-curve">the power-angle curve</a>.</p></div>
+  </div></div>
+  <details class="sol"><summary>Show the solution to question 3</summary>
+    <ol class="steps">
+      <li>The prime mover shaft gives the mechanical input. For a generator:<div class="eq">\Pm=\Pd+\Prot\ \Rightarrow\ \Pd=50-2=48\ \text{MW}</div></li>
+      <li>Minimum excitation means <span class="m">\sin\dl=1</span>:<div class="eq">48\times10^6=\dfrac{3\times\Ef\times(13200/\sqrt3)}{6}</div></li>
+      <li>Solve for the excitation:<div class="eq res">\Ef=\dfrac{48\times10^6\times6}{3\times7621}=12597\ \text{V per phase}</div>This matches the handwritten sheet.</li>
+    </ol>
+    <div class="note idea"><b>What about "at unity power factor"?</b><p>The sheet's solution doesn't use it. If you were asked for the excitation <b>at</b> unity power factor instead, you would need <span class="m">\Ia=48\times10^6/(3\times7621)=2099.5\angle0^\circ</span> A, which gives <span class="m">\Ef=7621+j12597=14723\angle58.8^\circ</span> V. Read carefully which one is wanted. The word "minimum" points to 12597 V.</p></div>
+  </details>
+</div></div>
+</section>
+
+<!-- ================= RULES ================= -->
+<section class="view" id="rules" hidden>
+<div class="enamel top"><div class="wrap">
+  <h1>Rules sheet</h1>
+  <p>Everything you need to write from memory, then the clue words, the calculator steps and the slide checks.</p>
+  <div class="toc"><a href="#r-method">Method</a><a href="#r-sm">Synchronous rules</a><a href="#r-dc">DC rules</a><a href="#r-words">Clue words</a><a href="#r-calc">Calculator</a><a href="#slide-checks">Slide checks</a></div>
+</div></div>
+<div class="band" id="r-method"><div class="wrap">
+  <h2>Five lines before any calculation</h2>
+  <ol class="steps">
+    <li><b>Motor or generator?</b> Write the sign next to the equation: generator +, motor −.</li>
+    <li><b>Units.</b> kV to V, kVA to VA, mWb to Wb, rpm to rad/s.</li>
+    <li><b>Voltage.</b> Synchronous: find the phase value. DC: use it as it is.</li>
+    <li><b>Angle.</b> Leading is +, lagging is −, unity is 0. <span class="m">\Ef</span> is at <span class="m">+\dl</span> in a generator and <span class="m">-\dl</span> in a motor.</li>
+    <li><b>Draw the power chain</b> and mark which power the question gave you.</li>
+  </ol>
+</div></div>
+<div class="band tint" id="r-sm"><div class="wrap">
+  <h2>Synchronous machine</h2>
+  <div class="two">
+    <div>
+      <div class="eq">n_s=\dfrac{120f_s}{p}\qquad\omega_s=\dfrac{2\pi n_s}{60}</div>
+      <div class="eq">\Ia=\dfrac{S_r}{\sqrt3\,\VL}\quad\text{(line voltage)}</div>
+      <div class="eq">\Ef=\Vt\pm j\Ia X_s\quad(+\text{ gen},\ -\text{ mot})</div>
+      <div class="eq">\text{Motor: }\ \Ia=\dfrac{\Vt-\Ef}{jX_s}</div>
+    </div>
+    <div>
+      <div class="eq">\Pd=\dfrac{3\Ef\Vt}{X_s}\sin\dl\qquad P_{d,max}=\dfrac{3\Ef\Vt}{X_s}</div>
+      <div class="eq">\Pe=3\Vt\Ia\cos\tht</div>
+      <div class="eq">\Pm=\Pd\pm\Prot\quad(+\text{ gen},\ -\text{ mot})</div>
+      <div class="eq">\Td=\dfrac{\Pd}{\omega_s}\qquad \Pcu=3\Ia^2R_a\qquad \eta=\dfrac{\Pout}{\Pin}</div>
+    </div>
+  </div>
+</div></div>
+<div class="band" id="r-dc"><div class="wrap">
+  <h2>DC machine</h2>
+  <div class="two">
+    <div>
+      <div class="eq">\Ea=\Vt\pm\Ia R_a\quad(+\text{ gen},\ -\text{ mot})</div>
+      <div class="eq">\Ea=K_e n\varphi=K_T\omega_r\varphi</div>
+      <div class="eq">K_e=\dfrac{p}{a}\dfrac{z}{60}\qquad K_T=\dfrac{p}{a}\dfrac{z}{2\pi}</div>
+      <div class="eq">\text{lap: }a=p\qquad\text{wave: }a=2</div>
+    </div>
+    <div>
+      <div class="eq">\Pd=\Ea\Ia\qquad \Pcu=\Ia^2R_a\qquad \Td=K_T\Ia\varphi</div>
+      <div class="eq">\text{Motor: }\ \Pin=\Vt\Ia=\Pout+\Pcu+\Prot</div>
+      <div class="eq">\text{Series: }\Ea=\Vt\pm\Ia(R_a+R_{sr})</div>
+      <div class="eq">\text{Shunt: }\Ifd=\dfrac{\Vt}{R_f},\quad \Ia=\It\pm\Ifd</div>
+      <p>In the shunt rule, + is the generator and − is the motor.</p>
+    </div>
+  </div>
+</div></div>
+<div class="band tint" id="r-words"><div class="wrap">
+  <h2>What the question's words are telling you</h2>
+  <table class="stack"><thead><tr><th>The question says</th><th>You write</th></tr></thead><tbody id="words"></tbody></table>
+</div></div>
+<div class="band" id="r-calc"><div class="wrap two">
+  <div>
+    <h2>Calculator steps</h2>
+    <p>For Casio fx-ES PLUS and fx-EX models. Check that the screen shows <b>D</b> for degrees.</p>
+    <ul>
+      <li><b>Complex mode:</b> MODE 2 on ES PLUS, MENU 2 on EX.</li>
+      <li><b>Angle sign ∠:</b> SHIFT then the (−) key. The letter <i>i</i> is on the ENG key, and it is the <span class="m">j</span> in our equations.</li>
+      <li><b>Convert to polar:</b> SHIFT 2, then the <i>r∠θ</i> option on ES PLUS. On EX, press OPTN, scroll down and pick <i>r∠θ</i>.</li>
+      <li><b>Question 1 in one line:</b> 440÷√3 + 13.12∠36.87 × 50.8∠90, then convert to polar.</li>
+      <li><b>Quadratics:</b> use equation mode, then choose the smaller current.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Sanity checks</h2>
+    <ul>
+      <li>DC generator: <span class="m">\Ea&gt;\Vt</span>. DC motor: <span class="m">\Ea&lt;\Vt</span>.</li>
+      <li>Efficiency is below 100%.</li>
+      <li>Any developed power is at most <span class="m">P_{d,max}</span>.</li>
+      <li>In a motor, <span class="m">\Tout&lt;\Td</span>.</li>
+      <li>After finding <span class="m">\Ia</span>, compute <span class="m">3\Vt\Ia\cos\tht</span>. With no <span class="m">R_a</span> it must equal <span class="m">\Pd</span>.</li>
+      <li>A power factor can't be negative for a machine in its normal mode. If yours is, check the sign of <span class="m">\dl</span>.</li>
+    </ul>
+  </div>
+</div></div>
+<div class="band tint" id="slide-checks"><div class="wrap">
+  <h2>Slide checks to raise before the exam</h2>
+  <p>Every example was recalculated for this page. These are the places where the slides and the equations disagree. The marking may still follow the slides, so ask which is expected.</p>
+  <table class="stack"><thead><tr><th>Where</th><th>Slide says</th><th>The equations give</th><th>What to do</th></tr></thead><tbody>
+    <tr><th>Lecture 6, slide 13</th><td>Motor current 292.82∠−87.43° A, 0.04 lagging</td><td>292.82∠+87.43° A, 0.045 <b>leading</b></td><td>Enter <span class="m">\Ef</span> at <span class="m">-\dl</span> and show the check <span class="m">\Vt-j\Ia X_s=\Ef</span></td></tr>
+    <tr><th>Lecture 7, slide 18</th><td>Shunt motor line current 51 − 2 = 49 A</td><td>51 + 2 = <b>53 A</b></td><td>State "motor, so <span class="m">\It=\Ia+\Ifd</span>"</td></tr>
+    <tr><th>Lecture 7, slide 19</th><td>Efficiency 94.04%</td><td><b>90.5%</b> once the 500 W field loss is included</td><td>State which losses you count</td></tr>
+    <tr><th>Lecture 7, slide 5</th><td>"Stator/armature" for a DC machine</td><td>DC armature is on the <b>rotor</b></td><td>Follow slides 6 and 10</td></tr>
+  </tbody></table>
+</div></div>
+</section>
+
+<!-- ================= GAMES ================= -->
+<section class="view" id="games" hidden>
+<div class="enamel top"><div class="wrap">
+  <h1>Minigames</h1>
+  <p>Each one trains a single exam skill. Best scores stay in this browser.</p>
+  <div class="toc"><a href="#g-sprint">Sign sprint</a><a href="#g-step">Keep it in step</a><a href="#g-build">Build the equation</a><a href="#g-route">Route the power</a><a href="#g-match">Match pairs</a><a href="#g-drill">Endless practice</a></div>
+</div></div>
+<div class="band" id="g-sprint"><div class="wrap two">
+  <div><h2>Sign sprint</h2><p>60 seconds of the quick decisions that come before every calculation: plus or minus, line or phase, lap or wave. A wrong answer costs 3 seconds and shows you why.</p></div>
+  <div class="game" id="sprint"></div>
+</div></div>
+<div class="band tint" id="g-step"><div class="wrap two">
+  <div><h2>Keep it in step</h2><p>You are running the Sheet 9 motor on a pump, and the load keeps changing. Use the excitation slider to keep the power angle under 90°. If it reaches 90°, the rotor slips out of synchronism. If you hold too much excitation, the field winding overheats.</p><div class="eq">\sin\dl=\dfrac{\Pd\,X_s}{3\,\Ef\Vt}</div></div>
+  <div class="game" id="stepg"></div>
+</div></div>
+<div class="band" id="g-build"><div class="wrap two">
+  <div><h2>Build the equation</h2><p>Fill the empty boxes in order from the tiles. Some tiles don't belong. If you can build all ten without a mistake, you know the rules sheet.</p></div>
+  <div class="game" id="build"></div>
+</div></div>
+<div class="band tint" id="g-route"><div class="wrap two">
+  <div><h2>Route the power</h2><p>Put the five powers in the order the energy meets them, then find the missing number.</p></div>
+  <div class="game" id="route"></div>
+</div></div>
+<div class="band" id="g-match"><div class="wrap">
+  <h2>Match pairs</h2><p>Pair each clue with what it means. Eight pairs a round, picked from a larger set.</p>
+  <div class="game" id="match"></div>
+</div></div>
+<div class="band tint" id="g-drill"><div class="wrap two">
+  <div><h2>Endless practice</h2><p>The same question types as the sheet and the lecture examples, with new numbers every time. Each one comes with its full working.</p></div>
+  <div class="game" id="drill"></div>
+</div></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="view" id="quiz" hidden>
+<div class="enamel top"><div class="wrap">
+  <h1>10-mark quiz</h1>
+  <p>Allow yourself 20 minutes, with paper and a calculator, and keep the other tabs closed. One mark per answer, and answers within 1.5% are accepted. If an early mistake carries forward but your method is right, you still get the later marks.</p>
+</div></div>
+<div class="band"><div class="wrap" style="max-width:900px"><div id="qz"></div></div></div>
+</section>
+</main>
+<footer><div class="wrap">Built from ESE551 Lecture 6 (Synchronous Machine), Lecture 7 (DC Machine) by Dr. Mostafa Gamal, and Sheet 9, Fall 2026. Not an official course page.</div></footer>
+</body>
+</html>
