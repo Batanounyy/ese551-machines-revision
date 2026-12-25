@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """content/*.md -> static pages. Run: python3 build.py"""
-import re,html,json,math,subprocess,shutil,pathlib,datetime
+import re,html,json,math,subprocess,shutil,pathlib,datetime,hashlib,collections
 from markdown_it import MarkdownIt
 import figs,plan
 ROOT=pathlib.Path(__file__).parent; SRC=ROOT.parent/'content'; OUT=ROOT.parent/'site'
 COURSES=[('cv','Computer Vision','Advanced topics in AI'),('discrete','Discrete Maths','Advanced topics in engineering'),('energy','Energy Conversion','ESE551'),('mobile','Mobile Communication','ECE552')]
-GROUPS=[('start','Start here'),('lectures','Lectures'),('sheets','Sheets solved'),('exam','Exam revision'),('rules','Rules')]
+GROUPS=[('start','Start here'),('lectures','Lectures'),('sheets','Sheets solved'),('exam','Exam revision'),('rules','Revision sheet')]
 md=MarkdownIt('commonmark',{'breaks':True,'html':False}).enable(['table','strikethrough'])
 TEX=[]
 # ------------------------------------------------------------ inline maths and markdown
@@ -113,6 +113,7 @@ def graph(line):
     return figure(f'<svg viewBox="0 0 360 {H:.0f}" role="img" aria-label="{html.escape(desc)}">{o}{lab}</svg>',cap)
 def figure(svg,cap): return f'<figure>{svg}{f"<figcaption>{inline(cap)}</figcaption>" if cap else ""}</figure>'
 # ------------------------------------------------------------ blocks
+CUR=['','','']; MCQ=[]
 LABEL={'rule':'Rule','watch':'Watch out','tip':'Tip','idea':'Idea'}
 def mcq(ls):
     out='';cur=None;qs=[]
@@ -124,7 +125,9 @@ def mcq(ls):
         elif l.strip(): raise SystemExit('mcq line? '+l)
     for q in qs:
         assert sum(o[1] for o in q['o'])==1 and len(q['o'])>=2,q
-        out+=f'<div class="mcq"><p class="mq">{inline(q["q"])}</p><div class="opts">'+''.join(f'<button type="button"{" data-ok" if k else ""}>{inline(o)}</button>' for o,k in q['o'])+f'</div><p class="why" hidden>{inline(q["w"].strip())}</p></div>'
+        one=f'<p class="mq">{inline(q["q"])}</p><div class="opts">'+''.join(f'<button type="button"{" data-ok" if k else ""}>{inline(o)}</button>' for o,k in q['o'])+f'</div><p class="why" hidden>{inline(q["w"].strip())}</p>'
+        qid=hashlib.sha1((CUR[0]+q['q']+str(q['o'])).encode()).hexdigest()[:8]; MCQ.append([CUR[0],CUR[1],qid,one,CUR[2]])
+        out+=f'<div class="mcq" data-q="{qid}" data-c="{CUR[0]}">{one}</div>'
     return f'<section class="check"><h3>Check yourself</h3>{out}</section>'
 def qa(ls):
     qs=[]
@@ -169,6 +172,7 @@ def parse(cid):
     V=[]
     for chunk in re.split(r'^=== ',(SRC/f'{cid}.md').read_text(),flags=re.M)[1:]:
         head,_,body=chunk.partition('\n');p=[x.strip() for x in re.split(r'\s\|\s',head)];p+=['']*(5-len(p))
+        CUR[:]=[cid,p[0],strip(inline(p[2]))]
         V.append(dict(id=p[0],g=p[1],t=p[2],s=p[3],src=p[4],h=blocks(body.split('\n'))))
     ids={v['id'] for v in V}
     assert len(ids)==len(V),cid
@@ -200,13 +204,19 @@ def page(title,desc,body,cls,scripts):
 SEARCH='''<dialog id="search" aria-label="Search"><form method="dialog"><label for="sq">Search all four subjects</label><div class="srow"><input id="sq" type="search" autocomplete="off" placeholder="slip, Dijkstra, S/I, gamma"><button>Close</button></div></form><p id="sn" role="status"></p><ul id="sr"></ul></dialog>'''
 SHORT={'cv':'Vision','discrete':'Discrete','energy':'Energy','mobile':'Mobile'}
 I=lambda d:f'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{d}"/></svg>'
+NAV=[('index.html','home','Home','M4 11l8-7 8 7v9h-6v-6h-4v6H4z'),('play.html','play','Play','M6 8h12a4 4 0 0 1 3.6 6l-1 2.6a2.3 2.3 0 0 1-4 .5L15 15H9l-1.6 2.1a2.3 2.3 0 0 1-4-.5l-1-2.6A4 4 0 0 1 6 8zM8 10v3M6.5 11.5h3M16 11h.01M18 13h.01'),('me.html','me','Progress','M5 20V11M12 20V4M19 20v-6')]
 def header(cur):
-    tabs=''.join(f'<a class="{c}" href="{c}.html"{A(c==cur)}>{SHORT[c]}</a>' for c in ('discrete','mobile','energy','cv'))
+    tabs=''.join(f'<a class="{c}" href="{c}.html"{A(c==cur)}>{SHORT[c]}</a>' for c in EXAM)
+    link=lambda n:f'<a href="{n[0]}"{A(cur==n[1])}>{I(n[3])}<span>{n[2]}</span></a>'
+    subs=''.join(f'<a class="{c}" href="{c}.html"><b>{dict((x,n) for x,n,_ in COURSES)[c]}</b><small>{datetime.date.fromisoformat(plan.EXAMS[c]).strftime("%a")} {datetime.date.fromisoformat(plan.EXAMS[c]).day} {datetime.date.fromisoformat(plan.EXAMS[c]).strftime("%b")}</small></a>' for c in EXAM)
     return f'''<a class="skip" href="#main">Skip to content</a>
-<header class="hd"><div class="bar"><a class="brand" href="index.html" aria-label="Final revision, home"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="g" d="M4 11h24M4 18h24M4 25h24M11 4v24M18 4v24M25 4v24"/><path class="t" d="M6 17l7 8L27 6"/></svg><b>Final revision</b></a><a class="next" href="plan.html" data-next hidden></a><div class="tools">{BTN}</div></div>
-<nav class="subj" aria-label="Main"><a class="hm" href="index.html"{A(cur=="home")}>Home</a><a class="pl" href="plan.html"{A(cur=="plan")}>Plan</a>{tabs}</nav></header>'''
+<header class="hd"><a class="brand" href="index.html" aria-label="Final revision, home"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="g" d="M4 11h24M4 18h24M4 25h24M11 4v24M18 4v24M25 4v24"/><path class="t" d="M6 17l7 8L27 6"/></svg><b>Final revision</b></a>
+<nav class="subj" aria-label="Subjects">{tabs}</nav><nav class="top" aria-label="Main">{''.join(map(link,NAV))}</nav><a class="next" href="index.html" data-next hidden></a><div class="tools">{BTN}</div></header>
+<nav class="dock" aria-label="Main, phone">{link(NAV[0])}<button type="button" data-subs{' aria-current="page"' if cur in SHORT else ''}>{I(ICON['lectures'])}<span>Subjects</span></button>{link(NAV[1])}{link(NAV[2])}<button type="button" data-search>{I('M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 21 21')}<span>Search</span></button></nav>
+<dialog id="subs" class="mod" aria-label="Subjects"><h2>Subjects</h2><div class="slist">{subs}</div><form method="dialog"><button class="link">Close</button></form></dialog>'''
+EXAM=sorted(plan.EXAMS,key=plan.EXAMS.get)
 A=lambda on:' aria-current="page"' if on else ''
-BTN='<button type="button" class="tb" data-search aria-label="Search">'+I('M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 21 21')+'<span>Search</span></button><button type="button" class="tb" data-theme-btn aria-label="Switch between light and dark">'+I('M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z')+'<span>Theme</span></button>'
+BTN='<button type="button" class="tb sr" data-search aria-label="Search">'+I('M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 21 21')+'<span>Search</span></button><button type="button" class="tb" data-theme-btn aria-label="Switch between light and dark">'+I('M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z')+'<span>Theme</span></button>'
 RLM='\u200f'
 def arabic():
     out={}
@@ -220,32 +230,39 @@ def videos(c,i):
     card=lambda x:f'<a class="vid" href="https://www.youtube.com/watch?v={x[1]}" target="_blank" rel="noopener"><span class="th"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/{x[1]}/mqdefault.jpg"><i></i></span><span class="vl">{lab[x[0]]}</span><b>{html.escape(x[2])}</b><small>{html.escape(x[3])}</small></a>'
     more=''.join(f'<li><a href="https://www.youtube.com/watch?v={x[1]}" target="_blank" rel="noopener">{html.escape(x[2])}</a> <small>{lab[x[0]]}, {html.escape(x[3])}</small></li>' for x in v if x not in first)
     return f'<section class="vids" aria-label="Videos"><h2 class="vh2">Watch it explained</h2><div class="vg">{"".join(map(card,first))}</div>'+(f'<details class="more-v"><summary>More videos for this lesson</summary><ul>{more}</ul></details>' if more else '')+'</section>'
-PR={1:('must','Must'),2:('imp','Important'),3:('last','If you have time')}
+PR={1:('must','Must'),2:('imp','Important'),3:('last','Extra')}
 hrs=lambda h:f'{h:g} h'
 def roadmap(c,name,T):
     why,ar,steps=plan.ROAD[c];d=datetime.date.fromisoformat(plan.EXAMS[c])
     li=''.join(f'<li data-p="{" ".join(p)}"><div class="rh"><h3>{t}</h3><span class="pr {PR[k][0]}">{PR[k][1]}</span><span class="hr">{hrs(h)}</span></div><p>{w}</p><p class="arl" dir="rtl" lang="ar">{a}</p><p class="rl">'+''.join(f'<a href="#{x}">{T[x]}</a>' for x in p)+'</p></li>' for t,a,k,h,p,w in steps)
     skip=''.join(f'<li><a href="#{x}">{T[x]}</a></li>' for x in sorted(plan.SKIP[c]))
-    return f'<p class="lead">{why}</p><p class="arl" dir="rtl" lang="ar">{ar}</p><p class="row"><a class="big" href="plan.html">See the day by day plan</a></p><ol class="road">{li}</ol>'+(f'<aside class="box tip"><p class="bt"><span class="tag">Tip</span> Skip these for the final</p><ul>{skip}</ul></aside>' if skip else '')
-clock=lambda m:f'{(m//60-1)%12+1}:{m%60:02d} '+('am' if m<720 else 'pm')
-def planpage(titles):
-    ex={v:k for k,v in plan.EXAMS.items()};names={c:n for c,n,_ in COURSES};out='';seen={c:set() for c in names}
+    return f'<p class="lead">{why}</p><p class="arl" dir="rtl" lang="ar">{ar}</p><p class="row"><a class="big" href="index.html">Open the plan</a><a class="ghost" href="#rules">Revision sheet</a></p><ol class="road">{li}</ol>'+(f'<aside class="box tip"><p class="bt"><span class="tag">Tip</span> Skip these for the final</p><ul>{skip}</ul></aside>' if skip else '')
+def plandata(titles):
+    """Sessions with an id that stays the same when the plan is edited, and the checks that nothing is forgotten."""
+    S={};days=[];seen={c:set() for c in SHORT};n=collections.Counter()
     for date,kind,ses,ar in plan.DAYS:
-        d=datetime.date.fromisoformat(date);lab,m=plan.KIND[kind];tot=sum(s[2] for s in ses);rows='';worked=0;lunch=False
-        if date in ex:
-            c=ex[date];rows+=f'<li class="exam {c}"><span class="tm">8:45 am</span><div><b>{names[c]} final exam</b><small>Until 11:45. Read only the <a href="{c}.html#rules">rules page</a> in the morning.</small></div></li>'
-        for k,(c,w,mins,pages) in enumerate(ses):
-            seen[c]|=set(pages);key=f'{date}:{k}'
-            if m>=13*60 and m<16*60 and worked>=150 and not lunch: m+=45;lunch=True
-            rows+=f'<li class="{c}"><input type="checkbox" id="k{key}" data-plan="{key}"><div><label for="k{key}"><b>{w}</b></label><small><span class="tm">{clock(m)} to {clock(m+mins)}</span> <span class="cn">{SHORT[c]}</span> '+' '.join(f'<a href="{c}.html#{x}">{titles[c].get(x,"Quiz" if x=="quiz" else "Drills")}</a>' for x in pages)+'</small></div></li>'
-            m+=mins+(15 if kind=='short' else 25);worked+=mins
-        out+=f'<section class="day {kind}" id="d{date}" data-date="{date}"><header><h2>{d.strftime("%A")} <span>{d.day} {d.strftime("%B")}</span></h2><p>{lab}{f", {tot/60:g} hours" if tot else ""}</p></header><ul>{rows}</ul><p class="arl" dir="rtl" lang="ar">{ar}</p></section>'
-    for c in names:
+        ids=[]
+        for c,w,mins,pages in ses:
+            k=f'{c}-{pages[0]}';n[k]+=1;k+=f'-{n[k]}' if n[k]>1 else ''
+            assert date<plan.EXAMS[c],(k,date);seen[c]|=set(pages);ids.append(k)
+            S[k]=[c,w,mins,list(pages),[strip(titles[c][x]) if x in titles[c] else {'quiz':'Quiz','drill':'Drills'}[x] for x in pages]]
+        days.append([date,kind,ids,ar])
+    for c in SHORT:
         ids=set(titles[c])-{'roadmap'};miss=ids-seen[c]-plan.SKIP[c];road={x for s in plan.ROAD[c][2] for x in s[4]}
         assert not miss and not ids-road-plan.SKIP[c],(c,miss,ids-road)
         assert not (seen[c]|road)-ids-{'quiz','drill'},(c,(seen[c]|road)-ids)
-        assert all(x[0]<=plan.EXAMS[c] for x in plan.DAYS if any(s[0]==c for s in x[2])),c
-    return out
+    return dict(exams=plan.EXAMS,days=days,s=S)
+def parts(c,v,body):
+    """Lecture parts with their priority, and the short list of what matters most."""
+    pri,must=plan.PRIO[c][v['id']];chunks=re.split(r'(?=<h2 id=)',body)
+    assert len(chunks)-1==len(pri),(c,v['id'],len(chunks)-1,len(pri))
+    out=chunks[0];links={'1':'','2':'','3':''}
+    for p,x in zip(pri,chunks[1:]):
+        k,l=PR[int(p)];i,t=re.match(r'<h2 id="([^"]+)" tabindex="-1">(.*?)</h2>',x,re.S).groups();links[p]+=f'<a href="#{i}">{t}</a>'
+        out+=f'<section class="part p{p}">'+x.replace('</h2>',f'</h2><p class="prl"><span class="pr {k}">{l}</span></p>',1)+'</section>'
+    rows=''.join(f'<p class="pg"><span class="pr {PR[int(p)][0]}">{PR[int(p)][1]}</span>{l}</p>' for p,l in links.items() if l) if len(pri)>1 else ''
+    btn='<button type="button" class="ghost" data-must aria-pressed="false">Show only the Must parts</button>' if '1' in pri and set(pri)!={'1'} else ''
+    return f'<section class="focusbox"><h2 class="vh2">What matters most</h2><ul>{"".join(f"<li>{inline(m)}</li>" for m in must.split("|"))}</ul>{rows}{btn}</section>',out
 def build():
     AR=arabic();titles={}
     OUT.mkdir(exist_ok=True);(OUT/'assets/katex/fonts').mkdir(parents=True,exist_ok=True)
@@ -254,16 +271,21 @@ def build():
         V=parse(cid);views='';nav='';T={v['id']:inline(v['t']) for v in V}
         V.insert(0,dict(id='roadmap',g='start',t='Roadmap',s='What to study first',src='Ordered by marks and by what past exams asked',h=roadmap(cid,name,T)));T['roadmap']='Roadmap';titles[cid]=T
         for v in V:
-            if v['g']=='lectures': v['h']=f'<details class="ar" open><summary dir="rtl" lang="ar">الشرح بالعربي</summary><div dir="rtl" lang="ar">{AR.pop((cid,v["id"]))}</div></details>'+videos(cid,v['id'])+v['h']
+            v['pre']=''
+            if v['g']=='lectures': v['pre']=f'<details class="ar" open><summary dir="rtl" lang="ar">الشرح بالعربي</summary><div dir="rtl" lang="ar">{AR.pop((cid,v["id"]))}</div></details>'+videos(cid,v['id'])
         for k,v in enumerate(V):
             n=f'<a class="prev" href="#{V[k-1]["id"]}"><small>Before</small>{inline(V[k-1]["t"])}</a>' if k else '<span></span>'
             n+=f'<a class="next" href="#{V[k+1]["id"]}"><small>Next</small>{inline(V[k+1]["t"])}</a>' if k+1<len(V) else '<a class="next" href="#practice"><small>Next</small>Practice</a>'
             hs=re.findall(r'<h2>(.*?)</h2>',v['h']);cnt=[0]
             def h2(m): cnt[0]+=1; return f'<h2 id="{v["id"]}.{cnt[0]}" tabindex="-1">'
             body=re.sub(r'<h2>',h2,v['h'])
-            toc='<details class="toc"><summary>On this page</summary><ul>'+''.join(f'<li><a href="#{v["id"]}.{i+1}">{h}</a></li>' for i,h in enumerate(hs))+'</ul></details>' if len(hs)>2 else ''
+            if v['g']=='lectures': fb,body=parts(cid,v,body); body=fb+v['pre']+body
+            if v['id']=='rules': body=body.replace('<span class="tag">Idea</span>','<span class="tag">Steps</span>')
+            toc='<details class="toc"><summary>On this page</summary><ul>'+''.join(f'<li><a href="#{v["id"]}.{i+1}">{h}</a></li>' for i,h in enumerate(hs))+'</ul></details>' if len(hs)>2 and v['g']!='lectures' else ''
+            pdf=f'<a class="ghost" href="assets/{cid}-revision-sheet.pdf" download>Download as PDF</a>' if v['id']=='rules' else ''
+            clk='' if v['g']=='start' else f'<button type="button" class="big" data-start="{v["id"]}" data-title="{html.escape(strip(T[v["id"]]))}">Start the clock</button>'
             sol='<button type="button" class="tb" data-sols aria-pressed="false">Open all solutions</button>' if 'class="sol"' in v['h'] else ''
-            views+=f'<article id="v-{v["id"]}" data-g="{v["g"]}" hidden><header class="vh"><h1 tabindex="-1"><span>{inline(v["t"])}</span> {inline(v["s"])}</h1><p class="src">{html.escape(v["src"])}</p><div class="vt">{sol}{"" if v["g"]=="start" else f'<label class="done"><input type="checkbox" data-done="{v["id"]}"> Done</label>'}</div></header>{toc}{body}<nav class="pn" aria-label="Pages">{n}</nav></article>\n'
+            views+=f'<article id="v-{v["id"]}" data-g="{v["g"]}" hidden><header class="vh"><h1 tabindex="-1"><span>{name+" " if v["id"]=="rules" else ""}{inline(v["t"])}</span> {inline(v["s"])}</h1><p class="src">{html.escape(v["src"])}</p><div class="vt">{clk}{sol}{pdf}{"" if v["g"]=="start" else f'<label class="done"><input type="checkbox" data-done="{v["id"]}"> Done</label>'}</div></header>{toc}{body}<nav class="pn" aria-label="Pages">{n}</nav></article>\n'
             index.append([cid,v['id'],strip(v['t'])+': '+strip(v['s']),'',v['g']])
             for i,h in enumerate(hs): index.append([cid,f'{v["id"]}.{i+1}',strip(h),strip(v['t']),v['g']])
             for h in re.findall(r'<section class="work \w+"><h3>(.*?)</h3>',v['h'],flags=re.S)+re.findall(r'<p class="bt"><span class="tag">\w+[^<]*</span> (.*?)</p>',v['h'],flags=re.S):
@@ -272,7 +294,7 @@ def build():
             items=[v for v in V if v['g']==g]
             nav+=f'<section data-g="{g}"><h2>{gn}</h2><ul>'+''.join(f'<li><a href="#{v["id"]}"><b>{inline(v["t"])}</b><span>{inline(v["s"])}</span></a></li>' for v in items)+'</ul></section>'
         nav+='<section data-g="practice"><h2>Practice</h2><ul id="pnav"></ul></section>'
-        tabs=''.join(f'<button type="button" data-tab="{g}">{ico(g)}{n}</button>' for g,n in (('start','Roadmap'),('lectures','Lectures'),('sheets','Sheets'),('exam','Exam'),('rules','Rules'),('practice','Practice')))
+        tabs=''.join(f'<button type="button" data-tab="{g}">{n}</button>' for g,n in (('start','Roadmap'),('lectures','Lectures'),('sheets','Solved'),('exam','Exam'),('rules','Sheet'),('practice','Practice')))
         body=f'''{header(cid)}
 <div class="shell"><nav class="side" aria-label="{name}"><div class="prog"><progress max="{len(V)-1}" value="0"></progress><span></span></div>{nav}</nav>
 <main id="main" tabindex="-1">
@@ -285,31 +307,24 @@ def build():
         allh=''.join(v['h'] for v in V)
         stat[cid]=dict(n=len(V)-1,lec=sum(v['g']=='lectures' for v in V),work=allh.count('<section class="work'),q=allh.count('class="mcq"'))
     (OUT/'assets/search.js').write_text('window.IDX='+json.dumps(index,ensure_ascii=False,separators=(',',':')))
-    pic={'cv':figs.F['canny'],'discrete':figs.F['special'],'energy':figs.F['core'],'mobile':figs.F['cluster']}
-    line={'cv':'Images, filters, edges, features, cameras, CNNs','discrete':'Logic, proofs, sets, graphs, trees, machines','energy':'Magnetism, induction, synchronous and DC machines','mobile':'Cells, path loss, GSM, UMTS, LTE'}
-    cards=''.join(f'<a class="sheet {c}" href="{c}.html" data-c="{c}" data-n="{stat[c]["n"]}"><div class="pic" aria-hidden="true">{pic[c]}</div><h2>{n}</h2><p>{line[c]}</p><p class="cnt">{stat[c]["work"]} solved questions, {stat[c]["q"]} quick checks</p><progress max="{stat[c]["n"]}" value="0" aria-label="{n} progress"></progress><span class="pt">Not started</span></a>' for c,n,_ in sorted(COURSES,key=lambda x:plan.EXAMS[x[0]]))
-    tot=sum(s['work'] for s in stat.values())
     assert not AR,AR.keys()
-    ex=sorted(plan.EXAMS,key=plan.EXAMS.get);names={c:n for c,n,_ in COURSES};D=lambda c:datetime.date.fromisoformat(plan.EXAMS[c])
-    count=''.join(f'<li class="{c}" data-exam="{plan.EXAMS[c]}"><a href="{c}.html"><b>{names[c]}</b><span class="dn">{D(c).day} {D(c).strftime("%b")}</span><small>{D(c).strftime("%a")} {D(c).day} {D(c).strftime("%b")}, 8:45 am</small></a></li>' for c in ex)
+    names={c:n for c,n,_ in COURSES};D=lambda c:datetime.date.fromisoformat(plan.EXAMS[c]);tot=sum(s['work'] for s in stat.values())
+    cards=''.join(f'''<section class="subject {c}" data-c="{c}" data-n="{stat[c]["n"]}"><h3><a href="{c}.html">{names[c]}</a></h3><p><b class="dn"></b> {D(c).strftime("%a")} {D(c).day} {D(c).strftime("%b")}, 8:45 am</p><progress max="1" value="0" aria-label="{names[c]} progress"></progress><p class="pt"></p><p class="sl"><a href="{c}.html#roadmap">Roadmap</a><a href="{c}.html#rules">Revision sheet</a><a href="{c}.html#quiz">Quiz</a></p></section>''' for c in EXAM)
     home=f'''{header('home')}
-<main id="main" class="homep"><section class="hero"><div><h1>Four finals, one place to revise</h1><p>Every lecture explained in English and Arabic, {tot} questions solved step by step, and a plan for each day until the last exam.</p><p class="row"><a class="big" href="plan.html">Open today's plan</a><button type="button" class="ghost" data-search>Search a topic</button><a class="ghost" data-resume hidden></a></p></div><section class="today" aria-label="Today"><h2>Today</h2><ul data-today></ul><noscript><p>Turn on JavaScript to see today here, or open the <a href="plan.html">full plan</a>.</p></noscript></section></section>
-<ol class="count" aria-label="Exam dates">{count}</ol>
-<section class="sheets" aria-label="Subjects">{cards}</section>
-<section class="more"><h2>How to use it</h2><ol><li>Open <b>Plan</b> and do today's sessions. Tick each one when you finish.</li><li>In each lecture read the Arabic summary, watch one video if the idea is new, then read the page.</li><li>Solve the sheet and past exam questions on paper, then open the solution.</li><li>Do the drills and the quiz until you get 9 out of 10. On the last night, only read <b>Rules</b>.</li></ol>
-<h2>Older pages</h2><p><a href="machines/index.html">Synchronous and DC machines</a>, the first revision site with the phasor lab and minigames, and its <a href="machines/last-minute.html">last-minute check</a>.</p>
-<p class="note">Made from the course files on Moodle. Answers were recalculated, and places where a slide or model answer has a slip are marked. If your lecturer says something different, follow your lecturer. The videos are from other channels on YouTube.</p></section></main>
+<main id="main" class="wide"><div class="planner"><noscript><p>Turn on JavaScript to see the plan. The subjects below work without it.</p></noscript></div>
+<section class="subs"><h2>Subjects <a class="ghost" data-resume hidden></a></h2><div class="sgrid">{cards}</div></section>
+<details class="more"><summary>How to use this site</summary><ol><li>Press <b>Start</b> on a session. The clock runs, tells you when to take a break, and goes on when you close the page.</li><li>In each lecture read <b>What matters most</b>, then the Arabic summary, then the page. Watch a video if the idea is new.</li><li>Solve the sheet on paper before you open a solution. Then press <b>Finish</b>.</li><li>Anything you miss: press <b>Fix my plan</b>, or drag it to another day.</li><li>In the last night read only the <b>revision sheet</b>.</li></ol></details>
+<details class="more"><summary>About and older pages</summary><p>{tot} questions are solved step by step. It is made from the course files on Moodle. Answers were recalculated, and places where a slide or model answer has a slip are marked. If your lecturer says something different, follow your lecturer. The videos are from other channels on YouTube.</p><p><a href="machines/index.html">Synchronous and DC machines</a>, the first revision site, and its <a href="machines/last-minute.html">last-minute check</a>.</p></details></main>
 {SEARCH}'''
-    (OUT/'index.html').write_text(page('Final revision: four subjects','Final exam revision for Computer Vision, Discrete Maths, Energy Conversion and Mobile Communication.',home,'home',['plan.js','app.js']))
-    days=planpage(titles)
-    pl=f'''{header('plan')}
-<main id="main" class="planp"><header class="ph"><h1>Study plan</h1><p>25 December to 18 January, one subject at a time. Energy starts early in small pieces, because its gap is short.</p><p class="arl" dir="rtl" lang="ar">كل يوم له جلسات محددة. علم على اللي خلصته، واللي يفوتك هيظهر فوق عشان تعوضه. الأوقات اقتراح، غيرها زي ما يناسبك.</p><div class="pbar"><progress max="1" value="0" aria-label="Plan progress"></progress><span></span></div></header>
-<section class="late" hidden><h2>Not finished yet</h2><ul></ul></section>
-<button type="button" class="ghost past" aria-expanded="false" hidden>Show past days</button>
-<div class="days">{days}</div></main>
-{SEARCH}'''
-    (OUT/'plan.html').write_text(page('Study plan','Day by day study plan for four final exams, 25 December to 18 January.',pl,'plan',['plan.js','app.js']))
-    (OUT/'assets/plan.js').write_text('window.PLAN='+json.dumps(dict(exams=plan.EXAMS,days=[[d,k,[[c,w,m,p[0]] for c,w,m,p in ss]] for d,k,ss,_ in plan.DAYS]),ensure_ascii=False,separators=(',',':')))
+    base=['plan.js','app.js']
+    (OUT/'index.html').write_text(page('Final revision: plan and four subjects','Study plan and final exam revision for Computer Vision, Discrete Maths, Energy Conversion and Mobile Communication.',home,'home',base+['home.js']))
+    simple=lambda f,t,d,c,js:(OUT/f).write_text(page(t,d,f'{header(c)}\n<main id="main" class="wide {c}"><noscript><p>This page needs JavaScript.</p></noscript></main>\n{SEARCH}','simple',js))
+    simple('play.html','Play','Games and points from the questions of all four subjects.','play',['katex/katex.min.js','mcq.js']+base+['play.js'])
+    simple('me.html','Progress','Marks needed, study time, points and badges.','me',base+['me.js'])
+    (OUT/'plan.html').write_text('<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Moved</title><meta http-equiv="refresh" content="0;url=index.html"><p><a href="index.html">The plan is on the home page now</a></p></html>')
+    ids=[m[2] for m in MCQ];assert len(ids)==len(set(ids)),[i for i in ids if ids.count(i)>1]
+    (OUT/'assets/mcq.js').write_text('window.MCQ='+json.dumps(MCQ,ensure_ascii=False,separators=(',',':')))
+    (OUT/'assets/plan.js').write_text('window.PLAN='+json.dumps(plandata(titles),ensure_ascii=False,separators=(',',':')))
     # last-minute.html moved into machines/: keep the old link alive
     (OUT/'last-minute.html').write_text('<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Moved</title><meta http-equiv="refresh" content="0;url=machines/last-minute.html"><p><a href="machines/last-minute.html">Last-minute check</a></p></html>')
     nm=ROOT/'node_modules'
@@ -317,7 +332,7 @@ def build():
     for f in (nm/'katex/dist/fonts').glob('*.woff2'): shutil.copy(f,OUT/'assets/katex/fonts/')
     shutil.copy(nm/'@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2',OUT/'assets/font.woff2')
     shutil.copy(nm/'@fontsource-variable/readex-pro/files/readex-pro-arabic-wght-normal.woff2',OUT/'assets/ar.woff2')
-    for f in('style.css','app.js','practice.js','icon.svg'):
+    for f in('style.css','app.js','home.js','play.js','me.js','practice.js','icon.svg'):
         if (ROOT/f).exists(): shutil.copy(ROOT/f,OUT/'assets/')
     (ROOT/'tex.json').write_text(json.dumps(sorted(set(TEX))))
     r=subprocess.run(['node','-e','''const k=require("katex"),a=require("./tex.json");let b=0;const w=console.warn;console.warn=()=>{};for(const[x,d]of a){try{k.renderToString(x,{displayMode:!!d,throwOnError:true,strict:false})}catch(e){b++;console.log(x.slice(0,120)," => ",e.message.slice(0,120))}}console.log(a.length,"formulas,",b,"bad");process.exit(b?1:0)'''],cwd=ROOT,capture_output=True,text=True)

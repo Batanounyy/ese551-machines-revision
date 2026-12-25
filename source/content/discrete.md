@@ -1991,7 +1991,8 @@ If $n^2-4n$ is odd then $n$ is odd.
 (a) $l=3i+1$, so $i=8$ and $n=33$. (b) 15, 12, 32. (c) $2^9=512$.
 :::
 
-=== rules | rules | Rules sheet | Everything on one page | All seven lectures
+=== rules | rules | Revision sheet | Rules, steps, drawings and traps | All seven lectures
+## Rules
 ::: rule Logic
 $$p\to q\equiv\neg p\lor q\equiv\neg q\to\neg p\qquad\neg(p\to q)\equiv p\land\neg q$$
 $$\neg(p\land q)\equiv\neg p\lor\neg q\qquad\neg(p\lor q)\equiv\neg p\land\neg q\qquad p\leftrightarrow q\equiv(p\to q)\land(q\to p)$$
@@ -2020,4 +2021,38 @@ $$\text{edges}=n-1\qquad n=mi+1\qquad n=i+l\qquad l=(m-1)i+1\qquad K_n:\ n^{n-2}
 ::: rule Machines
 FSM row: state, $f(0),f(1),g(0),g(1)$. Arrow label: input/output.
 Turing tuple: (state, read, next, write, move). Halt when no rule fits.
+:::
+
+## Steps for each question
+::: idea Induction: 6 marks, five lines
+1. Let $P(n)$ be the statement. 2. **Basis**: put the first $n$, both sides equal. 3. **Assume** $P(k)$ is true. 4. **Show** $P(k+1)$: start from one side, use the assumption, factor. 5. "By induction $P(n)$ is true for all $n\ge\dots$"
+:::
+::: idea Contradiction and contraposition
+**Contradiction**: assume the statement is false → use definitions ($2k$, $2k+1$, $\frac ab$) → reach something impossible → so it is true.
+**Contraposition**: write (not $q$) → (not $p$) → assume not $q$ → reach not $p$.
+:::
+::: idea Isomorphic or not
+Count vertices → edges → degree sequence → triangles and neighbours of equal degrees. All equal: write the mapping and check every edge. One differs: not isomorphic, name it.
+:::
+::: idea Kruskal and Prim
+**Kruskal** table: edge, weight, accept or reject, reason. Sort all edges first, stop at $n-1$ accepted.
+**Prim** table: tree vertices, edges that leave it, cheapest one. End with the **total weight**.
+:::
+::: idea Dijkstra
+Table: one row for each step, one column for each vertex. Start 0, others ∞ → pick the nearest unvisited → relax its neighbours → mark it → repeat. End with **distance and path**.
+:::
+::: idea Machine and Turing: 10 marks
+**FSM**: draw the state table → trace: input, state, next state, output, one symbol at a time.
+**Turing**: read → find the tuple (state, symbol) → write → change state → move → stop when no tuple fits. Rewrite the whole tape in each line.
+:::
+::: idea Relation on a set
+Reflexive: every $(a,a)$. Symmetric: each pair with its reverse. Antisymmetric: no two-way pair with $a\ne b$. Transitive: $(a,b),(b,c)$ need $(a,c)$. For **no**, write one counterexample.
+:::
+## Draw from memory
+!fig special | Complete, cycle, wheel, cube and complete bipartite graphs.
+!graph state | s0 0 0; s1 2 0; s2 4 0 | s0-s1 0/0; s1-s0 0/0; s0-s0 1/1; s1-s2 1/1; s2-s1 0/0; s2-s1 1/0; >s0 | A machine with output. Arrow label: input / output.
+!fig tape | One step: read, write, change state, move.
+## Marks people lose
+::: watch Check before you hand it in
+Induction without the last sentence · no word "assume" in a contradiction · Kruskal without the rejected edges · Dijkstra without the paths · a spanning tree without its total weight · an incidence matrix without edge names · a counterexample that is only described, not written
 :::

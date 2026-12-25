@@ -2168,7 +2168,8 @@ A farm app must tell healthy leaves from 3 diseases on a phone. 600 labelled pho
 6. Failure: pink grow-lights shift the colours and the app reports disease. Fix: white balance with a gray card in linear space, and train with varied lighting.
 :::
 
-=== rules | rules | Rules sheet | Everything on one page | All seven lectures
+=== rules | rules | Revision sheet | Rules, steps, drawings and traps | All seven lectures
+## Rules
 ::: rule Image formation
 $$x=\frac{fX}{Z}\quad y=\frac{fY}{Z}\qquad\frac1{z_i}+\frac1{z_o}=\frac1f\qquad\text{FoV}=2\arctan\frac{d}{2f}$$
 $$Y=0.299R+0.587G+0.114B$$
@@ -2201,6 +2202,48 @@ $$\text{precision}=\frac{TP}{TP+FP}\qquad\text{recall}=\frac{TP}{TP+FN}$$
 :::
 ::: rule Numbers worth remembering
 Canny $T_{high}=2$ to $3\times T_{low}$ · Harris $k=0.04$ to $0.06$ · ratio test 0.75 · RANSAC $\tau=1$ to 3 px · calibration 10 to 20 views, RMS under 1 px · SIFT 128 floats, 512 bytes · ORB 256 bits, 32 bytes · split 60/20/20 · CIFAR-10 image 3072 numbers
+:::
+
+## Steps for each question
+::: idea One output pixel of a filter
+Line up kernel and patch → multiply cell by cell → add → divide by the factor → clip to 0 to 255. **Median**: sort 9 values, take the 5th.
+:::
+::: idea Sobel at one pixel
+$G_x$ = right − left (1, 2, 1) → $G_y$ = bottom − top → $\sqrt{G_x^2+G_y^2}$ → atan2 → the edge is **perpendicular** to the gradient.
+:::
+::: idea Canny on numbers
+Non-maximum suppression → above $T_{high}$: strong → between: weak → keep weak only if it is chained to a strong one → list the final pixels.
+:::
+::: idea Hough and Harris
+**Hough**: $\rho=x\cos\theta+y\sin\theta$ for each pixel and angle → equal ρ is a vote → peak → line.
+**Harris**: det, trace → $R$ → large positive corner, negative edge, near 0 flat.
+:::
+::: idea Matching
+**SIFT**: $d_1/d_2<0.75$ accept. **ORB**: XOR, count the ones, smallest Hamming wins.
+:::
+::: idea Homography and camera
+Point: append 1 → multiply → **divide by $w$**. Valid for a flat scene or a camera that only rotates. $f_x=\frac{wZ}W$, FOV $=2\arctan\frac W{2f_x}$.
+:::
+::: idea CNN shapes and parameters
+Out $=\lfloor\frac{N-F+2P}S\rfloor+1$ → depth = number of kernels → conv $(F^2C_{in}+1)K$ → dense $(n_{in}+1)n_{out}$ → pooling 0 → add.
+:::
+::: idea Evaluation
+TP, FP, FN, TN first → precision, recall → say which one matters: missed disease or defect → **recall**, false alarms → **precision**. Rare class: accuracy misleads.
+:::
+::: idea Design a pipeline
+Stages in order → one reason for each → one failure for each → its fix. Panorama: detect, describe, match, ratio test, RANSAC, warp, blend.
+:::
+## Draw from memory
+!fig canny | Canny: four steps.
+!fig harris | The two eigenvalues.
+!fig sift | 4 × 4 cells, 8 bins: 128 numbers.
+!fig homography | When one H is valid.
+!fig isp | RAW to JPEG.
+!fig curves | Name the disease, then the cure.
+!fig confusion | Rows: truth. Columns: prediction.
+## Marks people lose
+::: watch Check before you hand it in
+Homography without the divide by $w$ · parameters without the +1 bias · gradient direction given as edge direction · averaging sRGB codes without going to light · precision and recall swapped · a design answer with stages but no reasons
 :::
 
 === extra | exam | In the outline, not on Moodle: optical flow and segmentation | A short safety net | Course specification, weeks 13 and 14

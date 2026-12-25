@@ -1348,7 +1348,8 @@ Q: OFDM and OFDMA?
 A: OFDM shares users in time only. OFDMA shares them in time and frequency.
 :::
 
-=== rules | rules | Rules sheet | Everything on one page | All chapters
+=== rules | rules | Revision sheet | Rules, steps, drawings and traps | All chapters
+## Rules
 ::: rule Cells
 $$A=2.6R^2\quad N=i^2+ij+j^2\quad D=R\sqrt{3N}\quad K=\frac SN\quad M=\frac{A_{tot}}{NA_{cell}}\quad C=MS$$
 N: 1, 3, 4, 7, 9, 12, 13, 16, 19, 21, 25, 27
@@ -1373,4 +1374,42 @@ $$SF=G_p=\frac{3.84\text{ M}}{R_b}\quad N=\frac{G_p}{(E_b/I_0)(1+rif)}+1\quad R_
 ::: rule LTE
 $$RB=\frac{BW}{200\text{ kHz}}\quad\text{subcarriers}=12RB\quad R=\text{subcarriers}\times b\times14000\times\text{layers}$$
 15 kHz · 66.7 µs · RB = 180 kHz × 0.5 ms = 84 RE · frame 10 ms, subframe 1 ms, slot 0.5 ms · CP 4.68 or 16.67 µs · X2, S1
+:::
+
+## Steps for each question
+::: idea Capacity of a city
+Cell area $2.6R^2$ → cluster area $N\times A_{cell}$ → clusters $M$ = city ÷ cluster area → channels: band ÷ channel width, **÷ 2 if duplex** and each way is 25 or 30 kHz → $C=MS$.
+:::
+::: idea Smallest N from S/I
+dB to ratio $10^{dB/10}$ → $\frac{(\sqrt{3N})^n}6\ge$ ratio → solve $N$ → take the **next valid** N → check in dB.
+:::
+::: idea Handoff time
+$d_{max}$ from $P_{min}$ → $d_{HO}$ from $P_{HO}$ → subtract → km/h ÷ 3.6 → $\Delta t=\Delta d/v$.
+:::
+::: idea Trunking
+$A_u=\lambda H$ (both in **hours**) → channels in a cell $S/N$ → Erlangs from the table → ÷ $A_u$ → round **down** → × cells.
+:::
+::: idea Path loss
+Free space: MHz and km in the formula → $P_r=P_t+G_t+G_r-L$ in **dBm**.
+Other exponent: $P_r(d)=P_r(d_0)-10n\log\frac d{d_0}$.
+:::
+::: idea WCDMA users
+$G_p=\frac{3.84\text M}{R_b}$ → $E_b/I_0$ from dB to ratio → $N$ → round **down** → compare with the number of codes, take the **smaller**.
+:::
+::: idea CDMA by hand
+Bits as ±1 → multiply by each code → add chip by chip → receiver: multiply by the code, add, ÷ length → sign is the bit.
+:::
+::: idea LTE rate
+BW ÷ 200 kHz = RB → × 12 = subcarriers → × bits (2, 4, 6) → × 14000 → × layers.
+:::
+## Draw from memory
+!fig gsm | GSM: RSS, NSS and OSS with Um, Abis and A.
+!fig umts | UMTS: Uu, Iub, Iur, Iu.
+!fig lte | LTE: only eNBs and the EPC. X2 and S1.
+!fig gsmch | GSM logical channels.
+!fig cluster | Cluster of 7.
+!fig ofdm | OFDM transmitter and receiver.
+## Marks people lose
+::: watch Check before you hand it in
+S/I left in dB inside the formula · N that is not in the list 1, 3, 4, 7, 9, 12, 13 · calls per hour with minutes · dBm mixed with dBW (+30) · users rounded up · an architecture without the interface names · "compare" answered in lines, not in a table
 :::

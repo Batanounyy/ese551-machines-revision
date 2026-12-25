@@ -60,7 +60,7 @@ quiz(a){
  const all=$$('main>article:not(#v-practice) .mcq'),qs=shuffle(all).slice(0,10);let ok=0,n=0;const miss=[];
  a.innerHTML=hd('Practice','10-mark quiz','Ten random questions from the whole subject, one mark each')+'<div class="panel"></div>'+back;const p=$('.panel',a);
  function next(){
-  if(n===qs.length){const b=Math.max(ok,store.get(COURSE+':best',0)||0);store.set(COURSE+':best',b);p.innerHTML=say(`<p class="score">${ok} out of ${qs.length}</p><p>${ok>=9?'Ready. Do one more tomorrow to keep it.':ok>=6?'Good. Read the pages below, then try again.':'Start with the pages below, then try again.'} Best score: ${b}.</p>`)+(miss.length?`<ul>${miss.map(m=>`<li><a href="#${m[0]}">${m[1]}</a></li>`).join('')}</ul>`:'')+'<button class="big" type="button">New quiz</button>';$('.big',p).onclick=()=>PAGES.quiz(a);math(p);return}
+  if(n===qs.length){points(ok,COURSE,'');const b=Math.max(ok,store.get(COURSE+':best',0)||0);store.set(COURSE+':best',b);p.innerHTML=say(`<p class="score">${ok} out of ${qs.length}</p><p>${ok>=9?'Ready. Do one more tomorrow to keep it.':ok>=6?'Good. Read the pages below, then try again.':'Start with the pages below, then try again.'} Best score: ${b}.</p>`)+(miss.length?`<ul>${miss.map(m=>`<li><a href="#${m[0]}">${m[1]}</a></li>`).join('')}</ul>`:'')+'<button class="big" type="button">New quiz</button>';$('.big',p).onclick=()=>PAGES.quiz(a);math(p);return}
   const src=qs[n].closest('article'),c=qs[n].cloneNode(true);p.innerHTML=`<p>Question ${n+1} of ${qs.length}, score ${ok}</p>`;
   for(const b of $$('button',c)){b.disabled=false;b.classList.remove('good','wrong')}$('.why',c).hidden=true;
   $('.opts',c).append(...shuffle($$('.opts button',c)));p.append(c);math(c);
@@ -73,7 +73,7 @@ drill(a){
  function nw(){c=D[s.value||pick(ks)]();$('.dq',a).innerHTML=c[0];$('.u',a).textContent=c[1];i.value='';res.innerHTML='';math(a)}
  const steps=()=>`<ol>${c[3].map(x=>`<li>${x}</li>`).join('')}</ol><p><b>Answer: ${fx(c[2],3)} ${c[1]}</b></p>`;
  $('form',a).onsubmit=e=>{e.preventDefault();const v=parseFloat(i.value.replace(',','.').replace('−','-'));if(isNaN(v)){res.innerHTML='<p>Type a number first, for example 12.5</p>';return}
-  const g=Math.abs(v-c[2])<=Math.max(Math.abs(c[2])*.015,Number.isInteger(c[2])?0:.006);run=g?run+1:0;res.innerHTML=g?'<p><b>Correct.</b></p>'+steps():'<p><b>Not yet.</b> Check units and signs, or open the steps.</p>';math(res);$('.st',a).textContent=`Correct in a row: ${run}`};
+  const g=Math.abs(v-c[2])<=Math.max(Math.abs(c[2])*.015,Number.isInteger(c[2])?0:.006);run=g?run+1:0;if(g&&!c[4]){c[4]=1;points(3,COURSE,'')}res.innerHTML=g?'<p><b>Correct.</b></p>'+steps():'<p><b>Not yet.</b> Check units and signs, or open the steps.</p>';math(res);$('.st',a).textContent=`Correct in a row: ${run}`};
  $('.show',a).onclick=()=>{run=0;res.innerHTML=steps();math(res)};$('.new',a).onclick=()=>{nw();i.focus()};s.onchange=nw;nw()},
 match(a){
  const p=shuffle(PAIRS[COURSE]).slice(0,6);let sel=null,left=6,tries=0;
@@ -81,13 +81,13 @@ match(a){
  const r=$('.res',a);
  a.querySelector('.pairs').onclick=e=>{const b=e.target.closest('.ch');if(!b||b.disabled)return;if(b.dataset.k){for(const x of $$('[data-k]',a))x.setAttribute('aria-pressed',x===b);sel=b;return}
   if(!sel){r.textContent='Tap one on the left first.';return}tries++;
-  if(b.dataset.v===sel.dataset.k){for(const x of[b,sel]){x.disabled=true;x.classList.add('good')}sel.setAttribute('aria-pressed',false);sel=null;left--;r.textContent=left?`${left} left`:`Done in ${tries} tries.`;if(!left){const n=el('<button class="big" type="button">New pairs</button>').firstChild;n.onclick=()=>PAGES.match(a);r.after(n);n.focus()}}
+  if(b.dataset.v===sel.dataset.k){for(const x of[b,sel]){x.disabled=true;x.classList.add('good')}sel.setAttribute('aria-pressed',false);sel=null;left--;r.textContent=left?`${left} left`:`Done in ${tries} tries.`;if(!left){points(tries<=8?6:3,COURSE,'');const n=el('<button class="big" type="button">New pairs</button>').firstChild;n.onclick=()=>PAGES.match(a);r.after(n);n.focus()}}
   else{r.textContent='Not a pair. Try another.';b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),700)}}},
 order(a){
  const O=ORDERS[COURSE];let k=0;
  a.innerHTML=hd('Practice','Put the steps in order','Tap the steps from first to last')+'<div class="panel"></div>'+back;const p=$('.panel',a);
  function go(){const[n,s]=O[k%O.length];let i=0,bad=0;p.innerHTML=`<p class="big-n">${n}</p><div class="opts">${shuffle(s).map(x=>`<button type="button" class="ch">${x}</button>`).join('')}</div><ol class="dn"></ol><p class="res" role="status"></p>`;
-  for(const b of $$('.ch',p))b.onclick=()=>{if(b.textContent===s[i]){i++;const l=document.createElement('li');l.textContent=b.textContent;$('.dn',p).append(l);b.disabled=true;b.classList.add('good');$('.res',p).textContent='';if(i===s.length){$('.res',p).textContent=bad?`Finished with ${bad} wrong tap${bad>1?'s':''}.`:'Perfect order.';const x=el('<button class="big" type="button">Next one</button>').firstChild;x.onclick=()=>{k++;go()};p.append(x);x.focus()}}else{bad++;$('.res',p).textContent=i?`Not yet. What comes after "${s[i-1]}"?`:'That is not the first step.';b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),700)}}}
+  for(const b of $$('.ch',p))b.onclick=()=>{if(b.textContent===s[i]){i++;const l=document.createElement('li');l.textContent=b.textContent;$('.dn',p).append(l);b.disabled=true;b.classList.add('good');$('.res',p).textContent='';if(i===s.length){points(bad?2:5,COURSE,'');$('.res',p).textContent=bad?`Finished with ${bad} wrong tap${bad>1?'s':''}.`:'Perfect order.';const x=el('<button class="big" type="button">Next one</button>').firstChild;x.onclick=()=>{k++;go()};p.append(x);x.focus()}}else{bad++;$('.res',p).textContent=i?`Not yet. What comes after "${s[i-1]}"?`:'That is not the first step.';b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),700)}}}
  k=Math.floor(Math.random()*O.length);go()},
 cards(a){
  const C=shuffle([...PAIRS[COURSE],...$$('main>article:not(#v-practice) .qa details').map(d=>[$('summary',d).innerHTML,$('div',d).innerHTML])]);let i=0,f=0;

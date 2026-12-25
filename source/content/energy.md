@@ -1376,7 +1376,8 @@ A 5 kW shunt motor: $R_a=2$, $R_f=100$ Ω, $I_f=4$ A, mechanical loss 300 W, 150
 4. (v) $P_{in}=5708$ W, $\eta=\mathbf{87.6\%}$
 :::
 
-=== rules | rules | Rules sheet | Everything on one page | All lectures except transformers
+=== rules | rules | Revision sheet | Rules, steps, drawings and traps | All lectures except transformers
+## Rules
 ::: rule Magnetism
 $$B=\frac\varphi A\quad H=\frac B{\mu_0\mu_r}\quad F=IN=\varphi\Re\quad\Re=\frac l{\mu A}\quad\sum IN=\sum Hl\quad\varphi_1=\varphi_2+\varphi_3$$
 $$A_g=1.1A_c\qquad A_{eff}=K_{st}A\qquad e=-N\frac{\Delta\varphi}{\Delta t}\qquad\lambda=N\varphi$$
@@ -1402,4 +1403,36 @@ Lap $a=p$, wave $a=2$.
 :::
 ::: rule Constants
 $\mu_0=4\pi\times10^{-7}$ H/m · 1 hp = 746 W · 1 inch = 2.54 cm · 1 cm² = 10⁻⁴ m² · Y: ÷ √3 · Δ: as it is
+:::
+
+## Steps for each question
+::: idea Magnetic core: 10 marks with the theory
+Draw the mean path → lengths in **m** → areas (gap × 1.1, stacked iron × $K_{st}$) → $B=\varphi/A$ in each part → $H$ from the curve or $\frac B{\mu_0\mu_r}$ → table $l,A,B,H,Hl$ → $IN=\sum Hl$.
+Two loops: $\varphi_1=\varphi_2+\varphi_3$ and one Ampere equation for each loop.
+:::
+::: idea Induction machine: 14 marks with the drawings
+$n_s$, $s$ → $V$ **per phase** → $I_2'$ → $I_c$, $I_m$ → $I_1$ → $P_{cu_r}$, $P_{cu_s}$, $P_{cor}$ → $P_g=\frac{P_{cu_r}}s$ → $P_m=(1-s)P_g$ → $P_{out}=P_m-P_{rot}$ → $P_{in}$ → η → $T=P/\omega$.
+:::
+::: idea The two tests
+**BRT first**: $R_{eq},Z_{eq},X_{eq}$, halves for $R_1,R_2',X_1,X_2'$ → **NLT**: $\theta_0$, $I_c,I_m$, $R_c,X_m$ → $P_{cor}=P_{rot}$. DOL: $s=1$.
+:::
+::: idea All losses equal
+$P_{in}=\frac{P_{out}}\eta$ → each loss $=\frac{P_{in}-P_{out}}4$ → $P_g=P_{out}+P_{rot}+P_{cu_r}$ → $s=\frac{P_{cu_r}}{P_g}$.
+:::
+::: idea Synchronous machine: 8 marks
+θ with its sign (**lagging −, leading +**) → $I_a=\frac{S_r}{\sqrt3V_t}\angle\theta$ → $V_t$ per phase → $E_f=V_t\pm jI_aX_s$ → δ → "same excitation": keep $|E_f|$, new δ → $I_a$ → power factor → $P_d$, $T$.
+:::
+::: idea Shunt motor: 8 marks with the drawing
+$P_d=P_{out}+P_{rot}$ → $E_a=V_t-I_aR_a$ → $R_aI_a^2-V_tI_a+P_d=0$ → **smaller** root → $E_a$ → $I_f=V_t/R_f$ → $T_d=P_d/\omega$ → η.
+:::
+## Draw from memory
+!fig hyst | (1) Saturation, (2) remanence, (3) coercivity.
+!fig eqim | Induction machine, referred to the stator.
+!fig pfim | Power flow: five powers and four losses.
+!fig m:ec_gen | Synchronous generator.
+!fig m:cn_sh_gen | DC shunt.
+!fig m:cn_ser_gen | DC series.
+## Marks people lose
+::: watch Check before you hand it in
+Y without ÷ √3 · cm not changed to m · fringing used when the question says neglect · lagging written with + · the larger root in the shunt motor · a drawing without names (each name is 0.5) · hp not × 746 · an answer without its unit
 :::
