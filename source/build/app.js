@@ -45,8 +45,6 @@ if(window.PLAN){
  planUI(true)}
 // continue where you stopped
 {const l=store.get('last',null),a=$('[data-resume]');if(a&&l&&NAMES[l[0]]){a.hidden=false;a.href=l[0]+'.html#'+l[1];a.textContent='Continue: '+l[2]}}
-// videos load only when pressed, so the page stays light
-document.addEventListener('click',e=>{const v=e.target.closest('.vid');if(!v||e.ctrlKey||e.metaKey||!navigator.onLine)return;e.preventDefault();const f=document.createElement('iframe');f.src=`https://www.youtube-nocookie.com/embed/${v.dataset.yt}?autoplay=1&rel=0`;f.title=$('b',v).textContent;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';const w=document.createElement('div'),o=document.createElement('a');w.className='vplay';o.href=v.href;o.target='_blank';o.rel='noopener';o.textContent='Open on YouTube';w.append(f,o);v.replaceWith(w)});
 // course pages
 if(COURSE){
  const drawer=$('#drawer'),done=new Set(store.get(COURSE+':done',[]));
@@ -62,7 +60,6 @@ if(COURSE){
   math(art);
   const g=art.dataset.g;for(const a of $$('.side a')){const on=a.hash==='#'+id;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on&&innerWidth>960)a.scrollIntoView({block:'nearest'})}
   for(const b of $$('.tabs button'))b.dataset.tab===g?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');
-  for(const f of $$('.vplay iframe'))if(!art.contains(f))f.remove();
   if(id!=='roadmap')store.set('last',[COURSE,id,$('h1',art).textContent.trim().slice(0,48)]);
   document.title=$('h1',art).textContent.trim()+', '+document.body.dataset.name;
   if(drawer.open)drawer.close();

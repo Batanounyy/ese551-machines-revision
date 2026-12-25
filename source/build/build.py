@@ -217,7 +217,7 @@ def arabic():
 def videos(c,i):
     v=plan.VID[c][i];first=[next(x for x in v if x[0]==l) for l in('ar','en')]
     lab={'ar':'بالعربي','en':'In English'}
-    card=lambda x:f'<a class="vid" data-yt="{x[1]}" href="https://www.youtube.com/watch?v={x[1]}" target="_blank" rel="noopener"><span class="th"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/{x[1]}/mqdefault.jpg"><i></i></span><span class="vl">{lab[x[0]]}</span><b>{html.escape(x[2])}</b><small>{html.escape(x[3])}</small></a>'
+    card=lambda x:f'<a class="vid" href="https://www.youtube.com/watch?v={x[1]}" target="_blank" rel="noopener"><span class="th"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/{x[1]}/mqdefault.jpg"><i></i></span><span class="vl">{lab[x[0]]}</span><b>{html.escape(x[2])}</b><small>{html.escape(x[3])}</small></a>'
     more=''.join(f'<li><a href="https://www.youtube.com/watch?v={x[1]}" target="_blank" rel="noopener">{html.escape(x[2])}</a> <small>{lab[x[0]]}, {html.escape(x[3])}</small></li>' for x in v if x not in first)
     return f'<section class="vids" aria-label="Videos"><h2 class="vh2">Watch it explained</h2><div class="vg">{"".join(map(card,first))}</div>'+(f'<details class="more-v"><summary>More videos for this lesson</summary><ul>{more}</ul></details>' if more else '')+'</section>'
 PR={1:('must','Must'),2:('imp','Important'),3:('last','If you have time')}
