@@ -1,8 +1,11 @@
 'use strict';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const store={get(k,d){try{const v=localStorage.getItem('rev:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},raw(k,v){try{localStorage.setItem('rev:'+k,JSON.stringify(v))}catch(e){}},set(k,v){store.raw(k,v);if(!LOCAL.has(k)){const t=store.get('times',{});t[k]=Date.now();store.raw('times',t);later()}}};
+const store={get(k,d){try{const v=localStorage.getItem('rev:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},raw(k,v){try{localStorage.setItem('rev:'+k,JSON.stringify(v))}catch(e){}},set(k,v){if(!LOCAL.has(k)&&!UNION.has(k)){const t=store.get('times',{}),a=split(k,store.get(k,null)),b=split(k,v);for(const e of new Set([...Object.keys(a),...Object.keys(b)]))if(JSON.stringify(a[e])!==JSON.stringify(b[e]))t[k+'/'+e]=Date.now();store.raw('times',t)}store.raw(k,v);if(!LOCAL.has(k))later()}};
 // these stay on this device, everything else can be synced
-const LOCAL=new Set(['theme','link','last','times','marks','out']);
+const LOCAL=new Set(['theme','link','last','times','marks','out','saved']),UNION=new Set(['pts','log']);
+// each tick, moved day or typed time has its own change time, so devices that are open together never undo each other
+const SETS=/^(fin|\w+:done)$/,MAPS=new Set(['when','mins','from','wrong','best','expect','aim','days']);
+const split=(k,v)=>SETS.test(k)?Object.fromEntries((v??[]).map(x=>[x,1])):MAPS.has(k)?v??{}:{'':v},join=(k,o)=>SETS.test(k)?Object.keys(o):MAPS.has(k)?o:o['']??null;
 const COURSE=document.body.dataset.course;
 // wide formulas: split at top-level \quad so the parts wrap on a phone
 function parts(x){const o=[];let d=0,b='';for(let i=0;i<x.length;i++){const q=!d&&/^\\q?quad(?![a-zA-Z])/.exec(x.slice(i,i+7));if(q){if(b.trim())o.push(b);b='';i+=q[0].length-1;continue}const w=/^\\(begin|left|end|right)(?![a-zA-Z])/.exec(x.slice(i,i+7));if(w)d+=w[1]==='begin'||w[1]==='left'?1:-1;if(x[i]==='{')d++;if(x[i]==='}')d--;b+=x[i]}if(b.trim())o.push(b);return o}
@@ -53,7 +56,7 @@ function move(id,date,before=null,quiet=false){const e=PLAN.exams[SES[id][0]];
  if(date<DAY()){toast('That day is over. Pick today or later.');return false}
  if(date>=e){toast(`The ${NAMES[SES[id][0]]} exam is on ${dayName(e)}. Pick a day before it.`);return false}
  const o=days(),old=store.get('days',null),from=dateOf(id,o);for(const d of DATES)o[d]=o[d].filter(x=>x!==id);
- const i=before?o[date].indexOf(before):-1;o[date].splice(i<0?o[date].length:i,0,id);store.set('days',o);if(from!==date)own('when',id,null);changed();
+ const i=before?o[date].indexOf(before):-1;o[date].splice(i<0?o[date].length:i,0,id);store.set('days',{...old,[from]:o[from],[date]:o[date]});if(from!==date)own('when',id,null);changed();
  if(!quiet&&from!==date)toast(`Moved to ${dayName(date)}`,()=>{store.set('days',old);changed()});return true}
 function tick(id,on){const f=fin();on?f.add(id):f.delete(id);store.set('fin',[...f]);if(on)points(10,SES[id][0],'ses:'+id);changed()}
 /** Puts every missed session on a day before its exam: the first day with room, or else the emptiest one. */
@@ -111,27 +114,35 @@ function focusPick(){const s=focusSet();return h('fieldset',{class:'seg'},h('leg
 function focusView(){const r=store.get('run',null);if(!r)return;const ring=document.createElement('div');ring.className='ring';ring.innerHTML='<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9"/><circle class="v" cx="18" cy="18" r="15.9" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>';ring.append(h('b',{'data-t':true}),h('span',{'data-ph':true}));
  modal('focus '+r.c,h('p',{class:'fs'},NAMES[r.c]),h('h2',{},r.t),ring,h('p',{class:'fe'}),h('div',{class:'row'},h('a',{class:'big',href:r.href,onclick:()=>$('.mod.focus')?.close()},'Open the page'),h('button',{type:'button',class:'ghost',onclick:()=>finish()},'Finish'),h('button',{type:'button',class:'link',onclick:()=>$('.mod.focus').close()},'Close')),focusPick());clock()}
 // ---------------------------------------------------------------- the private dashboard link: marks in, study time out, progress on every device
-const UNION=['pts','log'];let pushT;
-function later(ms=4000){if(!store.get('link',null))return;clearTimeout(pushT);pushT=setTimeout(sync,ms)}
+let pushT;
+function later(ms=1200){if(!store.get('link',null))return;clearTimeout(pushT);pushT=setTimeout(()=>sync(false),ms)}
 async function api(path,method='GET',body){const l=store.get('link',null),r=await fetch(l.u+'/revise/'+path,{method,headers:{authorization:'Bearer '+l.k,...(body?{'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{status:r.status});return r.json()}
-/** Takes what is newer from the other device. Points and study time are added together, so nothing is lost. */
-function merge(st){if(!st||typeof st!=='object'||!st.k)return false;const t=store.get('times',{});let got=false;
- for(const[k,v]of Object.entries(st.k)){if(LOCAL.has(k))continue;
-  if(UNION.includes(k)){if(!Array.isArray(v))continue;const m=new Map(v.map(x=>[x[0],x])),mine=store.get(k,[]),n=m.size;for(const x of mine)m.set(x[0],x);if(m.size>mine.length){store.raw(k,[...m.values()].sort((a,b)=>a[0]-b[0]));got=true}}
-  else if((st.t?.[k]??0)>(t[k]??0)){store.raw(k,v);t[k]=st.t[k];got=true}}
+/** Everything that is saved for all devices, with the time of each change. */
+function snapshot(){const k={},t=store.get('times',{});
+ for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i).replace(/^rev:/,'');if(!localStorage.key(i).startsWith('rev:')||LOCAL.has(n))continue;k[n]=store.get(n,null);
+  if(!UNION.has(n))for(const e of Object.keys(split(n,k[n])))t[n+'/'+e]??=1}
+ return{k,t}}
+/** Takes what is newer from the other devices, one change at a time. Points and study time are added together. */
+function merge(st){if(!st||typeof st!=='object'||!st.k)return false;const t=snapshot().t,mine={};let got=false;
+ for(const k of UNION){const v=st.k[k];if(!Array.isArray(v))continue;const m=new Map(v.map(x=>[JSON.stringify(x),x])),l=store.get(k,[]);for(const x of l)m.set(JSON.stringify(x),x);if(m.size>l.length){store.raw(k,[...m.values()].sort((a,b)=>a[0]-b[0]));got=true}}
+ for(const[key,when]of Object.entries(st.t??{})){if(when<=(t[key]??0))continue;const i=key.indexOf('/'),k=key.slice(0,i),e=key.slice(i+1);if(i<1||LOCAL.has(k)||UNION.has(k))continue;
+  mine[k]??={...split(k,store.get(k,null))};const v=split(k,st.k[k])[e];if(v===undefined||v===null)delete mine[k][e];else mine[k][e]=v;t[key]=when;got=true}
+ for(const[k,o]of Object.entries(mine))store.raw(k,join(k,o));
  store.raw('times',t);return got}
+const flat=o=>JSON.stringify(Object.entries(o??{}).sort((a,b)=>a[0]<b[0]?-1:1));
 let busy=false,again=false,syncState='';
-async function sync(){if(!store.get('link',null))return;if(busy){again=true;return}busy=true;
+/** full also reads the marks. Without it only the progress of the other devices is read, which is quick. */
+async function sync(full=true){if(!store.get('link',null))return;if(busy){again=true;return}busy=true;const was=syncState;let got=false;
  try{for(let o=store.get('out',[]);o.length;o=store.get('out',[])){try{await api('focus','POST',o[0])}catch(e){if(e.status!==400)throw e}store.raw('out',store.get('out',[]).slice(1))}
-  const d=await api('data');store.raw('marks',{at:Date.now(),list:d.marks});const got=merge(d.state),k={},t=store.get('times',{});
-  for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n.startsWith('rev:')&&!LOCAL.has(n.slice(4)))k[n.slice(4)]=store.get(n.slice(4),null)}
-  // the order of keys must not look like a change
-  const flat=o=>JSON.stringify(Object.entries(o??{}).sort((a,b)=>a[0]<b[0]?-1:1));
-  if(flat(d.state?.k)!==flat(k))await api('state','PUT',{k,t});
-  syncState='';if(got){clock();chip()}changed()}
- catch(e){syncState=e.status===401?'The dashboard no longer accepts this device. Link it again.':'The dashboard did not answer. It tries again by itself.';changed()}
- busy=false;if(again){again=false;later(500)}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){sync();clock()}});
+  const d=await api(full?'data':'state');if(full)store.raw('marks',{at:Date.now(),list:d.marks});got=merge(d.state);const s=snapshot();
+  if(flat(d.state?.k)!==flat(s.k)||flat(d.state?.t)!==flat(s.t))await api('state','PUT',s);
+  syncState='';store.raw('saved',Date.now());if(got){clock();chip()}}
+ catch(e){syncState=e.status===401?'The dashboard no longer accepts this device. Link it again.':'No answer from your dashboard. Your progress is safe on this device and is sent as soon as it answers.'}
+ busy=false;if(got||full||was!==syncState)changed();else for(const x of $$('[data-saved]'))x.textContent=savedText();if(again){again=false;later(300)}}
+const savedText=()=>!store.get('link',null)?'':syncState||(store.get('saved',0)?`Saved on every device at ${at(store.get('saved',0))}.`:'Saving.');
+// other open devices show a change within about 20 seconds
+setInterval(()=>{if(document.visibilityState==='visible')sync(false)},20000);addEventListener('online',()=>sync());
+document.addEventListener('visibilitychange',()=>{const v=document.visibilityState==='visible';sync(v);if(v)clock()});
 // ---------------------------------------------------------------- header chip, clock and answers on every page
 function chip(){const c=$('[data-next]');if(c){const show=PLAN.exams[COURSE]&&left(PLAN.exams[COURSE])>=0?COURSE:ORDER.find(x=>left(PLAN.exams[x])>=0);c.hidden=!show;if(show){c.className='next '+show;c.replaceChildren(SHORT[show]+' exam ',h('b',{},inDays(left(PLAN.exams[show]))))}}
  for(const e of $$('[data-lv]'))e.textContent=levelOf(total()).l}

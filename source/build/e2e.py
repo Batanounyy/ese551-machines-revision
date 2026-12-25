@@ -10,6 +10,7 @@ def api(r):
     if q.method=='OPTIONS': return r.fulfill(status=204,headers=H)
     if q.headers.get('authorization')!='Bearer '+KEY: return r.fulfill(status=401,headers=H,json={'error':'unknown_key'})
     if q.url.endswith('/data'): return r.fulfill(headers=H,json={'marks':MARKS,'state':S['state']})
+    if q.url.endswith('/state') and q.method=='GET': return r.fulfill(headers=H,json={'state':S['state']})
     if q.url.endswith('/state'): S['state']=json.loads(q.post_data)
     else: S['focus'].append(json.loads(q.post_data))
     r.fulfill(headers=H,json={'ok':True})
@@ -30,5 +31,23 @@ with sync_playwright() as p:
     assert a.evaluate("days()['2026-12-27'].includes('mobile-lec1')");z.reload();z.wait_for_timeout(400)
     x,y=a.evaluate('total()'),z.evaluate('total()');assert x==y==5+10+10,(x,y)
     assert 'marks' not in S['state']['k'] and 'link' not in S['state']['k'] and len(S['focus'])==1
+    # five devices open at the same time, all changing things, none reloaded. Then everyone must have everything
+    D=[device() for _ in range(5)]
+    for g in D: g.goto(U+f'me.html#link=https%3A%2F%2Fdash.example~{KEY}');g.click('.linkc .big');g.wait_for_selector('.mk');g.goto(U+'plan.html');g.wait_for_timeout(150)
+    ids=['cv-lec5','cv-lec6','cv-lec7','mobile-lec3','mobile-lec4'];before=D[0].evaluate('total()')
+    for g,i in zip(D,ids): g.evaluate("i=>{tick(i,true);own('mins','energy-lec1',null);own('when',i,'13:0'+i.length%10)}",i)
+    D[0].evaluate("move('mobile-sheet1','2026-12-28')");D[1].evaluate("move('energy-lec7','2027-01-07')");D[2].evaluate("own('mins','cv-lec2',95)")
+    D[3].evaluate("store.set('cv:done',['lec1'])");D[4].evaluate("store.set('cv:done',['lec2'])")
+    for _ in range(3):
+        for g in D: g.clock.run_for(21000);g.wait_for_timeout(120)
+    see="[fin().size,ids.every(i=>fin().has(i)),dateOf('mobile-sheet1'),dateOf('energy-lec7'),len('cv-lec2'),store.get('cv:done',[]).sort().join(),total(),Object.keys(store.get('when',{})).length]"
+    R=[g.evaluate('ids=>'+see,ids) for g in D];assert all(r==R[0] for r in R),R;assert R[0][1:6]==[True,'2026-12-28','2027-01-07',95,'lec1,lec2'] and R[0][6]==before+50,R[0]
+    # taking a tick away also reaches the others, and a wiped device gets everything back
+    D[2].evaluate("tick('cv-lec5',false)")
+    for g in(D[2],D[0]): g.clock.run_for(21000);g.wait_for_timeout(150)
+    assert not D[0].evaluate("fin().has('cv-lec5')") and 'Saved on every device' in D[0].inner_text('.planner')
+    n=device();n.goto(U);assert 'this device only' in n.inner_text('.planner');n.goto(U+f'me.html#link=https%3A%2F%2Fdash.example~{KEY}');n.click('.linkc .big');n.wait_for_selector('.mk');assert n.evaluate('total()')==D[0].evaluate('total()') and n.evaluate("dateOf('energy-lec7')")=='2027-01-07'
+    # progress from before this version is not lost when a device is linked
+    o=device();o.goto(U);o.evaluate("()=>{localStorage.setItem('rev:fin','[\"energy-lec1\"]');localStorage.setItem('rev:times','{\"fin\":5}')}");o.goto(U+f'me.html#link=https%3A%2F%2Fdash.example~{KEY}');o.click('.linkc .big');o.wait_for_selector('.mk');o.wait_for_timeout(200);assert 'energy-lec1' in S['state']['k']['fin'] and 'cv-lec6' in S['state']['k']['fin']
     a.goto(U+'me.html');a.evaluate("store.raw('link',{u:'https://dash.example',k:'w'.repeat(43)})");a.reload();a.wait_for_timeout(300);assert 'Link it again' in a.inner_text('.me')
     print('sync ok',er)
