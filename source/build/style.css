@@ -158,3 +158,4 @@ th,td{padding:7px 8px}.tb{padding:6px 10px}figure{padding:8px 4px}
 .m.d{white-space:normal}.pt1{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;margin:.15em .7em;vertical-align:middle;white-space:nowrap}.sol .pt1{margin-left:0;margin-right:1.4em}
 
 .flow{fill:none;stroke:#e08a1e;stroke-width:2.5;stroke-dasharray:3 9;stroke-linecap:round}
+.pt1,.m.d{padding-inline:4px 10px}
