@@ -113,6 +113,8 @@ def graph(line):
     return figure(f'<svg viewBox="0 0 360 {H:.0f}" role="img" aria-label="{html.escape(desc)}">{o}{lab}</svg>',cap)
 def figure(svg,cap): return f'<figure>{svg}{f"<figcaption>{inline(cap)}</figcaption>" if cap else ""}</figure>'
 # ------------------------------------------------------------ blocks
+# the pages name this version, so a phone never mixes new pages with files it saved earlier
+VER=hashlib.sha1(b''.join(f.read_bytes() for f in sorted([*ROOT.glob('*.py'),*ROOT.glob('*.js'),*ROOT.glob('*.css'),*SRC.glob('*.md')]))).hexdigest()[:8]
 CUR=['','','']; MCQ=[]
 LABEL={'rule':'Rule','watch':'Watch out','tip':'Tip','idea':'Idea'}
 def mcq(ls):
@@ -193,26 +195,26 @@ def page(title,desc,body,cls,scripts):
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <script>try{{document.documentElement.dataset.theme=localStorage.getItem('rev:theme')||''}}catch(e){{}}</script>
 <link rel="stylesheet" href="assets/katex/katex.min.css">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?{VER}">
 </head>
 <body class="{cls}">
 {body}
-{''.join(f'<script defer src="assets/{s}"></script>' for s in scripts)}
+{''.join(f'<script defer src="assets/{s}?{VER}"></script>' for s in scripts)}
 </body>
 </html>
 '''
 SEARCH='''<dialog id="search" aria-label="Search"><form method="dialog"><label for="sq">Search all four subjects</label><div class="srow"><input id="sq" type="search" autocomplete="off" placeholder="slip, Dijkstra, S/I, gamma"><button>Close</button></div></form><p id="sn" role="status"></p><ul id="sr"></ul></dialog>'''
 SHORT={'cv':'Vision','discrete':'Discrete','energy':'Energy','mobile':'Mobile'}
 I=lambda d:f'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{d}"/></svg>'
-NAV=[('index.html','home','Home','M4 11l8-7 8 7v9h-6v-6h-4v6H4z'),('play.html','play','Play','M6 8h12a4 4 0 0 1 3.6 6l-1 2.6a2.3 2.3 0 0 1-4 .5L15 15H9l-1.6 2.1a2.3 2.3 0 0 1-4-.5l-1-2.6A4 4 0 0 1 6 8zM8 10v3M6.5 11.5h3M16 11h.01M18 13h.01'),('me.html','me','Progress','M5 20V11M12 20V4M19 20v-6')]
+NAV=[('index.html','home','Home','M4 11l8-7 8 7v9h-6v-6h-4v6H4z'),('plan.html','plan','Plan','M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h3M8 17h6'),('play.html','play','Play','M6 8h12a4 4 0 0 1 3.6 6l-1 2.6a2.3 2.3 0 0 1-4 .5L15 15H9l-1.6 2.1a2.3 2.3 0 0 1-4-.5l-1-2.6A4 4 0 0 1 6 8zM8 10v3M6.5 11.5h3M16 11h.01M18 13h.01'),('me.html','me','Progress','M5 20V11M12 20V4M19 20v-6')]
 def header(cur):
     tabs=''.join(f'<a class="{c}" href="{c}.html"{A(c==cur)}>{SHORT[c]}</a>' for c in EXAM)
     link=lambda n:f'<a href="{n[0]}"{A(cur==n[1])}>{I(n[3])}<span>{n[2]}</span></a>'
     subs=''.join(f'<a class="{c}" href="{c}.html"><b>{dict((x,n) for x,n,_ in COURSES)[c]}</b><small>{datetime.date.fromisoformat(plan.EXAMS[c]).strftime("%a")} {datetime.date.fromisoformat(plan.EXAMS[c]).day} {datetime.date.fromisoformat(plan.EXAMS[c]).strftime("%b")}</small></a>' for c in EXAM)
     return f'''<a class="skip" href="#main">Skip to content</a>
 <header class="hd"><a class="brand" href="index.html" aria-label="Final revision, home"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="g" d="M4 11h24M4 18h24M4 25h24M11 4v24M18 4v24M25 4v24"/><path class="t" d="M6 17l7 8L27 6"/></svg><b>Final revision</b></a>
-<nav class="subj" aria-label="Subjects">{tabs}</nav><nav class="top" aria-label="Main">{''.join(map(link,NAV))}</nav><a class="next" href="index.html" data-next hidden></a><div class="tools">{BTN}</div></header>
-<nav class="dock" aria-label="Main, phone">{link(NAV[0])}<button type="button" data-subs{' aria-current="page"' if cur in SHORT else ''}>{I(ICON['lectures'])}<span>Subjects</span></button>{link(NAV[1])}{link(NAV[2])}<button type="button" data-search>{I('M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 21 21')}<span>Search</span></button></nav>
+<nav class="subj" aria-label="Subjects">{tabs}</nav><nav class="top" aria-label="Main">{''.join(map(link,NAV))}</nav><a class="next" href="plan.html#road" data-next hidden></a><div class="tools">{BTN}</div></header>
+<nav class="dock" aria-label="Main, phone">{link(NAV[0])}{link(NAV[1])}<button type="button" data-subs{' aria-current="page"' if cur in SHORT else ''}>{I(ICON['lectures'])}<span>Subjects</span></button>{link(NAV[2])}{link(NAV[3])}</nav>
 <dialog id="subs" class="mod" aria-label="Subjects"><h2>Subjects</h2><div class="slist">{subs}</div><form method="dialog"><button class="link">Close</button></form></dialog>'''
 EXAM=sorted(plan.EXAMS,key=plan.EXAMS.get)
 A=lambda on:' aria-current="page"' if on else ''
@@ -236,7 +238,7 @@ def roadmap(c,name,T):
     why,ar,steps=plan.ROAD[c];d=datetime.date.fromisoformat(plan.EXAMS[c])
     li=''.join(f'<li data-p="{" ".join(p)}"><div class="rh"><h3>{t}</h3><span class="pr {PR[k][0]}">{PR[k][1]}</span><span class="hr">{hrs(h)}</span></div><p>{w}</p><p class="arl" dir="rtl" lang="ar">{a}</p><p class="rl">'+''.join(f'<a href="#{x}">{T[x]}</a>' for x in p)+'</p></li>' for t,a,k,h,p,w in steps)
     skip=''.join(f'<li><a href="#{x}">{T[x]}</a></li>' for x in sorted(plan.SKIP[c]))
-    return f'<p class="lead">{why}</p><p class="arl" dir="rtl" lang="ar">{ar}</p><p class="row"><a class="big" href="index.html">Open the plan</a><a class="ghost" href="#rules">Revision sheet</a></p><ol class="road">{li}</ol>'+(f'<aside class="box tip"><p class="bt"><span class="tag">Tip</span> Skip these for the final</p><ul>{skip}</ul></aside>' if skip else '')
+    return f'<p class="lead">{why}</p><p class="arl" dir="rtl" lang="ar">{ar}</p><p class="row"><a class="big" href="plan.html">Open the plan</a><a class="ghost" href="#rules">Revision sheet</a></p><ol class="road">{li}</ol>'+(f'<aside class="box tip"><p class="bt"><span class="tag">Tip</span> Skip these for the final</p><ul>{skip}</ul></aside>' if skip else '')
 def plandata(titles):
     """Sessions with an id that stays the same when the plan is edited, and the checks that nothing is forgotten."""
     S={};days=[];seen={c:set() for c in SHORT};n=collections.Counter()
@@ -264,12 +266,12 @@ def parts(c,v,body):
     btn='<button type="button" class="ghost" data-must aria-pressed="false">Show only the Must parts</button>' if '1' in pri and set(pri)!={'1'} else ''
     return f'<section class="focusbox"><h2 class="vh2">What matters most</h2><ul>{"".join(f"<li>{inline(m)}</li>" for m in must.split("|"))}</ul>{rows}{btn}</section>',out
 def build():
-    AR=arabic();titles={}
+    AR=arabic();titles={};maproad={}
     OUT.mkdir(exist_ok=True);(OUT/'assets/katex/fonts').mkdir(parents=True,exist_ok=True)
     index=[];stat={}
     for cid,name,sub in COURSES:
         V=parse(cid);views='';nav='';T={v['id']:inline(v['t']) for v in V}
-        V.insert(0,dict(id='roadmap',g='start',t='Roadmap',s='What to study first',src='Ordered by marks and by what past exams asked',h=roadmap(cid,name,T)));T['roadmap']='Roadmap';titles[cid]=T
+        V.insert(0,dict(id='roadmap',g='start',t='Roadmap',s='What to study first',src='Ordered by marks and by what past exams asked',h=roadmap(cid,name,T)));maproad[cid]=re.sub(r'<p class="row">.*?</p>','',V[0]['h']).replace('href="#',f'href="{cid}.html#');T['roadmap']='Roadmap';titles[cid]=T
         for v in V:
             v['pre']=''
             if v['g']=='lectures': v['pre']=f'<details class="ar" open><summary dir="rtl" lang="ar">الشرح بالعربي</summary><div dir="rtl" lang="ar">{AR.pop((cid,v["id"]))}</div></details>'+videos(cid,v['id'])
@@ -311,9 +313,9 @@ def build():
     names={c:n for c,n,_ in COURSES};D=lambda c:datetime.date.fromisoformat(plan.EXAMS[c]);tot=sum(s['work'] for s in stat.values())
     cards=''.join(f'''<section class="subject {c}" data-c="{c}" data-n="{stat[c]["n"]}"><h3><a href="{c}.html">{names[c]}</a></h3><p><b class="dn"></b> {D(c).strftime("%a")} {D(c).day} {D(c).strftime("%b")}, 8:45 am</p><progress max="1" value="0" aria-label="{names[c]} progress"></progress><p class="pt"></p><p class="sl"><a href="{c}.html#roadmap">Roadmap</a><a href="{c}.html#rules">Revision sheet</a><a href="{c}.html#quiz">Quiz</a></p></section>''' for c in EXAM)
     home=f'''{header('home')}
-<main id="main" class="wide"><div class="planner"><noscript><p>Turn on JavaScript to see the plan. The subjects below work without it.</p></noscript></div>
+<main id="main" class="wide"><div class="planner"><p>Loading the plan. If this stays here, reload the page.</p><noscript><p>Turn on JavaScript to see the plan. The subjects below work without it.</p></noscript></div>
 <section class="subs"><h2>Subjects <a class="ghost" data-resume hidden></a></h2><div class="sgrid">{cards}</div></section>
-<details class="more"><summary>How to use this site</summary><ol><li>Press <b>Start</b> on a session. The clock runs, tells you when to take a break, and goes on when you close the page.</li><li>In each lecture read <b>What matters most</b>, then the Arabic summary, then the page. Watch a video if the idea is new.</li><li>Solve the sheet on paper before you open a solution. Then press <b>Finish</b>.</li><li>Anything you miss: press <b>Fix my plan</b>, or drag it to another day.</li><li>In the last night read only the <b>revision sheet</b>.</li></ol></details>
+<details class="more"><summary>How to use this site</summary><ol><li>Press <b>Start</b> on a session. The clock runs, tells you when to take a break, and goes on when you close the page.</li><li>In each lecture read <b>What matters most</b>, then the Arabic summary, then the page. Watch a video if the idea is new.</li><li>Solve the sheet on paper before you open a solution. Then press <b>Finish</b>.</li><li>Anything you miss: press <b>Fix my plan</b>, or press <b>Edit time</b>. The whole plan is under <b>Plan</b>.</li><li>In the last night read only the <b>revision sheet</b>.</li></ol></details>
 <details class="more"><summary>About and older pages</summary><p>{tot} questions are solved step by step. It is made from the course files on Moodle. Answers were recalculated, and places where a slide or model answer has a slip are marked. If your lecturer says something different, follow your lecturer. The videos are from other channels on YouTube.</p><p><a href="machines/index.html">Synchronous and DC machines</a>, the first revision site, and its <a href="machines/last-minute.html">last-minute check</a>.</p></details></main>
 {SEARCH}'''
     base=['plan.js','app.js']
@@ -321,7 +323,14 @@ def build():
     simple=lambda f,t,d,c,js:(OUT/f).write_text(page(t,d,f'{header(c)}\n<main id="main" class="wide {c}"><noscript><p>This page needs JavaScript.</p></noscript></main>\n{SEARCH}','simple',js))
     simple('play.html','Play','Games and points from the questions of all four subjects.','play',['katex/katex.min.js','mcq.js']+base+['play.js'])
     simple('me.html','Progress','Marks needed, study time, points and badges.','me',base+['me.js'])
-    (OUT/'plan.html').write_text('<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Moved</title><meta http-equiv="refresh" content="0;url=index.html"><p><a href="index.html">The plan is on the home page now</a></p></html>')
+    maps=''.join(f'<details class="map {c}"{" open" if c==EXAM[0] else ""}><summary>{names[c]}, exam {D(c).day} {D(c).strftime("%b")}</summary>{maproad[c]}</details>' for c in EXAM)
+    pl=f'''{header('plan')}
+<main id="main" class="wide"><header class="ph"><h1>Study plan</h1><nav class="jump" aria-label="On this page"><a href="#days">Day by day</a><a href="#road">Road to the exams</a><a href="#maps">Subject roadmaps</a></nav></header>
+<section id="days"><div class="planner" data-view="plan"><p>Loading the plan. If this stays here, reload the page.</p><noscript><p>Turn on JavaScript to see the plan. The roadmaps below work without it.</p></noscript></div></section>
+<section id="road"><h2>Road to the exams</h2><p class="hint">Every day until the last exam. Press a session to change its day, time or length.</p><div class="roadall"></div></section>
+<section id="maps"><h2>Subject roadmaps</h2><p class="hint">What to study first in each subject, and why.</p>{maps}</section></main>
+{SEARCH}'''
+    (OUT/'plan.html').write_text(page('Study plan','Day by day plan, the road to four final exams and a roadmap for each subject.',pl,'simple',base+['home.js']))
     ids=[m[2] for m in MCQ];assert len(ids)==len(set(ids)),[i for i in ids if ids.count(i)>1]
     (OUT/'assets/mcq.js').write_text('window.MCQ='+json.dumps(MCQ,ensure_ascii=False,separators=(',',':')))
     (OUT/'assets/plan.js').write_text('window.PLAN='+json.dumps(plandata(titles),ensure_ascii=False,separators=(',',':')))

@@ -18,7 +18,7 @@ with sync_playwright() as p:
                 if([...a.querySelectorAll('svg path,svg polyline')].some(e=>getComputedStyle(e).fill=='rgb(0, 0, 0)'))o.push('BLACK FILL');const f=[...a.querySelectorAll('.m:not(.d)')].find(e=>e.clientWidth&&!e.closest('.tw')&&e.scrollWidth>e.clientWidth+5);if(f)o.push('WIDE '+f.textContent.slice(0,60));const k=a.querySelectorAll('.katex-error').length;if(k)o.push('KATEX '+k);if(a.querySelectorAll('.m:not([data-r])').length)o.push('unrendered');if(a.textContent.length<60)o.push('short');return o}""")
                 if r: bad.append((w,c,i,r))
         bad+= [(w,'console',e) for e in set(err)]
-        for f in('index.html','play.html','me.html','machines/index.html','machines/last-minute.html'):
+        for f in('index.html','plan.html','play.html','me.html','machines/index.html','machines/last-minute.html'):
             pg.goto(U+f);pg.wait_for_timeout(400);s=pg.evaluate('document.documentElement.scrollWidth')
             if s>w+1: bad.append((w,f,'overflow',s))
     # behaviour
@@ -41,9 +41,9 @@ with sync_playwright() as p:
         pg.goto(U+c+'.html#order');pg.goto(U+c+'.html#cards');pg.click('.flash')
     pg.goto(U+'energy.html');pg.click('[data-tab=sheets]');pg.click('#drawer a >> nth=1');pg.wait_for_timeout(200);assert pg.url.endswith('#sheet3'),pg.url
     pg.check('article:not([hidden]) input[data-done]');pg.wait_for_timeout(150);pg.goto(U+'index.html');pg.wait_for_timeout(150);assert '1 of 20 pages' in pg.inner_text('.subject.energy');assert pg.evaluate('total()')>40
-    pg.goto(U+'plan.html');pg.wait_for_timeout(300);assert pg.url.endswith('index.html')
-    def fresh(day,w=390,touch=False):
-        c=b.new_context(viewport={'width':w,'height':844},has_touch=touch);g=c.new_page();g.on('pageerror',lambda e:err.append(str(e)));g.clock.install(time=day);g.goto(U+'index.html');return g
+    pg.goto(U+'plan.html');assert pg.locator('.map').count()==4 and pg.locator('.map .road>li').count()>30
+    def fresh(day,w=390,touch=False,f='index.html'):
+        c=b.new_context(viewport={'width':w,'height':844},has_touch=touch);g=c.new_page();g.on('pageerror',lambda e:err.append(str(e)));g.clock.install(time=day);g.goto(U+f);return g
     q=fresh('2026-12-25T09:00:00')
     assert 'Graph basics' in q.inner_text('.nextup') and 'finish at about 5:00 pm' in q.inner_text('.dayv'),q.inner_text('.dayv')[:300]
     # clock: start, focus 50, break, pause, reload, finish later, then done
@@ -56,7 +56,7 @@ with sync_playwright() as p:
     q.click('.nextup .big');q.clock.run_for(9*3600000);q.click('.clock .go');assert 'really studied' in q.inner_text('.mod.fin') and q.input_value('#fm')=='90';q.click('text=Done with it');q.close()
     # drag: to another day, inside the day, and not past the exam
     for w in(390,1280):
-        q=fresh('2026-12-25T09:00:00',w)
+        q=fresh('2026-12-25T09:00:00',w,f='plan.html')
         def drag(id,sel,dy=0):
             q.evaluate("i=>document.querySelector(`[data-id='${i}'] .grip`).scrollIntoView({block:'center',behavior:'instant'})",id);x=q.locator(f'[data-id="{id}"] .grip').bounding_box();q.mouse.move(x['x']+10,x['y']+10);q.mouse.down();q.mouse.move(x['x']+30,x['y']+40);y=q.locator(sel).bounding_box();q.mouse.move(y['x']+y['width']/2,y['y']+y['height']/2+dy,steps=6);q.wait_for_timeout(30);y=q.locator(sel).bounding_box();q.mouse.move(y['x']+y['width']/2,y['y']+y['height']/2+dy);q.mouse.up();q.clock.run_for(50)
         drag('mobile-lec1','[data-date="2026-12-27"]');assert q.evaluate("dateOf('mobile-lec1')")=='2026-12-27',w
@@ -64,8 +64,20 @@ with sync_playwright() as p:
         drag('discrete-lec5','[data-id="discrete-lec4"]',-20);assert q.evaluate("days()['2026-12-25'][0]")=='discrete-lec5',(w,q.evaluate("days()['2026-12-25']"))
         drag('discrete-lec6','[data-date="2026-12-30"]') ;assert q.evaluate("dateOf('discrete-lec6')")=='2026-12-25'
         assert q.locator('.mod[open]').count()==0,'a drag must not open the list'
-        q.click('[data-id="discrete-lec6"] .grip');q.click('.plist button >> nth=2');assert q.evaluate("dateOf('discrete-lec6')")=='2026-12-27'
+        q.click('[data-id="discrete-lec6"] .grip');q.select_option('#ed','2026-12-27');q.click('.mod.edit .big');assert q.evaluate("dateOf('discrete-lec6')")=='2026-12-27'
         q.focus('[data-id="discrete-lec5"] .grip');q.keyboard.press('ArrowDown');assert q.evaluate("days()['2026-12-25'][0]")=='discrete-lec4';q.reload();assert q.evaluate("days()['2026-12-25'][0]")=='discrete-lec4';q.close()
+    for k in('road','maps'):
+        q=fresh('2026-12-25T09:00:00',f='plan.html#'+k);y=q.evaluate("k=>document.getElementById(k).getBoundingClientRect().top",k);assert -5<y<200,(k,y);q.close()
+    # times you type yourself: one session, its length, the whole day, another day, the past, undo
+    q=fresh('2026-12-25T09:00:00',f='plan.html');row=lambda i:q.inner_text(f'[data-id="{i}"]')
+    q.click('[data-id="discrete-lec5"] .ed');assert q.input_value('#et')=='11:30' and q.input_value('#em')=='90';q.fill('#et','15:00');q.fill('#em','45');q.click('.mod.edit .big')
+    assert '3:00 to 3:45 pm' in row('discrete-lec5') and '3:55 to 6:15 pm' in row('discrete-lec6') and '9:00 to 11:20 am' in row('discrete-lec4'),q.inner_text('.dayv')
+    q.reload();assert '3:00 to 3:45 pm' in row('discrete-lec5');q.click('[data-id="discrete-lec5"] .ed');q.click('.mod.edit .big');assert '3:00 to 3:45 pm' in row('discrete-lec5')
+    q.click('[data-id="discrete-lec5"] .ed');q.fill('#et','');q.click('.mod.edit .big');assert '11:30 am to 12:15 pm' in row('discrete-lec5');q.click('.toast button');assert '3:00' in row('discrete-lec5')
+    q.click('[data-id="discrete-lec6"] .ed');q.fill('#et','10:00');q.click('.mod.edit .big');assert 'same time' in q.inner_text('.dayv')
+    q.click('[data-id="mobile-lec1"] .ed');q.fill('#et','07:00');q.click('.mod.edit .big');assert 'has passed' in q.inner_text('.toast')
+    q.click('[data-date="2026-12-26"]');assert '5:00 to 7:' in row('discrete-lec7'),row('discrete-lec7');q.fill('.from input','12:00');q.keyboard.press('Tab');assert '12:00 to 2:' in row('discrete-lec7'),row('discrete-lec7')
+    assert q.locator('.rd').count()==25 and '12:00 to 2:' in q.inner_text('.roadall') and q.locator('.rd .exam').count()==4;q.click('.rd >> nth=1 >> button >> nth=1');q.select_option('#ed','2026-12-28');q.click('.mod.edit .big');assert q.evaluate("dateOf('mobile-sheet1')")=='2026-12-28';q.close()
     # missed days
     for day,late in(('2026-12-27',6),('2026-12-30',4),('2027-01-10',9+9),('2027-02-01',0)):
         q=fresh(day+'T09:00:00');n=q.evaluate('late().length')
@@ -98,7 +110,7 @@ with sync_playwright() as p:
     pg.goto(U+'discrete.html');assert pg.locator('.road>li').count()==9 and 'Roadmap' in pg.title(),pg.title()
     pg.goto(U+'discrete.html#lec6');pg.wait_for_timeout(200);assert pg.locator('article:not([hidden]) .vid').count()==2 and 'Kruskal' in pg.inner_text('article:not([hidden]) .ar')
     pg.goto(U+'index.html');assert 'Lecture 6' in pg.inner_text('[data-resume]'),pg.inner_text('.subs')
-    pg.click('.dock [data-search]');pg.fill('#sq','dijkstra');pg.wait_for_timeout(500);n=pg.locator('#sr a').count();assert n>2,n;pg.click('#sr a >> nth=0');pg.wait_for_timeout(400);assert 'discrete.html#' in pg.url
+    pg.click('.hd [data-search]');pg.fill('#sq','dijkstra');pg.wait_for_timeout(500);n=pg.locator('#sr a').count();assert n>2,n;pg.click('#sr a >> nth=0');pg.wait_for_timeout(400);assert 'discrete.html#' in pg.url
     # known answers in the labs
     pg.goto(U+'energy.html#lab');pg.wait_for_timeout(200);assert '55.13' in pg.inner_text('.labs'),pg.inner_text('.labs')
     pg.goto(U+'mobile.html#lab');pg.wait_for_timeout(200);x=pg.inner_text('.labs');assert '18.66 dB' in x and '15.3 Erlang' in x and '(1, −1, 3, 1)' in x,x

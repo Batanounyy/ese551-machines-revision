@@ -11,10 +11,10 @@ function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Ma
 // theme: stored as plain text because the head script reads it before this file loads
 for(const b of $$('[data-theme-btn]'))b.onclick=()=>{const r=document.documentElement,d=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.dataset.theme=d==='dark'?'light':'dark';try{localStorage.setItem('rev:theme',r.dataset.theme)}catch(e){}};
 // search over all subjects
-const PLAN=window.PLAN;
+const PLAN=window.PLAN,VER=document.currentScript?.src.split('?')[1]??'';
 const NAMES={cv:'Computer Vision',discrete:'Discrete Maths',energy:'Energy Conversion',mobile:'Mobile Communication'},GN={start:'Roadmap',lectures:'Lectures',sheets:'Sheets',exam:'Exam revision',rules:'Revision sheet'};
 const dlg=$('#search'),sq=$('#sq');
-function openSearch(){dlg.showModal();sq.focus();if(!window.IDX&&!$('#idx')){const s=document.createElement('script');s.id='idx';s.src='assets/search.js';s.onload=runSearch;s.onerror=()=>$('#sn').textContent='The search list did not load. Check your connection and open Search again.';document.body.append(s)}}
+function openSearch(){dlg.showModal();sq.focus();if(!window.IDX&&!$('#idx')){const s=document.createElement('script');s.id='idx';s.src='assets/search.js?'+VER;s.onload=runSearch;s.onerror=()=>$('#sn').textContent='The search list did not load. Check your connection and open Search again.';document.body.append(s)}}
 function runSearch(){const q=sq.value.toLowerCase().trim().split(/\s+/).filter(Boolean),ul=$('#sr');ul.textContent='';$('#sn').textContent='';if(!q.length||!window.IDX)return;
  const hit=[];for(const r of IDX){const t=r[2].toLowerCase(),a=(t+' '+r[3]+' '+NAMES[r[0]]).toLowerCase();if(q.every(w=>a.includes(w)))hit.push([(r[0]===COURSE?0:4)+(q.every(w=>t.includes(w))?0:2)+(t.startsWith(q[0])?0:1),r])}
  hit.sort((a,b)=>a[0]-b[0]);$('#sn').textContent=hit.length?`${hit.length} result${hit.length>1?'s':''}`+(hit.length>40?', showing 40':''):'Nothing found. Try one shorter word.';
@@ -47,14 +47,13 @@ function days(){const mine=store.get('days',null),seen=new Set(),o=Object.fromEn
  if(mine)for(const d of DATES)for(const i of mine[d]??[])if(SES[i]&&!seen.has(i)){seen.add(i);o[d].push(i)}
  for(const[d,,ids]of PLAN.days)for(const i of ids)if(!seen.has(i))o[d].push(i);return o}
 const fin=()=>new Set(store.get('fin',[]));
-const spent=id=>store.get('log',[]).reduce((n,x)=>n+(x[5]===id?x[2]:0),0),need=id=>Math.max(10,SES[id][2]-spent(id));
+const spent=id=>store.get('log',[]).reduce((n,x)=>n+(x[5]===id?x[2]:0),0),len=id=>store.get('mins',{})[id]??SES[id][2],need=id=>Math.max(10,len(id)-spent(id));
 const dateOf=(id,o=days())=>DATES.find(d=>o[d].includes(id));
-const lastDay=id=>{const e=PLAN.exams[SES[id][0]];return DATES.filter(d=>d<e).at(-1)};
 function move(id,date,before=null,quiet=false){const e=PLAN.exams[SES[id][0]];
  if(date<DAY()){toast('That day is over. Pick today or later.');return false}
  if(date>=e){toast(`The ${NAMES[SES[id][0]]} exam is on ${dayName(e)}. Pick a day before it.`);return false}
  const o=days(),old=store.get('days',null),from=dateOf(id,o);for(const d of DATES)o[d]=o[d].filter(x=>x!==id);
- const i=before?o[date].indexOf(before):-1;o[date].splice(i<0?o[date].length:i,0,id);store.set('days',o);changed();
+ const i=before?o[date].indexOf(before):-1;o[date].splice(i<0?o[date].length:i,0,id);store.set('days',o);if(from!==date)own('when',id,null);changed();
  if(!quiet&&from!==date)toast(`Moved to ${dayName(date)}`,()=>{store.set('days',old);changed()});return true}
 function tick(id,on){const f=fin();on?f.add(id):f.delete(id);store.set('fin',[...f]);if(on)points(10,SES[id][0],'ses:'+id);changed()}
 /** Puts every missed session on a day before its exam: the first day with room, or else the emptiest one. */
@@ -64,10 +63,14 @@ function repair(){const old=store.get('days',null),f=fin();let n=0;
   const d=can.find(d=>load(d)+need(id)<=CAP[INFO[d][1]]+30)??can.reduce((a,b)=>load(b)/CAP[INFO[b][1]]<load(a)/CAP[INFO[a][1]]?b:a);if(move(id,d,null,true))n++}
  toast(n?`${n} session${n>1?'s':''} moved to a day with room`:'Nothing to move',n?()=>{store.set('days',old);changed()}:undefined)}
 const late=()=>{const o=days(),f=fin(),t=DAY();return DATES.filter(d=>d<t).flatMap(d=>o[d]).filter(i=>!f.has(i)&&PLAN.exams[SES[i][0]]>t)};
-/** Today's sessions with the times they get when you start now. Breaks and 10 minutes between sessions are counted. */
-function times(ids,from=Date.now()){const f=fin(),r=store.get('run',null),s=focusSet(),out={};let t=from;const wallFor=m=>wall(m,s);
+/** Keeps one thing you typed yourself, or forgets it: `when` a session starts, its `mins`, or when a day starts (`from`). */
+function own(k,id,v){const o=store.get(k,{});v===null||v===''?delete o[id]:o[id]=v;store.set(k,o)}
+const hhmm=t=>new Date(t).toTimeString().slice(0,5),clockOf=(d,t)=>+new Date(d+'T'+t),FROM={full:'10:00',short:'17:00',light:'11:00',exam:'17:00'};
+/** The times of a day's sessions. Today starts now, other days at their own time. A time you typed stays as it is. Breaks and 10 minutes between sessions are counted. */
+function times(ids,date=DAY()){const today=date===DAY(),mine=store.get('from',{})[date],when=store.get('when',{}),set=mine||!today?clockOf(date,mine??FROM[INFO[date][1]]):0;return plot(ids,today?Math.max(Date.now(),set):set,id=>{const w=when[id]&&clockOf(date,when[id]);return today&&w<Date.now()?0:w})}
+function plot(ids,from,fixed){const f=fin(),r=store.get('run',null),s=focusSet(),out={};let t=from;const wallFor=m=>wall(m,s);
  if(r){const e=endOf(r);if(r.id)out[r.id]=[r.s,e];t=e+6e5}
- for(const i of ids){if(f.has(i)||i===r?.id)continue;const e=t+wallFor(need(i))*6e4;out[i]=[t,e];t=e+6e5}
+ for(const i of ids){if(f.has(i)||i===r?.id)continue;const w=fixed(i);if(w)t=w;const e=t+wallFor(need(i))*6e4;out[i]=[t,e];t=e+6e5}
  out.end=Math.max(0,...Object.values(out).map(x=>x[1]));return out}
 // ---------------------------------------------------------------- the clock: worked out from times, so it goes on when the page is closed
 const focusSet=()=>({f:50,b:10,...store.get('focus',{})});
