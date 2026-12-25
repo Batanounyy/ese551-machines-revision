@@ -411,7 +411,7 @@ A **string** is a finite sequence of characters. The empty string is $\lambda$. 
 ## Relations
 A **binary relation** from $A$ to $B$ is any subset of $A\times B$. A relation **on** $A$ is a subset of $A\times A$. Functions are special relations: each input has exactly one output.
 
-Example on $\{1,2,3,4\}$ with "$a$ divides $b$": $(1,1),(1,2),(1,3),(1,4),(2,2),(2,4),(3,3),(4,4)$.
+Example on $\{1,2,3,4\}$ with "$a$ divides $b$": $(1,1),(1,2),(1,3),(1,4)$, $(2,2),(2,4),(3,3),(4,4)$.
 
 ::: rule Two properties to test
 **Reflexive**: $(a,a)\in R$ for **every** $a\in A$. One missing pair and it fails.

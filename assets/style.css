@@ -64,7 +64,7 @@ tr:last-child td{border-bottom:0}thead th{background:var(--soft);font-weight:700
 thead:not(:has(th:not(:empty))){display:none}
 .m{white-space:nowrap}.m.d{display:block;overflow-x:auto;overflow-y:hidden;padding:6px 2px;margin:.5em 0;text-align:center}
 .m.d .katex-display{margin:0}.m.d>.katex{white-space:normal}.katex{font-size:1.08em}
-p>.m:not(.d),li>.m:not(.d),h3>.m:not(.d),h3 .m:not(.d),summary>.m:not(.d),strong>.m:not(.d),.mq>.m:not(.d){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding:1px 0}
+p>.m:not(.d),li>.m:not(.d),h3>.m:not(.d),h3 .m:not(.d),summary>.m:not(.d),strong>.m:not(.d),.mq>.m:not(.d){display:inline-block;max-width:100%;white-space:normal}
 .sol .m.d{text-align:left}
 figure{margin:1.2em 0;padding:12px 12px 8px;background:var(--card);border:1px solid var(--line)}
 figure svg{display:block;width:100%;max-width:520px;height:auto;margin:auto;font-family:"AHN",Verdana,sans-serif}
@@ -156,3 +156,5 @@ th,td{padding:7px 8px}.tb{padding:6px 10px}figure{padding:8px 4px}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}summary::before{transition:transform .15s}progress::-webkit-progress-value{transition:width .3s}}
 @media print{.top,.side,.tabs,.vt,.pn,.skip,.toc{display:none!important}.shell{display:block}body{background:#fff;font-size:11pt}article{max-width:none}.box,.work,figure{break-inside:avoid}}
 .m.d{white-space:normal}.pt1{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;margin:.15em .7em;vertical-align:middle;white-space:nowrap}.sol .pt1{margin-left:0;margin-right:1.4em}
+
+.flow{fill:none;stroke:#e08a1e;stroke-width:2.5;stroke-dasharray:3 9;stroke-linecap:round}

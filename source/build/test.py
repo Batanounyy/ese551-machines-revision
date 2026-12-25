@@ -15,7 +15,7 @@ with sync_playwright() as p:
                 pg.evaluate("document.querySelectorAll('main>article:not([hidden]) details').forEach(d=>d.open=true)")
                 r=pg.evaluate("""()=>{const a=document.querySelector('main>article:not([hidden])'),W=innerWidth,o=[];if(document.documentElement.scrollWidth>W+1){for(const e of a.querySelectorAll('*')){const r=e.getBoundingClientRect();if(r.right>W+1&&!e.closest('.tw,.m,pre')){o.push(e.tagName+'.'+e.className+' '+Math.round(r.right));if(o.length>2)break}}o.unshift('OVERFLOW '+document.documentElement.scrollWidth)}
                 const t=[...a.querySelectorAll('p,li,td,h2,h3,summary')].filter(e=>!e.querySelector('.m,code')&&/\\$|\\*\\*|\\\\[a-z]|:::|!fig|undefined|NaN/.test(e.textContent)).map(e=>e.textContent.slice(0,70));if(t.length)o.push('RAW '+t[0]);
-                const k=a.querySelectorAll('.katex-error').length;if(k)o.push('KATEX '+k);if(a.querySelectorAll('.m:not([data-r])').length)o.push('unrendered');if(a.textContent.length<60)o.push('short');return o}""")
+                if([...a.querySelectorAll('svg path,svg polyline')].some(e=>getComputedStyle(e).fill=='rgb(0, 0, 0)'))o.push('BLACK FILL');const f=[...a.querySelectorAll('.m:not(.d)')].find(e=>e.clientWidth&&!e.closest('.tw')&&e.scrollWidth>e.clientWidth+5);if(f)o.push('WIDE '+f.textContent.slice(0,60));const k=a.querySelectorAll('.katex-error').length;if(k)o.push('KATEX '+k);if(a.querySelectorAll('.m:not([data-r])').length)o.push('unrendered');if(a.textContent.length<60)o.push('short');return o}""")
                 if r: bad.append((w,c,i,r))
         bad+= [(w,'console',e) for e in set(err)]
         for f in('index.html','machines/index.html','machines/last-minute.html'):
