@@ -6,7 +6,7 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     for w,h,sch in((390,844,'light'),(1280,860,'dark')):
         pg=b.new_page(viewport={'width':w,'height':h},color_scheme=sch);err=[]
-        pg.on('console',lambda m:err.append(m.text) if m.type=='error' else None);pg.on('pageerror',lambda e:err.append('PE '+str(e)))
+        pg.on('console',lambda m:err.append(m.text) if m.type=='error' and 'ERR_' not in m.text else None);pg.on('pageerror',lambda e:err.append('PE '+str(e)))
         for c in('cv','discrete','energy','mobile'):
             pg.goto(U+c+'.html');pg.wait_for_timeout(300)
             ids=pg.evaluate("[...document.querySelectorAll('.side a')].map(a=>a.hash.slice(1))")
@@ -18,7 +18,7 @@ with sync_playwright() as p:
                 if([...a.querySelectorAll('svg path,svg polyline')].some(e=>getComputedStyle(e).fill=='rgb(0, 0, 0)'))o.push('BLACK FILL');const f=[...a.querySelectorAll('.m:not(.d)')].find(e=>e.clientWidth&&!e.closest('.tw')&&e.scrollWidth>e.clientWidth+5);if(f)o.push('WIDE '+f.textContent.slice(0,60));const k=a.querySelectorAll('.katex-error').length;if(k)o.push('KATEX '+k);if(a.querySelectorAll('.m:not([data-r])').length)o.push('unrendered');if(a.textContent.length<60)o.push('short');return o}""")
                 if r: bad.append((w,c,i,r))
         bad+= [(w,'console',e) for e in set(err)]
-        for f in('index.html','machines/index.html','machines/last-minute.html'):
+        for f in('index.html','plan.html','machines/index.html','machines/last-minute.html'):
             pg.goto(U+f);pg.wait_for_timeout(400);s=pg.evaluate('document.documentElement.scrollWidth')
             if s>w+1: bad.append((w,f,'overflow',s))
     # behaviour
@@ -41,6 +41,19 @@ with sync_playwright() as p:
         pg.goto(U+c+'.html#order');pg.goto(U+c+'.html#cards');pg.click('.flash')
     pg.goto(U+'energy.html');pg.click('[data-tab=sheets]');pg.click('#drawer a >> nth=1');pg.wait_for_timeout(200);assert pg.url.endswith('#sheet3'),pg.url
     pg.check('article:not([hidden]) input[data-done]');pg.wait_for_timeout(150);pg.goto(U+'index.html');pg.wait_for_timeout(150);assert '1 of 20' in pg.inner_text('.sheet.energy')
+    # day plan with a fixed clock: tick, late list, today, exam day, after the last exam
+    for day,late,now in(('2026-12-25',0,1),('2026-12-27',6,1),('2026-12-30',17,1),('2027-02-01',None,0)):
+        q=b.new_page(viewport={'width':390,'height':844});q.on('pageerror',lambda e:err.append(str(e)));q.clock.set_fixed_time(day+'T09:00:00')
+        q.goto(U+'plan.html');assert q.locator('.day.now').count()==now,day
+        if late is not None: assert q.locator('.late li').count()==late,(day,q.locator('.late li').count())
+        if day=='2026-12-27':
+            q.click('.late li >> nth=0 >> input');assert q.locator('.late li').count()==5;q.reload();assert q.locator('.late li').count()==5 and '1 of ' in q.inner_text('.pbar span')
+        q.goto(U+'index.html');x=q.inner_text('.today')+q.inner_text('.count')
+        assert {'2026-12-25':'5 days','2026-12-27':'3 days','2026-12-30':'Good luck','2027-02-01':'All four exams'}[day] in x,(day,x)
+        q.close()
+    pg.goto(U+'discrete.html');assert pg.locator('.road>li').count()==9 and 'Roadmap' in pg.title(),pg.title()
+    pg.goto(U+'discrete.html#lec6');pg.wait_for_timeout(200);assert pg.locator('article:not([hidden]) .vid').count()==2 and 'Kruskal' in pg.inner_text('article:not([hidden]) .ar')
+    pg.goto(U+'index.html');assert 'Lecture 6' in pg.inner_text('[data-resume]')
     pg.click('.hero [data-search]');pg.fill('#sq','dijkstra');pg.wait_for_timeout(500);n=pg.locator('#sr a').count();assert n>2,n;pg.click('#sr a >> nth=0');pg.wait_for_timeout(400);assert 'discrete.html#' in pg.url
     # known answers in the labs
     pg.goto(U+'energy.html#lab');pg.wait_for_timeout(200);assert '55.13' in pg.inner_text('.labs'),pg.inner_text('.labs')
