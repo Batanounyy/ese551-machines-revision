@@ -62,65 +62,94 @@
 **خد بالك:** متنساش الـ $+1$ بتاع الـ bias. ولو train عالي و validation واطي يبقى **overfitting**.
 
 === discrete lec1
-الـ proposition جملة يا صح يا غلط، مفيش تالت. السؤال والأمر مش propositions.
-- $\neg$ عكس، $\land$ الاتنين لازم صح، $\lor$ واحد كفاية، $\oplus$ واحد بس.
-- $p\to q$ غلط في حالة **واحدة بس**: $p$ صح و $q$ غلط. زي وعد: "لو نجحت هجيبلك هدية". الوعد اتكسر لو نجحت ومجبتش.
-- **Contrapositive** $\neg q\to\neg p$ بتساوي الأصل. الـ converse والـ inverse **مش** بيساووه.
-- الجدول فيه $2^n$ صف.
-- **Consistent** يعني فيه صف واحد على الأقل كل الشروط فيه صح مع بعض.
-**خد بالك:** "p only if q" معناها $p\to q$، إنما "p if q" معناها $q\to p$.
+الـ proposition جملة يا صح يا غلط، مفيش تالت. السؤال والأمر زي "Sit down!" والجملة اللي فيها متغير زي $x+1=2$ مش propositions.
+- $\neg$ عكس، $\land$ الاتنين لازم صح، $\lor$ (inclusive) واحد على الأقل ويسمح بالاتنين، $\oplus$ (exclusive) واحد بس زي "soup or salad".
+- $p\to q$ غلط في حالة **واحدة بس**: $p$ صح و $q$ غلط. لو $p$ غلط يبقى صح على طول (**vacuous truth**). $p$ اسمه hypothesis و $q$ اسمه conclusion.
+- **أهم تحويلتين:** $p\to q\equiv\neg p\lor q\equiv\neg(p\land\neg q)$، و $p\leftrightarrow q\equiv(p\to q)\land(q\to p)$.
+- **Contrapositive** $\neg q\to\neg p$ بتساوي الأصل. الـ converse والـ inverse **مش** بيساووه، بس بيساووا بعض. اثبتها بجدول وبص على الصفين 2 و 3.
+- **Precedence:** $\neg$ ثم $\land$ ثم $\lor$ ثم $\to$ ثم $\leftrightarrow$. يعني $p\lor q\to\neg r$ هي $(p\lor q)\to\neg r$. الجدول فيه $2^n$ صف.
+- **Translation:** حدد الـ atomic propositions وادي كل واحدة حرف، بعدين حط الـ connectives.
+- **Consistent** يعني فيه assignment واحد على الأقل يخلي كل الشروط صح مع بعض.
+- **Logic circuits:** 0 = F و 1 = T، والـ gates هي NOT و AND و OR. ابني الأقواس الجوه الأول.
+- **Diagnosis:** افترض كل حاجة ok، لو حصل تناقض مع الـ observations يبقى فيه عطل. الـ diagnosis هو أصغر set من الـ assumables لازم تبقى false. في مثال المحاضرة فيه 7 احتمالات وأولهم CB1 لوحده.
+**خد بالك:** "p only if q" معناها $p\to q$، إنما "p if q" معناها $q\to p$. وفي السلايد 55 مكتوب S1 و S2، والصح منطقيا S1 و S3.
 
 === discrete lec2
 هنا بنثبت حاجات من غير ما نرسم الجدول كله.
+- **Tautology** دايما صح، **contradiction** دايما غلط، **contingency** مش ده ولا ده. $p\equiv q$ معناها $p\leftrightarrow q$ tautology، يعني الأعمدة متطابقة.
 - **أهم قانون:** $p\to q\equiv\neg p\lor q$. ابدأ بيه وشيل كل الأسهم.
-- **De Morgan:** الـ $\neg$ بتدخل جوه وتقلب $\land$ لـ $\lor$ والعكس.
-- **DNF:** خد صفوف الـ T. **CNF:** خد صفوف الـ F واعكس كل حرف.
-- **Direct proof:** افترض $p$ ووصل لـ $q$. **Contraposition:** افترض $\neg q$ ووصل لـ $\neg p$. **Contradiction:** افترض العكس ووصل لحاجة مستحيلة.
-- **Induction:** (1) اثبت أول رقم. (2) افترض صح عند $k$. (3) اثبت عند $k+1$ **باستخدام** الفرض.
+- **De Morgan:** الـ $\neg$ بتدخل جوه وتقلب $\land$ لـ $\lor$ والعكس. واحفظ Table 7 و Table 8 بتوع الأسهم والـ biconditional.
+- في إثبات الـ laws اكتب قانون واحد في كل سطر واكتب اسمه جنبه، زي مثال $\neg(p\lor(\neg p\land q))\equiv\neg p\land\neg q$.
+- **DNF:** OR of ANDs (circuit design). **CNF:** AND of ORs (AI proofs): شيل الأسهم، دخل الـ $\neg$، وزع الـ OR على الـ AND. ومن الجدول: DNF من صفوف الـ T، و CNF من صفوف الـ F واعكس كل حرف.
+- **Direct:** افترض $p$ ووصل لـ $q$. **Contraposition:** افترض $\neg q$ ووصل لـ $\neg p$. **Contradiction:** افترض $p$ و $\neg q$ مع بعض ووصل لحاجة مستحيلة. **Counterexample** مثال واحد يكفي ينفي "for all" (زي 3 مع مجموع مربعين).
+- في إثبات "1 = 2" الغلطة إننا قسمنا على $a-b=0$.
+- **Induction:** (1) Basis عند أول رقم $b$. (2) افترض $P(k)$ لـ $k\ge b$. (3) اثبت $P(k+1)$ **باستخدام** الفرض. (4) اكتب الـ conclusion. زي السلم والدومينو.
+- في $2^n<n!$ البداية من $n=4$ لأن الأرقام اللي قبلها غلط.
 **خد بالك:** في الـ induction اكتب جملة الفرض بوضوح وقول فين استخدمتها. عليها درجة.
 
 === discrete lec3
-الـ set مجموعة عناصر من غير ترتيب ومن غير تكرار.
-- $\in$ عنصر جوه المجموعة، $\subseteq$ مجموعة جوه مجموعة.
-- **Power set** كل الـ subsets، وعددهم $2^n$. والـ $\emptyset$ منهم دايما.
-- $A\times B$ أزواج مرتبة وعددهم $|A|\cdot|B|$.
-- **Relation** يعني شوية من الأزواج دي. اختبرها كده:
-- **Reflexive:** كل $(a,a)$ موجود. **Symmetric:** لو $(a,b)$ يبقى $(b,a)$. **Antisymmetric:** مفيش الاتنين مع بعض إلا لو $a=b$. **Transitive:** لو $(a,b)$ و $(b,c)$ يبقى $(a,c)$.
-**خد بالك:** عشان تقول "لأ" كفاية مثال واحد يكسر القاعدة. اكتبه بالأرقام.
+الـ set مجموعة عناصر من غير ترتيب ومن غير تكرار، وبنكتبها **roster** $\{a,b,c\}$ أو **set-builder** $\{x\mid P(x)\}$.
+- $\in$ عنصر جوه المجموعة، $\subseteq$ مجموعة جوه مجموعة، و $A=B$ يعني $A\subseteq B$ و $B\subseteq A$. والـ $\emptyset\subseteq S$ دايما، و $\emptyset\ne\{\emptyset\}$.
+- **Power set** كل الـ subsets، وعددهم $2^n$. و $A\times B$ أزواج مرتبة عددهم $|A|\cdot|B|$، والترتيب فارق: $(a,b)=(c,d)$ لو $a=c$ و $b=d$.
+- العمليات: $\cup$ (or)، $\cap$ (and)، $\overline A$، $A-B=A\cap\overline B$، و $A\oplus B=(A-B)\cup(B-A)$. لو $A\cap B=\emptyset$ يبقوا **disjoint**.
+- **Inclusion-exclusion:** $|A\cup B|=|A|+|B|-|A\cap B|$.
+- الـ identities زي قوانين الـ logic (commutative, associative, distributive, De Morgan, absorption...). تثبتها بالـ subsets أو بالـ logic أو بـ **membership table** (1 جوه، 0 بره) وتقارن العمودين الأخرانيين.
+- **Sequence** دالة من الأعداد الصحيحة، و **recurrence** بتجيب $a_n$ من اللي قبله مع **initial conditions**. Fibonacci: $f_0=0,f_1=1,f_n=f_{n-1}+f_{n-2}$.
+- **Summation:** احفظ $\sum k=\frac{n(n+1)}2$، $\sum k^2$، $\sum k^3$، والـ geometric $\frac{ar^{n+1}-a}{r-1}$.
+- **Relation** من $A$ لـ $B$ هي subset من $A\times B$، وعدد الـ relations على set فيها $n$ عنصر هو $2^{n^2}$. والـ function نوع خاص منها.
+- **Reflexive:** كل $(a,a)$ موجود. **Symmetric:** لو $(a,b)$ يبقى $(b,a)$. **Transitive:** لو $(a,b)$ و $(b,c)$ يبقى $(a,c)$.
+- الـ relations بتتجمع بـ $\cup,\cap,-$ عادي لأنها sets من الأزواج.
+**خد بالك:** عشان تقول "لأ" كفاية مثال واحد يكسر القاعدة، اكتبه بالأرقام زي $3\le4$ بس $4\not\le3$. والـ empty relation على set مش فاضية مش reflexive.
 
 === discrete lec4
-الـ graph نقط (vertices) وخطوط بينهم (edges).
-- **نوع الـ graph:** اسأل 3 أسئلة: فيه اتجاه؟ فيه خطوط مكررة؟ فيه loop؟
-- **Handshaking:** مجموع الـ degrees يساوي ضعف عدد الـ edges. والـ loop بتتحسب 2.
-- $K_n$ عنده $\dfrac{n(n-1)}2$ edge، و $K_{m,n}$ عنده $m\cdot n$.
-- **Bipartite:** لون بلونين. لو مفيش خط بين نقطتين نفس اللون يبقى bipartite. لو لقيت cycle طولها فردي يبقى لأ.
-- **Isomorphism:** (1) قارن عدد النقط والخطوط والـ degrees. (2) لو كله متساوي اكتب $f(u_i)=v_j$ واتأكد إن كل خط راح لخط.
+الـ graph $G=(V,E)$ نقط (vertices) وخطوط بينهم (edges)، والمهم مين متوصل بمين مش شكل الرسمة.
+- **نوع الـ graph:** اسأل 3 أسئلة: فيه اتجاه؟ فيه خطوط مكررة (multiplicity)؟ فيه loop؟ والجدول: simple, multigraph, pseudograph, simple directed, directed multigraph, mixed.
+- **Models:** الـ friendship والـ collaboration graphs undirected، والـ influence والـ web والـ citation directed، والـ airline directed multigraph، والـ roads: two-way undirected و one-way directed.
+- **Degree:** عدد الـ edges عند النقطة، والـ loop بتتحسب 2. و $N(v)$ هي الجيران، و $N(A)=\bigcup_{v\in A}N(v)$.
+- **Handshaking:** $\sum\deg(v)=2|E|$. وفي الـ directed: $\sum\deg^-=\sum\deg^+=|E|$، والـ loop بتزود 1 في الـ in و 1 في الـ out.
+- **Special graphs:** $K_n$ فيه $\dfrac{n(n-1)}2$ edge، $C_n$ فيه $n$، $W_n$ فيه $2n$، $Q_n$ فيه $2^n$ نقطة (bit strings بتختلف في bit واحد)، و $K_{m,n}$ فيه $m\cdot n$.
+- **Bipartite:** لون بلونين. لو مفيش خط بين نقطتين نفس اللون يبقى bipartite ($C_6$ آه، $C_3$ لأ). لو لقيت cycle طولها فردي يبقى لأ.
+- **Union:** $G_1\cup G_2$ تاخد كل النقط وكل الـ edges من الاتنين، والـ edge المشترك يتكتب مرة واحدة.
+- **Adjacency list** للـ sparse graph، و **adjacency matrix** للـ dense: الخانة $(i,j)$ عدد الـ edges، والـ loop بـ 1 على الـ diagonal، والـ simple graph matrix بتاعته symmetric والـ diagonal صفر.
+- **Incidence matrix:** الصفوف vertices والأعمدة edges، وكل عمود فيه 1 مرتين أو 1 مرة واحدة لو loop.
+- **Isomorphism:** (1) قارن عدد النقط والخطوط والـ degrees. (2) لو كله متساوي اكتب $f(u_i)=v_j$ واتأكد إن كل خط راح لخط. زي تمرين آخر سلايد: الاتنين $K_{2,3}$ فهما isomorphic و bipartite.
 **خد بالك:** تساوي الـ degrees **مش** إثبات. لازم الـ mapping، أو فرق واضح زي طول cycle.
 
 === discrete lec5
-- **Path** مشوار على الـ edges، وطوله عدد الـ edges. **Circuit** يرجع لنفس النقطة.
-- **Connected:** تقدر توصل من أي نقطة لأي نقطة.
-- في الـ directed: **strongly** لو تقدر تروح وترجع بالأسهم، **weakly** لو متوصل لما تنسى الأسهم.
-- **عدد المسارات بطول** $r$ من $i$ لـ $j$ هو الرقم اللي في الخانة $(i,j)$ من $A^r$.
-- **Tree:** متوصل ومفيهوش cycle. دايما $e=n-1$.
-- في الـ full m-ary tree: $n=mi+1$ والأوراق $l=(m-1)i+1$ حيث $i$ عدد الـ internal vertices.
+المحاضرة دي عن المشي على الـ graph (paths)، والـ connectivity، والـ trees وقوانينها.
+- **Path** مشوار على الـ edges، وطوله عدد الـ edges. **Circuit** يرجع لنفس النقطة. ولو edge اتكرر يبقى **مش simple**، ولو نقطتين ورا بعض مش متوصلين يبقى **مش path** أصلا.
+- **Connected:** تقدر توصل من أي نقطة لأي نقطة، وإلا يبقى disconnected.
+- في الـ directed: **strongly** لو تقدر تروح وترجع بالأسهم، **weakly** لو متوصل لما تنسى الأسهم. والـ strongly دايما weakly. ولو فيه نقطة مفيش منها سهم طالع يبقى مش strongly.
+- **عدد المسارات بطول** $r$ من $v_i$ لـ $v_j$ هو الرقم اللي في الخانة $(i,j)$ من $A^r$، زي مثال $A^2$ اللي طلع فيه 2.
+- **Tree:** connected ومفيهوش simple circuit، يعني فيه path واحد بس بين أي نقطتين. ودايما $e=n-1$.
+- **Rooted tree:** تختار root وكل الأسهم بعيد عنه. واعرف: parent, child, siblings, ancestors, descendants, internal vertex (ليها أولاد)، leaf (ملهاش أولاد)، subtree.
+- **m-ary:** كل internal فيها $m$ أولاد على الأكتر، و **full** لو بالظبط $m$. والـ **binary** فيها left child و right child و left/right subtree.
+- في الـ full m-ary tree: $n=mi+1$ و $l=(m-1)i+1$ و $n=i+l$، ومنهم تطلع باقي Theorem 4.
+- **Level** طول المسار من الـ root، و **height** أكبر level. و **balanced** لو كل الـ leaves في level $h$ أو $h-1$.
 **خد بالك:** الـ height بيبدأ من صفر عند الـ root، والـ leaf هي اللي ملهاش أولاد.
 
 === discrete lec6
-- **Spanning tree:** وصل كل النقط بـ $n-1$ خط ومن غير cycle. **MST** أرخص واحدة.
-- **Kruskal:** رتب الخطوط من الأرخص للأغلى، وخد الأرخص طالما مش بيعمل cycle.
-- **Prim:** ابدأ من نقطة، وكل مرة خد أرخص خط **خارج من الشجرة اللي عندك**.
-- الاتنين بيوصلوا لنفس الوزن الكلي.
-- **Dijkstra:** أقصر طريق من نقطة البداية للباقي. كل خطوة: ثبت أقرب نقطة، وبعدين جرب تحسن جيرانها: $L(v)=\min(L(v),\ L(u)+w)$.
-- **Bellman-Ford** لو فيه أوزان سالبة.
-**خد بالك:** الـ MST **مش** أقصر طريق. وفي Dijkstra ارسم الجدول واكتب جاي منين، عشان تطلع المسار في الآخر.
+المحاضرة دي عن الـ spanning trees والـ MST وأقصر طريق، وكل خوارزمية ليها جدول خطوات لازم ترسمه.
+- **Spanning tree:** شجرة فيها كل النقط، من نفس خطوط الجراف، وفيها $n-1$ خط ومن غير cycle. عشان تطلعها: شيل خط من كل cycle لحد ما يبقى مفيش cycles.
+- **Cayley:** الجراف الكامل $K_n$ ليه $n^{n-2}$ spanning tree. لو زودت خط على الشجرة يطلع cycle واحد بالظبط، ولو شيلت خط تتقطع.
+- **MST:** أرخص spanning tree. **Kruskal:** رتب الخطوط من الأرخص للأغلى، وخد الأرخص طالما مش بيعمل cycle، لحد ما يبقى معاك $n-1$ خط. اكتب جدول: Edge, YES/NO, Reason, Weight.
+- **Prim:** ابدأ من نقطة، وكل مرة اكتب كل الخطوط الخارجة من الشجرة لنقطة برة، وخد أرخص واحد. Kruskal أحسن للـ sparse و Prim أحسن للـ dense.
+- في مثال المحاضرة الاتنين طلعوا MST وزنها **10**: CD 1, BD 2, AD 3, BE 4.
+- **Dijkstra:** المصدر 0 والباقي $\infty$. كل خطوة: ثبت أقرب نقطة مش visited، وحسن جيرانها: $d(v)=\min(d(v),\ d(u)+w)$. شغال بس مع أوزان موجبة.
+- **Bellman-Ford:** بيعدي على كل الخطوط $V-1$ مرة، وبيشتغل مع الأوزان السالبة، ولو لفة زيادة حسنت أي مسافة يبقى فيه **negative cycle**. التعقيد $O(VE)$.
+- في مثال Dijkstra من A: B=3, C=2, D=5, E=4، وترتيب الزيارة A, C, B, E, D.
+**خد بالك:** الـ MST **مش** أقصر طريق. وسلايد 8 ناسية الخط (B,E,4) في الليستة بس هو مرسوم، فاستخدمه دايمًا.
 
 === discrete lec7
 الـ finite-state machine جهاز ليه عدد محدود من الحالات. بيقرا حرف، ويتنقل لحالة تانية.
-- **مع output:** على السهم مكتوب input/output. امشي حرف حرف واكتب الـ output بالترتيب.
-- **من غير output (recogniser):** لو وقفت على حالة بدايرتين يبقى الكلمة **accepted**.
+- **Formal language:** مجموعة strings من alphabet. الـ **syntax** هو شكل الجملة، والـ **semantics** هو معناها، زي $x=4\div0$ شكلها صح ومعناها غلط.
+- **مع output:** على السهم مكتوب input/output. كل state مع كل input تعمل سهم واحد، يعني $n$ states و inputs اتنين يبقى $2n$ سهم.
+- **الحل:** اعمل جدول Step, State, Input, Next, Output، وامشي حرف حرف، والـ output يتقري من فوق لتحت. مثال 1(a) على 01110 بيطلع **01010**.
+- **من غير output (recogniser):** لو وقفت على حالة بدايرتين بعد آخر حرف يبقى الكلمة **accepted**، زي password checker: "a1b" صح و "ab" و "1ab" غلط.
 - **Turing machine** عندها شريط ممكن تكتب عليه وتتحرك يمين وشمال. القاعدة $(s,x,s',x',d)$: أنا في $s$ وقريت $x$، أروح $s'$ وأكتب $x'$ وأتحرك $d$.
-- بتقف (halt) لما متلاقيش قاعدة تنفع.
+- بتقف (halt) لما متلاقيش قاعدة تنفع. مثال المحاضرة بيقلب أول 11 ورا بعض لـ 00.
+- **الجمع بالـ unary:** 1101 تبقى 1111 يعني 4 مش 3، ودي الـ limitation. في الـ binary الـ carry بيتحفظ في الـ states.
+- **FSA مينفعش تجمع:** مفيش memory غير الـ state، وبتقرا بس ومبتكتبش.
 **خد بالك:** في كل خطوة اكتب الحالة والشريط ومكان الـ head. الـ B يعني خانة فاضية.
 
 === energy lec1

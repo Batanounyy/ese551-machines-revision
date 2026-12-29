@@ -2,7 +2,7 @@
 EXAMS={'discrete':'2026-12-30','mobile':'2027-01-04','energy':'2027-01-09','cv':'2027-01-18'}
 # subjects that get the most hours, marked Focus on the site
 FOCUS={'mobile','cv'}
-SKIP={'energy':{'lec3','sheet3'},'cv':{'oldai'},'discrete':set(),'mobile':set()}
+SKIP={'energy':{'lec3','sheet3'},'cv':{'oldai'},'discrete':{'method'},'mobile':set()}
 # step: title, Arabic, priority 1 must / 2 important / 3 last, hours, pages, why
 ROAD={
 'discrete':('Lectures in order, 1 to 7, each with its sheet on the same day. Graphs and machines (Lectures 4 to 7) were more than half of the last final, so they get the most time.','المحاضرات بالترتيب من 1 لـ 7، وكل محاضرة معاها الشيت بتاعها في نفس اليوم. الـ graphs والـ machines (محاضرات 4 لـ 7) كانوا أكتر من نص الفاينال اللي فات، فواخدين أكبر وقت.',[
@@ -14,7 +14,7 @@ ROAD={
  ('Kruskal, Prim, Dijkstra','أهم 6 درجات سهلين: جدول وخطوات ثابتة',1,2,['lec6','sheet6'],'One weighted graph gave 6 marks. Same steps every time.'),
  ('Machines and Turing','10 درجات في سؤال واحد',1,2.5,['lec7','sheet7'],'State table, trace and tape: 10 marks in the last final.'),
  ('Past exams','حل الفاينال القديم بالوقت كأنك في اللجنة',1,5,['final25','mids','quizzes','suggest'],'Solve the final in 3 hours without looking, then correct it.'),
- ('Last night','ورقة المراجعة بس، ونام بدري',1,1.75,['ideas','rules'],'Only the revision sheet, question ideas and one quiz.')]),
+ ('Last night','ورقة المراجعة بس، ونام بدري',1,1.75,['method','ideas','rules'],'How to solve any question, the revision sheet and one quiz.')]),
 'mobile':('Chapters in order, each with its sheet right after it. Mobile has more hours than any other subject before its exam, and every chapter gets a second round.','الشباتر بالترتيب، وكل شابتر بعده الشيت بتاعه على طول. الموبايل واخد ساعات أكتر من أي مادة قبل امتحانها، وكل شابتر ليه مراجعة تانية.',[
  ('Cells and capacity','الخلايا والـ cluster والسعة',1,2.5,['lec1','sheet1'],'Quiz 2 used a Chapter 1 example with the same numbers.'),
  ('Interference, handoff, trunking','التداخل والـ handoff وجدول Erlang',1,2.75,['lec1b','sheet2'],'Always calculations, always the same steps.'),
@@ -76,13 +76,13 @@ DAYS=[
 ('2027-01-18','exam',[],'آخر امتحان. بالتوفيق!')]
 # lecture: priority of each ## part in order (1 must, 2 important, 3 extra), then what you must be able to do
 PRIO={
-'discrete':{'lec1':('31112232','Build a truth table and read tautology or equivalent from it|Write converse, inverse and contrapositive|Turn an English sentence into symbols|Find the broken part from the observations'),
+'discrete':{'lec1':('3311121322323','Build a truth table and read tautology or equivalent from it|Write converse, inverse and contrapositive|Turn an English sentence into symbols|Find the broken part from the observations'),
 'lec2':('2211','Write a full induction proof, five lines|Prove by contraposition and by contradiction|Simplify with the laws, reach DNF or CNF'),
-'lec3':('32121','Test reflexive, symmetric, antisymmetric, transitive|Union, intersection, difference, complement|Size of a power set and of a product'),
-'lec4':('2121311','Handshake theorem|Adjacency and incidence matrix|Isomorphic or not, with the reason|Bipartite or not, with the two sets'),
+'lec3':('3221221','Test reflexive, symmetric, antisymmetric, transitive|Union, intersection, difference, complement|Size of a power set and of a product'),
+'lec4':('2231121311','Handshake theorem|Adjacency and incidence matrix|Isomorphic or not, with the reason|Bipartite or not, with the two sets'),
 'lec5':('2121','Strongly or weakly connected, with the reason|Full m-ary tree formulas|Count paths with the power of the matrix'),
-'lec6':('211213','Kruskal table with the rejected edges|Prim table|Dijkstra table with the paths'),
-'lec7':('311122','State table and state diagram, both ways|Trace an input and write the output|Run a Turing machine on a tape')},
+'lec6':('221121332','Kruskal table with the rejected edges|Prim table|Dijkstra table with the paths'),
+'lec7':('3131122','State table and state diagram, both ways|Trace an input and write the output|Run a Turing machine on a tape')},
 'mobile':{'lec1':('3112','N, D and the frequency reuse|Capacity of a city from start to end|Channels in each cell'),
 'lec1b':('1121','Smallest N from S/I in dB|Handoff time and margin|Number of users with Erlang B|Sectoring against splitting'),
 'lec2':('2311223','Free space loss and received power in dBm|Log-distance model, find n or d|FDMA, TDMA, CDMA in a table'),

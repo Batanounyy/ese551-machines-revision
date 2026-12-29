@@ -453,7 +453,7 @@ def _():
     o+=f'<rect x="66" y="14" width="{7*s}" height="{12*s}" fill="none" stroke="{bad}" stroke-width="2.6"/>'
     o+=L(58,14,58,194,ar=2,w=1.2)+T(52,92,'12 sub-',a='end',z=11)+T(52,106,'carriers',a='end',z=11)+T(52,122,'180 kHz',a='end',z=11,b=1)+L(66,204,171,204,ar=2,w=1.2)+T(118,220,'slot 0.5 ms = 7 symbols',z=11,b=1)+L(171,204,276,204,ar=2,w=1.2)+T(236,220,'next slot',z=11)
     return o+L(118,96,284,60,c='var(--ink)',w=1.2)+T(288,58,'1 RE',a='start',b=1,z=12.5)+T(288,74,'2, 4, 6 bits',a='start',z=11.5)+T(282,130,'red frame:',a='start',z=11.5)+T(282,146,'1 RB, 84 RE',a='start',z=11.5,b=1)
-OLD=json.load(open('/home/claude/build/figs.json'))
+OLD=json.load(open('/home/claude/build/figs.json')) if __import__('os').path.exists('/home/claude/build/figs.json') else __import__('collections').defaultdict(str)  # shortcut: file not in repo; only copy pages that use no old figures
 def get(n):
     if n.startswith('m:'): return OLD[n[2:]].replace('<svg ','<svg class="old" ')
     return F[n]
