@@ -1,5 +1,9 @@
 === lec1 | lectures | Chapter 1a | Wireless basics, cells and clusters | Chapter 1, slides 1 to 66, and the introduction
 ## The system in one line
+!ar الرحلة: المرسل بيجهز الكلام ويحوله لموجة، الموجة تعدي في الهوا، والمستقبل يعمل نفس الخطوات بالعكس.
+!ar **Source coding** بيقلل عدد الـ bits. **Channel coding** بيزود bits عشان يصلح الأخطاء. **Modulation** بتركب الرسالة على موجة عالية التردد.
+!ar **الأنواع:** Simplex اتجاه واحد (راديو). Half duplex اتجاهين بس بالدور (walkie-talkie). Full duplex اتجاهين مع بعض (الموبايل).
+!ar **الـ dB:** لوغاريتم عشان الأرقام الكبيرة تبقى صغيرة. $P_{dBm}=P_{dBW}+30$.
 **Transmitter → channel → receiver.** The transmitter formats, source encodes, encrypts, channel encodes, multiplexes, modulates and amplifies. The receiver does the opposite in reverse order.
 
 | Term | Meaning |
@@ -36,7 +40,65 @@ $$\text{dB}=10\log\frac{P_{out}}{P_{in}}\qquad P_{dBm}=10\log\frac{P}{1\text{ mW
 dBi is gain against an isotropic antenna, dBd against a dipole: $0\text{ dBd}=2.14\text{ dBi}$. dBc is relative to the carrier.
 :::
 
+::: easy The dB without fear
+Learn four numbers and you can do most conversions in your head:
+
+| dB | times |
+|---|---|
+| 0 | 1 |
+| 3 | 2 |
+| 7 | 5 |
+| 10 | 10 |
+
+Add dB when you multiply: 13 dB = 10 + 3, so $10\times2=20$ times. Minus means divide: −3 dB is half.
+!ar احفظ 4 أرقام بس: 3 dB يعني ×2، و 7 dB يعني ×5، و 10 dB يعني ×10. والجمع في الـ dB هو ضرب في الأرقام العادية. يعني 13 dB = 10 + 3 = 20 مرة.
+:::
+::: q Try it: power units
+(a) 5 W in dBm and dBW (b) 46 dBm in W (c) A signal of 30 dBm loses 100 dB. Received power in dBm and in W?
+!ar حول بين الوحدات. افتكر: 1 mW = 0 dBm و 1 W = 30 dBm.
+---
+1. (a) $10\log\dfrac{5}{0.001}=\mathbf{37}$ dBm, and $10\log5=\mathbf7$ dBW. The difference is 30 ✓
+2. (b) $10^{46/10}=39811$ mW $=\mathbf{39.8}$ W
+3. (c) $30-100=\mathbf{-70}$ dBm $=10^{-7}$ mW $=\mathbf{10^{-10}}$ W
+:::
+::: mcq
+Q: 20 W in dBm is...
+- 13
+- 23
+* 43
+- 20
+> $10\log20000$.
+Q: A walkie-talkie is...
+- simplex
+* half duplex
+- full duplex
+- FDD
+> Two ways but one at a time.
+Q: 17 dB is a ratio of...
+- 17
+* 50
+- 34
+- 170
+> 10 + 7 dB is $10\times5$.
+Q: Which block adds extra bits on purpose?
+- source coder
+* channel coder
+- modulator
+- amplifier
+> The extra bits correct errors.
+Q: 16-QAM carries how many bits in one symbol?
+- 2
+- 3
+* 4
+- 16
+> $\log_216=4$.
+:::
+
 ## Cells
+!ar بدل برج واحد قوي لكل المدينة، نحط أبراج كتير ضعيفة. كل برج يغطي **خلية**، ونقدر نكرر نفس الترددات في خلايا بعيدة.
+!ar **الخلية الأصغر:** سعة أكبر و handoff أكتر وتداخل أكتر، بس power أقل.
+!ar **ليه سداسي؟** بيغطي المساحة من غير فراغات ولا تداخل، وبأقل عدد خلايا، والمسافة لكل الجيران متساوية.
+!ar **4 قنوات في الهوا:** FVC و RVC للصوت، و FCC و RCC للتحكم. Forward يعني من البرج للموبايل.
 One powerful transmitter serves few users. Many low-power transmitters, each covering a **cell**, let the same frequencies be used again and again.
 
 | Cell | Diameter | Where |
@@ -54,7 +116,37 @@ One powerful transmitter serves few users. Many low-power transmitters, each cov
 - **Center-excited**: base station in the middle, omnidirectional antenna. **Edge-excited**: on three of the six corners, sectored antennas.
 - **Four channels** of the air interface: FVC and RVC (forward and reverse voice), FCC and RCC (forward and reverse control). Forward = downlink.
 
+::: easy Think of street lamps
+One stadium lamp lights the city but nobody can use a second colour near it. Many small street lamps each light one street, so the same colour can be used again a few streets away. The lamp is the base station, the colour is the frequency.
+!ar تخيل كشاف استاد واحد بدل عواميد نور كتير. العواميد الصغيرة كل واحد ينور شارعه، فنقدر نستخدم نفس اللون تاني بعد كام شارع. اللون هو التردد والعمود هو البرج.
+:::
+::: mcq
+Q: Making the cells smaller gives...
+- fewer handoffs
+* more capacity and more handoffs
+- more power in the mobile
+- less interference
+> The mobile crosses borders more often.
+Q: Which cell is for one room?
+- macro
+- micro
+- pico
+* femto
+> Up to 40 m.
+Q: Edge-excited cells use...
+- omnidirectional antennas
+* sectored antennas
+- satellite dishes
+- no antennas
+> The base stations stand on three corners and look into the cell.
+:::
+
 ## Clusters and frequency reuse
+!ar **الـ cluster:** مجموعة $N$ خلية بتقسم كل القنوات $S$ عليها مرة واحدة. بعدها نكرر الـ cluster.
+!ar **الحل دايما بالترتيب ده:** مساحة الخلية ← مساحة الـ cluster ← عدد الـ clusters ← السعة.
+!ar $N$ لازم تتكتب على شكل $i^2+ij+j^2$. وعشان تلاقي الخلية اللي عليها نفس التردد: امشي $i$ خلايا، لف 60 درجة عكس عقارب الساعة، وامشي $j$.
+!ar **خد بالك:** عدد الـ clusters بيتقرب **لفوق**، والقنوات في الخلية **لتحت**.
+!app cells
 !fig cluster | A cluster of N = 7 repeated. Cells with the same letter use the same channels.
 ::: rule Geometry (know all of these)
 $$A_{cell}=\frac{3\sqrt3}2R^2=2.6R^2\qquad d=\sqrt3R\qquad N=i^2+ij+j^2$$
@@ -97,12 +189,25 @@ $K=1001/7=\mathbf{143}$ · $M=2100/42=\mathbf{50}$ · $C=50(1001)=\mathbf{50050}
 "Simplex channel 25 kHz" for a two-way call needs **2 × 25 kHz**. If the band is given for the uplink only, use one direction.
 :::
 
-## Channel assignment
-| Strategy | How | Good | Bad |
-|---|---|---|---|
-| **Fixed (FCA)** | each cell owns its channels. May **borrow** from a neighbour under MSC control | simple, little processing | call blocked when all are busy |
-| **Dynamic (DCA)** | the MSC gives a channel for each call using real-time data (occupancy, traffic, RSSI) | better use, less blocking | heavy load on the MSC |
-| **Hybrid (HCA)** | fixed set first, then the dynamic set | works well in heavy traffic | more complex |
+::: easy What the formulas say
+$S$ is the box of all channels. A cluster opens the box **once** and shares it between its $N$ cells. If the city holds $M$ clusters, the box is used $M$ times. That is all of $C=MS$.
+Smaller $N$ means a smaller cluster, so more clusters fit in the city and the box is used more often. The price: cells with the same channels are nearer, so there is more interference.
+!ar $S$ هو صندوق كل القنوات. الـ cluster بيفتح الصندوق مرة ويقسمه على $N$ خلية. لو المدينة فيها $M$ cluster يبقى استخدمنا الصندوق $M$ مرة، وده معنى $C=MS$.
+!ar $N$ أصغر يعني clusters أكتر وسعة أكبر، بس الخلايا اللي بنفس التردد أقرب من بعض، فالتداخل أكتر.
+:::
+!app hunt
+::: q Try it: geometry of a cluster
+$i=3$, $j=1$, $R=1.5$ km. Find N, the cell area, the cluster area, Q and D.
+!ar عوض في القوانين بالترتيب.
+---
+1. $N=9+3+1=\mathbf{13}$
+2. $A_{cell}=2.6(1.5)^2=\mathbf{5.85}$ km²
+3. Cluster: $13(5.85)=\mathbf{76.05}$ km²
+4. $Q=\sqrt{3(13)}=\mathbf{6.24}$
+5. $D=QR=6.24(1.5)=\mathbf{9.37}$ km
+:::
+!do reuse
+!do city
 ::: mcq
 Q: N = 4, R = 3 km. D is...
 - 6 km
@@ -122,22 +227,50 @@ Q: Reducing N with the same cell size gives...
 - less capacity and less interference
 - no change
 > More clusters, but the co-channel cells are nearer.
-Q: 20 W in dBm is...
-- 13
-- 23
-* 43
-- 20
-> $10\log20000$.
-Q: A walkie-talkie is...
-- simplex
-* half duplex
-- full duplex
-- FDD
-> Two ways but one at a time.
+:::
+
+## Channel assignment
+!ar مين ياخد أنهي قناة؟
+!ar **Fixed:** كل خلية ليها قنواتها. بسيطة، بس لو خلصت المكالمة تترفض، أو نستلف من الجيران.
+!ar **Dynamic:** الـ MSC يوزع لكل مكالمة لوحدها. رفض أقل، بس شغل كتير على الـ MSC.
+!ar **Hybrid:** الاتنين مع بعض.
+| Strategy | How | Good | Bad |
+|---|---|---|---|
+| **Fixed (FCA)** | each cell owns its channels. May **borrow** from a neighbour under MSC control | simple, little processing | call blocked when all are busy |
+| **Dynamic (DCA)** | the MSC gives a channel for each call using real-time data (occupancy, traffic, RSSI) | better use, less blocking | heavy load on the MSC |
+| **Hybrid (HCA)** | fixed set first, then the dynamic set | works well in heavy traffic | more complex |
+
+::: easy Parking places
+Fixed: every flat has its own parking place, even when the owner is away. Dynamic: a guard gives a free place to every car that comes. Hybrid: some places are owned, the rest are given by the guard.
+!ar الـ Fixed زي جراج كل شقة ليها مكان محجوز حتى لو صاحبها مسافر. الـ Dynamic زي سايس بيوزع الأماكن الفاضية على اللي ييجي. الـ Hybrid شوية محجوز وشوية مع السايس.
+:::
+::: mcq
+Q: Borrowing a channel from the next cell belongs to...
+* fixed assignment
+- dynamic assignment
+- power control
+- cell splitting
+> The MSC controls the loan.
+Q: The main cost of dynamic assignment is...
+- more blocked calls
+* more work for the MSC
+- larger cells
+- a lower frequency
+> It collects occupancy, traffic and RSSI all the time.
+Q: Hybrid assignment uses first...
+* the fixed set
+- the dynamic set
+- the control channels
+- the neighbour's channels
+> Then the dynamic set when the fixed one is full.
 :::
 
 === lec1b | lectures | Chapter 1b | Interference, handoff, capacity and trunking | Chapter 1, slides 67 to 117
 ## Three kinds of interference
+!ar **Near-far:** موبايل قريب بيغطي على موبايل بعيد. الحل **power control**.
+!ar **Adjacent channel:** تردد جنبك بيدخل عليك. الحل filters كويسة ونباعد القنوات.
+!ar **Co-channel:** خلية تانية بنفس ترددك. الحل **المسافة**، يعني $N$ أكبر. زيادة الـ power مش بتحل لأن كله بيزود.
+!ar **القانون:** $\dfrac SI=\dfrac{(\sqrt{3N})^n}{6}$. لازم تحول الـ dB لرقم **الأول**: $10^{dB/10}$، وبعدين خد أول $N$ مسموح أكبر من الناتج.
 | Kind | Cause | Cure |
 |---|---|---|
 | **Near-far** | a near mobile covers a far one in the same cell | **power control** |
@@ -173,7 +306,57 @@ N = 7, 890 MHz, $P_t=10$ W, gains 6 and 3 dBi, $n_1=2.5$ (own cell), $n_2=4$ (in
 $P_r(d_0)$ cancels. You only need $n_1$, $n_2$ and $D-R$.
 :::
 
+::: easy Where the 6 comes from
+Around your cell there are six co-channel cells at the distance $D$: the first ring. Your signal travels $R$, each interferer travels $D$. The signal wins by $(D/R)^n$ against one of them, and six of them share the harm, so divide by 6.
+**With 120° sectors** the antenna sees only 2 of the 6, so divide by 2. That is why sectoring lets you use a smaller N.
+!ar حواليك 6 خلايا بنفس التردد على مسافة $D$. إشارتك بتمشي $R$ بس، والتداخل بيمشي $D$. فإنت أقوى بنسبة $(D/R)^n$، ونقسم على 6 عشان هما ستة.
+!ar مع **sectoring 120°** الهوائي بيشوف 2 بس من الـ 6، فنقسم على 2 بدل 6.
+:::
+::: q Try it: smallest N
+16 dB is needed, $n=3.8$, six interferers. Find N.
+!ar الخطوات: حول الـ dB، اضرب في 6، ارفع للأس $2/n$، واقسم على 3.
+---
+1. Ratio: $10^{1.6}=39.81$
+2. $(3N)^{3.8/2}=6(39.81)=238.9$
+3. $3N=238.9^{1/1.9}=17.85$, so $N\ge5.95$
+4. Next valid size: $\mathbf{N=7}$
+5. Check: $10\log\dfrac{21^{1.9}}{6}=\mathbf{17.3}$ dB, more than 16 ✓
+:::
+!do minN
+!do minR
+::: mcq
+Q: Co-channel interference is reduced by...
+- raising the power of all cells
+* increasing the reuse distance
+- a sharper filter
+- shorter calls
+> Raising power raises the interference too.
+Q: Power control is the cure for...
+* the near-far effect
+- co-channel interference
+- shadowing
+- blocking
+> The near mobile is told to speak quietly.
+Q: 20 dB as a ratio is...
+- 20
+- 2
+* 100
+- 1000
+> $10^{20/10}$.
+Q: The formula gives $N\ge7.8$. You choose...
+- 7
+- 8
+* 9
+- 12
+> 8 is not a valid size. The next one is 9.
+:::
+
 ## Handoff
+!ar وانت ماشي الإشارة بتضعف، فالـ MSC ينقل المكالمة لخلية تانية قبل ما تقطع.
+!ar **Hard:** يقطع القديم وبعدين يوصل الجديد (GSM). **Soft:** يوصل الجديد الأول وبعدين يسيب القديم (UMTS).
+!ar **المسألة:** احسب مسافتين. واحدة عند $P_{HO}$ (بداية النقل) وواحدة عند $P_{min}$ (المكالمة تموت). الفرق ÷ السرعة = الوقت.
+!ar **خد بالك:** السرعة km/h اقسمها على 3.6 عشان تبقى m/s.
+!app handoff
 When the signal gets weak at the edge, the MSC gives the call a new channel in the next cell.
 | Hard handoff | Soft handoff |
 |---|---|
@@ -192,7 +375,55 @@ $d_{max}=10^{88/25}=3311$ m, $d_{HO}=10^{80/25}=1585$ m, $\Delta d=1726$ m, $\De
 If the speed drops to 10 m/s the margin can **decrease**.
 :::
 
+::: easy Two doors in a corridor
+You walk away from the tower. At the first door ($P_{HO}$) the network starts to find you a new cell. At the second door ($P_{min}$) your call dies. The time between the doors is all the time the network has. A margin of more dB puts the doors further apart. Walking faster gives less time.
+!ar انت ماشي في طرقة فيها بابين. عند الباب الأول ($P_{HO}$) الشبكة تبدأ تدور لك على خلية جديدة. عند الباب التاني ($P_{min}$) المكالمة تقطع. الوقت بين البابين هو كل الوقت اللي مع الشبكة. margin أكبر يعني بابين أبعد، وسرعة أكبر يعني وقت أقل.
+:::
+::: q Try it: handoff time
+$P_0=2$ dBm at 1 m, $n=2.8$, $P_{HO}=-82$, $P_{min}=-88$ dBm, 90 km/h. How long does the MSC have?
+!ar نفس فكرة سؤال الميدتيرم.
+---
+1. Handoff point: $28\log d=2+82=84$, $d_{HO}=10^3=\mathbf{1000}$ m
+2. Limit: $28\log d=2+88=90$, $d_{max}=10^{3.214}=\mathbf{1637.9}$ m
+3. Difference: $637.9$ m
+4. Speed: $90/3.6=25$ m/s
+5. $\Delta t=637.9/25=\mathbf{25.5}$ s
+:::
+!do hand
+!do margin
+::: mcq
+Q: Soft handoff is...
+- break before make
+* make before break
+- only in GSM
+- without a base station
+> The new link is ready before the old one is cut.
+Q: The margin ΔP is too small. The result is...
+* dropped calls
+- too many handoffs
+- a longer battery life
+- a bigger cell
+> The MSC has no time to finish.
+Q: 72 km/h is...
+- 72 m/s
+* 20 m/s
+- 7.2 m/s
+- 259 m/s
+> Divide by 3.6.
+Q: The user drives faster and the MSC needs the same time. ΔP must...
+* increase
+- decrease
+- stay the same
+- become zero
+> In the same time the car goes further.
+:::
+
 ## More capacity
+!ar 3 طرق لزيادة السعة:
+!ar **Cell splitting:** نقسم الخلية الزحمة لخلايا أصغر. الـ $D/R$ ثابت، بس محتاج أبراج أكتر.
+!ar **Sectoring:** هوائيات موجهة 120° أو 60°. التداخل يقل، فنقدر نستخدم $N$ أصغر.
+!ar **Microcell zone:** 3 مواقع على برج واحد، والقناة تمشي مع الموبايل من غير handoff.
+!ar **Repeater** بيكبر الإشارة والـ noise مع بعض. **Relay** بيفك الإشارة ويصلحها ويبعتها نضيفة.
 | Method | Idea | Price |
 |---|---|---|
 | **Cell splitting** | divide a busy cell into smaller ones. R smaller, **D/R constant** | more base stations, more handoffs |
@@ -202,7 +433,52 @@ If the speed drops to 10 m/s the margin can **decrease**.
 
 **Repeater**: amplifies and re-sends everything, **noise too**: SNR is not better and **no capacity is added**. **Relay** (LTE type 1): decodes, corrects, encodes again, then amplifies: SNR improves.
 
+::: easy Which one changes what?
+Splitting makes $R$ smaller and keeps $D/R$. Sectoring keeps $R$ and lowers the interference, so $N$ can be smaller. If you remember only this line you can answer the comparison question.
+!ar الـ splitting بيصغر $R$ ويسيب $D/R$ زي ما هي. الـ sectoring بيسيب $R$ ويقلل التداخل فنصغر $N$. السطر ده لوحده يحل سؤال المقارنة.
+:::
+::: q Try it: what does sectoring gain?
+N = 4, $n=4$. S/I with an omnidirectional antenna and with 120° sectors?
+!ar نفس القانون، بس مرة نقسم على 6 ومرة على 2.
+---
+1. $(\sqrt{12})^4=144$
+2. Omnidirectional: $144/6=24=\mathbf{13.8}$ dB
+3. 120° sectors: $144/2=72=\mathbf{18.6}$ dB
+4. Now N = 4 passes the 18 dB of AMPS, which needed N = 7 before.
+:::
+!do sir
+::: mcq
+Q: In cell splitting, the ratio D/R...
+* stays constant
+- doubles
+- halves
+- becomes 1
+> The geometry is only scaled.
+Q: A repeater...
+- adds capacity
+- improves SNR
+* extends coverage but amplifies the noise too
+- decodes and corrects errors
+> The relay is the one that decodes.
+Q: 120° sectoring leaves how many of the six interferers?
+- 6
+- 3
+* 2
+- 1
+> With 60° only one is left.
+Q: Which device cleans the signal before it sends it again?
+- repeater
+* relay
+- duplexer
+- antenna
+> It decodes and corrects first.
+:::
+
 ## Trunking
+!ar مش كل الناس بتتكلم في نفس الوقت، فقنوات قليلة تكفي ناس كتير. ده الـ **trunking**.
+!ar **الخطوات:** احسب $A_u=\lambda H$ (بالساعات) ← اعرف القنوات في الخلية ← هات $A$ من جدول Erlang B ← اقسم $A/A_u$ وقرب **لتحت** ← اضرب في عدد الخلايا.
+!ar **GoS** = احتمال إن المكالمة تترفض في ساعة الزحمة. **Erlang B:** المكالمة المرفوضة تضيع. **Erlang C:** تستنى في طابور.
+!app trunk
 A few channels are shared by many users, because not everybody calls at once.
 ::: rule Traffic
 $$A_u=\lambda H\ \text{Erlang}\qquad A=N_{users}A_u\qquad N_{users}=\frac A{A_u}$$
@@ -246,47 +522,53 @@ $1.13/0.1=\mathbf{11}$ · $3.96/0.1=\mathbf{39}$ · $\mathbf{111}$ (slide 110) �
 4. Total $84.1(7)(18)=\mathbf{10596.6}$ Erlang, users $=\dfrac{10596.6}{0.03}=\mathbf{353220}$
 5. Users per channel $=353220/666=\mathbf{530}$ · at one time with 8 slots: $95(8)(7)(18)=\mathbf{95760}$
 :::
+
+::: easy Erlang is hours of talking per hour
+You talk 3 times an hour, 2 minutes each: 6 minutes in 60, so 0.1 of the hour. That is 0.1 Erlang. Ten people like you fill one channel completely. The table says how much talking a group of channels can carry before too many calls are refused.
+!ar الـ Erlang = كام ساعة كلام في كل ساعة. لو بتتكلم 3 مرات كل مرة دقيقتين يبقى 6 دقايق من 60 = 0.1 Erlang. والجدول بيقولك مجموعة القنوات دي تستحمل كام Erlang قبل ما الرفض يزيد.
+:::
+::: q Try it: users of one cell
+40 channels, GoS 0.5%, every user makes 2 calls per hour of 90 seconds. How many users per cell, and in 60 cells?
+!ar خد بالك: 90 ثانية لازم تبقى ساعات.
+---
+1. $H=90/3600=0.025$ h, $A_u=2(0.025)=\mathbf{0.05}$ Erlang
+2. Table, 40 channels, 0.005: $A=\mathbf{27.3}$ Erlang
+3. $27.3/0.05=\mathbf{546}$ users per cell
+4. $546(60)=\mathbf{32760}$ users
+:::
+!do erl
+!do cityT
 ::: mcq
-Q: Co-channel interference is reduced by...
-- raising the power of all cells
-* increasing the reuse distance
-- a sharper filter
-- shorter calls
-> Raising power raises the interference too.
-Q: Soft handoff is...
-- break before make
-* make before break
-- only in GSM
-- without a base station
-> The new link is ready before the old one is cut.
 Q: A user makes 3 calls per hour of 4 minutes each. $A_u=$
 - 12 E
 - 0.75 E
 * 0.2 E
 - 0.02 E
 > $3(4/60)$.
-Q: In cell splitting, the ratio D/R...
-* stays constant
-- doubles
-- halves
-- becomes 1
-> The geometry is only scaled.
 Q: Erlang C is for systems where a blocked call...
 - is lost
 * waits in a queue
 - is sent to another operator
 - pays more
 > B cleared, C delayed.
-Q: A repeater...
-- adds capacity
-- improves SNR
-* extends coverage but amplifies the noise too
-- decodes and corrects errors
-> The relay is the one that decodes.
+Q: 24 channels, GoS 1%, $A_u=0.1$. Users per cell?
+- 24
+* 153
+- 240
+- 15
+> $15.3/0.1$.
+Q: GoS of 0.01 means...
+* 1 call in 100 is blocked in the busy hour
+- 1% of the channels are busy
+- 99% of the calls are blocked
+- the call lasts 1% of an hour
+> A smaller GoS is a better service.
 :::
 
 === lec2 | lectures | Chapter 2 | Propagation, path loss, access and generations | Chapter 2, the propagation lecture and Sheet 3
 ## Why the signal gets weak
+!ar الإشارة بتضعف لـ 3 أسباب: **المسافة** (free space)، و**العوايق الكبيرة** زي المباني (large-scale أو shadowing)، و**النسخ الكتير** اللي بتوصل في أوقات مختلفة (small-scale أو multipath).
+!ar **الآليات:** Reflection من حاجة كبيرة جدا. Diffraction لف حوالين حافة. Scattering من حاجة صغيرة زي عمود نور. Refraction دخول وسط تاني.
 | Impairment | Scale | Cause |
 |---|---|---|
 | **Free space loss** | smooth, predictable | energy spreads with distance (inverse square) |
@@ -302,7 +584,36 @@ Q: A repeater...
 | **Scattering** | **small**, about a wavelength or less (lamp posts, signs) |
 | **Refraction** | another **material**: the wave changes direction inside it |
 
+::: easy Three rhythms in one line
+Look at the drawing: the straight line is distance, the slow waves are buildings, the fast shaking is multipath. Distance changes over kilometres, shadowing over tens of metres, multipath over half a wavelength, that is about 15 cm at 1 GHz.
+!ar بص على الرسمة: الخط المستقيم هو المسافة، والموج البطيء هو المباني، والرعشة السريعة هي الـ multipath. المسافة بتغير الإشارة على كيلومترات، والمباني على أمتار، والـ multipath على نص طول موجة (حوالي 15 سم عند 1 GHz).
+:::
+::: mcq
+Q: Lamp posts and street signs cause...
+- reflection
+- diffraction
+* scattering
+- refraction
+> Small objects.
+Q: Shadowing is also called...
+* large-scale fading
+- small-scale fading
+- Doppler
+- diffraction
+> Caused by large obstacles.
+Q: The wave bends around the edge of a roof. This is...
+- reflection
+* diffraction
+- scattering
+- refraction
+> A sharp edge.
+:::
+
 ## Which propagation for which system
+!ar الموبايل غالبا مش شايف البرج (مش line of sight). الـ satellite والـ microwave شايفين بعض.
+!ar **Doppler:** لو بتتحرك التردد بيتغير بـ $f_d=\frac v\lambda\cos\theta$.
+!ar **الحل للـ fading:** diversity (ابعت أو استقبل أكتر من نسخة) و equalisation.
+!ar **ليه الـ uplink على التردد الأقل؟** عشان الـ loss أقل، فبطارية الموبايل تعيش أكتر.
 **Line of sight**: satellite and microwave links. **Ground wave** follows the earth (low frequencies). **Sky wave** is reflected by the ionosphere. A cellular link is mostly **not** line of sight.
 **Doppler shift**: when the mobile moves, the received frequency changes by $f_d=\dfrac v\lambda\cos\theta$.
 **Fading cures**: **diversity** (send or receive the same signal at another time, on another frequency or with another antenna) and **equalisation** (undo the multipath distortion).
@@ -310,7 +621,40 @@ Q: A repeater...
 Lower frequency means less path loss, so the phone needs less power. The base station has mains electricity, so it takes the harder direction.
 :::
 
+::: q Try it: Doppler shift
+A car at 90 km/h drives straight towards a 900 MHz base station. How much does the frequency change?
+!ar السرعة بالـ m/s، وطول الموجة $\lambda=c/f$.
+---
+1. $v=90/3.6=25$ m/s
+2. $\lambda=\dfrac{3\times10^8}{900\times10^6}=0.333$ m
+3. $\theta=0$: $f_d=25/0.333=\mathbf{75}$ Hz higher. Driving away: 75 Hz lower.
+:::
+::: mcq
+Q: You receive the same signal with two antennas and take the better one. This is...
+- equalisation
+* diversity
+- coding
+- Doppler
+> Two copies rarely fade at the same moment.
+Q: The phone uses the lower band because...
+* it loses less power on the way
+- it is cheaper to print
+- the tower cannot hear high frequencies
+- it is faster
+> Less loss means less transmit power and a longer battery life.
+Q: The Doppler shift is zero when the mobile moves...
+- towards the tower
+- away from the tower
+* at 90° to the direction of the wave
+- very fast
+> $\cos90°=0$.
+:::
+
 ## Free space model (line of sight)
+!ar **Free space:** يعني البرج شايفك ومفيش عوايق.
+!ar الأسهل بالـ dB: احسب $FSPL$ (التردد بالـ MHz والمسافة بالـ km)، وبعدين $P_r=P_t+G_t+G_r-FSPL$.
+!ar **اختصار:** المسافة ×2 = 6 dB أقل. المسافة ×10 = 20 dB أقل. الـ isotropic antenna يعني $G=0$ dBi.
+!app path
 ::: rule Friis and FSPL
 $$P_r=\frac{P_tG_tG_r\lambda^2}{(4\pi d)^2}\qquad\lambda=\frac cf\qquad G=\frac{4\pi A_e}{\lambda^2}$$
 $$FSPL=32.4+20\log f_{MHz}+20\log d_{km}\qquad P_r=P_t+G_t+G_r-FSPL$$
@@ -328,7 +672,46 @@ Distance × 2 costs **6 dB**. Distance × 10 costs **20 dB**. With exponent n: $
 4. (c) $-60-40\log(d)$: **−72.04**, **−87.96**, **−112.04** dBW
 :::
 
+::: easy A bank account in dB
+Start with $P_t$. Antennas pay in, the path takes out. What is left is $P_r$. Everything is plus and minus, nothing is multiplied. Use the same unit from start to end: dBm with dBm, dBW with dBW.
+!ar اعتبره حساب في البنك: بتبدأ بـ $P_t$، الهوائيات بتزود، والطريق بيخصم، واللي باقي هو $P_r$. كله جمع وطرح. بس خليك على نفس الوحدة من الأول للآخر: يا dBm يا dBW.
+:::
+::: q Try it: received power
+40 dBm transmitter, 15 dBi antenna, isotropic receiver, 2100 MHz, 3 km. $P_r$ in dBm and in W?
+!ar احسب الـ FSPL، وبعدين اجمع واطرح.
+---
+1. $20\log2100=66.44$ and $20\log3=9.54$
+2. $FSPL=32.4+66.44+9.54=\mathbf{108.4}$ dB
+3. $P_r=40+15+0-108.4=\mathbf{-53.4}$ dBm
+4. $10^{-5.34}$ mW $=\mathbf{4.6}$ nW
+:::
+!do fspl
+!do horn
+::: mcq
+Q: Free space: the distance becomes ten times larger. The received power falls by...
+- 10 dB
+* 20 dB
+- 40 dB
+- 6 dB
+> $20\log10$.
+Q: Free space, the distance doubles. The power falls by...
+- 2 dB
+- 3 dB
+* 6 dB
+- 20 dB
+> $20\log2$.
+Q: $P_t=30$ dBm, $G_t=10$, $G_r=0$ dBi, loss 100 dB. $P_r=$
+* −60 dBm
+- −70 dBm
+- 140 dBm
+- −60 dBW
+> $30+10-100$.
+:::
+
 ## Log-distance model (real environments)
+!ar في المدينة الإشارة بتضعف أسرع من الـ free space، فنستخدم $n$ أكبر من 2.
+!ar **القانون:** ابدأ من power معروف عند مسافة $d_0$، وانقص منه $10n\log\frac{d}{d_0}$.
+!ar **مش محتاج** تردد ولا $P_t$ طول ما معاك $P_r(d_0)$.
 ::: rule Log-distance
 $$P_r(d)=P_r(d_0)-10n\log\frac d{d_0}$$
 | Environment | n |
@@ -342,7 +725,46 @@ $$P_r(d)=P_r(d_0)-10n\log\frac d{d_0}$$
 :::
 $d_0$: 1 km in large cells, 100 m or 1 m in small ones.
 
+::: easy n is the slope
+Every time the distance grows ten times, the power falls by $10n$ dB. Free space: 20 dB. A city with $n=3.5$: 35 dB. Measure once near the tower, then slide down the line.
+!ar كل ما المسافة تزيد 10 مرات، الـ power يقل $10n$ dB. الـ free space بيقل 20، ومدينة $n=3.5$ بتقل 35. قيس مرة عند البرج وانزل على الخط.
+:::
+::: q Try it: both directions
+$P_r(1\text{ km})=-40$ dBm, $n=3.5$. (a) Power at 4 km and 8 km. (b) At which distance is it −75 dBm?
+!ar (ب) هو نفس القانون بس المجهول المسافة.
+---
+1. (a) $-40-35\log4=\mathbf{-61.1}$ dBm
+2. $-40-35\log8=\mathbf{-71.6}$ dBm
+3. (b) $35\log d=-40+75=35$, so $\log d=1$ and $d=\mathbf{10}$ km
+:::
+!do logd
+!do fitn
+::: mcq
+Q: Which exponent fits a city?
+- 1.7
+- 2
+* 3.2
+- 10
+> Urban is 2.7 to 3.5.
+Q: $n=4$. The distance becomes 10 times larger. The power falls by...
+- 4 dB
+- 20 dB
+* 40 dB
+- 400 dB
+> $10n$ for each factor of ten.
+Q: In $P_r(d)=P_r(d_0)-10n\log\frac d{d_0}$ you do not need...
+- the distance
+- the exponent
+* the frequency
+- the reference power
+> It is already inside $P_r(d_0)$.
+:::
+
 ## Hata models (from Sheet 3)
+!ar موديلات **Hata** لمدينة حقيقية: بتاخد التردد، والمسافة، وارتفاع البرج $h_b$، وارتفاع الموبايل $h_m$.
+!ar **اختار الموديل بالتردد:** لحد 1500 MHz يبقى Okumura-Hata. فوق 1500 يبقى **COST 231**.
+!ar **الترتيب:** $a(h_m)$ ← الميل $44.9-6.55\log h_b$ ← $L$ ← $P_r=P_t+G-L$.
+!ar في وسط المدينة الكبيرة زود $C_M=3$ dB.
 ::: rule Median path loss, urban
 Okumura-Hata, up to 1500 MHz:
 $$L=69.55+26.16\log f-13.82\log h_b-a(h_m)+(44.9-6.55\log h_b)\log d$$
@@ -379,7 +801,45 @@ The slide writes −104.69, −118.37, −128.73 and −139.08. It says $C_M=3$ 
 $n=\dfrac{25(0.301)+35+39(1.301)}{10(0.0906+1+1.693)}=\mathbf{3.35}$ · $P(4\text{ km})=-33.5\log40=\mathbf{-53.7}$ dBm
 :::
 
+::: easy Cut the long formula into five pieces
+Never type the whole formula at once. Write five short lines: the constant, the frequency term, the $h_b$ term, $a(h_m)$, and slope × log d. Then add them. If one line is wrong you still get marks for the others, and you find the slip in seconds.
+!ar متكتبش القانون كله على الآلة مرة واحدة. قسمه 5 سطور: الثابت، التردد، $h_b$، وبعدين $a(h_m)$، وبعدين الميل × log d. لو غلطت في سطر تاخد درجة الباقي وتلاقي الغلطة بسرعة.
+:::
+::: q Try it: Hata at 900 MHz
+Large city, 900 MHz, $h_b=50$, $h_m=1.5$ m, 4 km, transmitter and antennas together 60 dBm. Loss and received power?
+!ar 900 أقل من 1500، يبقى Okumura-Hata. ومدينة كبيرة تحت 1500: $a=8.29(\log1.54h_m)^2-1.1$.
+---
+1. $a=8.29(\log2.31)^2-1.1=\mathbf{-0.004}$ dB, almost zero
+2. Frequency: $26.16\log900=77.28$. Height: $13.82\log50=23.48$
+3. Slope: $44.9-6.55\log50=33.77$, times $\log4$ gives $20.33$
+4. $L=69.55+77.28-23.48-(-0.004)+20.33=\mathbf{143.7}$ dB
+5. $P_r=60-143.7=\mathbf{-83.7}$ dBm
+:::
+!do hata
+::: mcq
+Q: For 2100 MHz you use...
+- Okumura-Hata
+* Hata-COST 231
+- only free space
+- Erlang B
+> Above 1500 MHz.
+Q: For 900 MHz in a city you use...
+* Okumura-Hata
+- COST 231
+- Friis only
+- Erlang B
+> 150 to 1500 MHz.
+Q: In the Hata formula the distance is in...
+- m
+* km
+- miles
+- wavelengths
+> And the frequency is in MHz, the heights in m.
+:::
+
 ## Multiple access
+!ar إزاي ناس كتير تستخدم نفس الهوا؟
+!ar **FDMA:** كل واحد تردد. **TDMA:** كل واحد وقت. **CDMA:** كل واحد كود، كلهم مع بعض. **OFDMA:** تردد ووقت مع بعض. **NOMA:** فرق الـ power.
 | | Users are separated by | Used in |
 |---|---|---|
 | FDMA | frequency, all the time | 1G |
@@ -388,7 +848,35 @@ $n=\dfrac{25(0.301)+35+39(1.301)}{10(0.0906+1+1.693)}=\mathbf{3.35}$ · $P(4\tex
 | OFDMA | subcarriers **and** time | 4G |
 | NOMA | **power** level | after 4G |
 
+::: easy A room full of people
+FDMA: every pair talks in its own room. TDMA: one room, everyone waits for a turn. CDMA: one room, all talk together, but every pair uses another language. OFDMA: many small rooms and short turns, given out again every millisecond.
+!ar FDMA: كل اتنين في أوضة. TDMA: أوضة واحدة وبالدور. CDMA: أوضة واحدة وكلهم بيتكلموا، بس كل اتنين بلغة. OFDMA: أوض صغيرة كتير وأدوار قصيرة بتتوزع كل 1 ms.
+:::
+::: mcq
+Q: In CDMA the users share...
+* the same time and the same frequency
+- only the time
+- only the frequency
+- the same code
+> The code separates them.
+Q: 2G uses...
+- CDMA
+* FDMA with TDMA
+- OFDMA
+- NOMA
+> 200 kHz carriers with 8 time slots.
+Q: 4G in the downlink uses...
+- FDMA
+- TDMA
+- WCDMA
+* OFDMA
+> Subcarriers and time.
+:::
+
 ## Generations and the industry
+!ar الجزء ده حفظ خفيف: كل جيل اتعمل ليه وإيه اللي اتغير.
+!ar 1G صوت analog. 2G صوت digital (GSM). 3G إنترنت بالأكواد. 4G كله IP. 5G سرعة عالية وكل الأجهزة متوصلة.
+!ar **Operators** بيبيعوا الخدمة، **Vendors** بيبيعوا الأجهزة، **Contractors** بيبنوا المواقع.
 | | Year | What |
 |---|---|---|
 | 0G | 1960 | car phone, 40 kg, one big tower |
@@ -408,35 +896,32 @@ AMPS: uplink 824 to 849, downlink 869 to 894 MHz, 832 channels: 790 voice and 42
 (b) $A_{cell}=1.663$ km². N = 3: 30 clusters, 2000 users per cell, $750(8)(30)=\mathbf{180\,000}$. N = 7: 13 clusters, about 857 users per cell, $\mathbf{78\,000}$
 (For N = 7 the slide writes 285 users per cell: $\frac{750}7\times8=857$.)
 :::
+
 ::: mcq
-Q: Lamp posts and street signs cause...
-- reflection
-- diffraction
-* scattering
-- refraction
-> Small objects.
-Q: Free space: the distance becomes ten times larger. The received power falls by...
-- 10 dB
-* 20 dB
-- 40 dB
-- 6 dB
-> $20\log10$.
-Q: Shadowing is also called...
-* large-scale fading
-- small-scale fading
-- Doppler
-- diffraction
-> Caused by large obstacles.
-Q: For 2100 MHz you use...
-- Okumura-Hata
-* Hata-COST 231
-- only free space
-- Erlang B
-> Above 1500 MHz.
+Q: 1G was...
+* analog voice with FDMA
+- digital voice with TDMA
+- packet data
+- WCDMA
+> AMPS, NMT, TACS.
+Q: Ericsson and Huawei are...
+- operators
+* vendors
+- contractors
+- regulators
+> They sell the equipment.
+Q: The first generation with only packets (all IP) is...
+- 2G
+- 2.5G
+- 3G
+* 4G
+> LTE has no circuit-switched core.
 :::
 
 === lec3 | lectures | Chapter 3 | GSM (2G) | Chapter 3, 73 slides, and lectures 5 and 6 of the lectures folder
 ## Numbers to memorise
+!ar أرقام بتيجي دايما. احفظ عمود **P-GSM 900**: رفع 890 لـ 915، نزول 935 لـ 960، يعني 25 MHz لكل اتجاه، والفرق 45 MHz، و 124 carrier.
+!ar كل carrier عرضه **200 kHz** ومتقسم على **8 مستخدمين**. النوع: FDMA + TDMA، والـ modulation اسمه GMSK، والسرعة 270.833 kb/s.
 | | P-GSM 900 | E-GSM 900 | DCS 1800 | PCS 1900 |
 |---|---|---|---|---|
 | Uplink (MHz) | 890 to 915 | 880 to 915 | 1710 to 1785 | 1850 to 1910 |
@@ -448,7 +933,36 @@ Q: For 2100 MHz you use...
 Carrier 200 kHz, **FDMA + TDMA**, 8 users per carrier, **GMSK**, 270.833 kb/s, data 9.6 kb/s, speech 13 kb/s.
 Security: SIM authentication, A5/x encryption, TMSI to hide the identity.
 
+::: easy Where 124 comes from
+25 MHz ÷ 200 kHz = 125 carriers. One is left empty as a guard between GSM and its neighbours, so 124. Then 124 × 8 slots = 992 calls at one time.
+!ar 25 MHz ÷ 200 kHz = 125 carrier. واحد بنسيبه فاضي حماية، يبقى **124**. و 124 × 8 = 992 مكالمة في نفس اللحظة.
+:::
+::: mcq
+Q: The width of one GSM carrier is...
+- 25 kHz
+- 45 MHz
+* 200 kHz
+- 5 MHz
+> And it carries 8 users.
+Q: P-GSM has how many carriers?
+- 8
+* 124
+- 174
+- 1000
+> 125 minus one guard carrier.
+Q: The uplink of GSM 900 is...
+* 890 to 915 MHz
+- 935 to 960 MHz
+- 1710 to 1785 MHz
+- 1920 to 1980 MHz
+> The phone uses the lower band.
+:::
+
 ## Time structure
+!ar كل slot فيه **156.25 bit** في **577 µs**. اقسمهم على بعض = **270.833 kb/s**.
+!ar الـ **frame** = 8 slots = **4.615 ms**. نصيب المستخدم = 270.833 ÷ 8 = 33.85 kb/s.
+!ar **جوه الـ burst:** 57 + 57 داتا، و 26 training عشان الـ multipath، و 8.25 guard عشان الـ bursts متخبطش في بعض، و tail أصفار، و stealing flag للـ FACCH.
+!app slots
 !fig burst | The normal burst: 156.25 bits in 577 µs.
 | Part | Bits | Job |
 |---|---|---|
@@ -466,7 +980,37 @@ Frame = 8 slots = 1250 bits = **4.615 ms**. Multiframe = 26 frames = **120 ms** 
 
 **Power classes**: GSM 900 class 1 to 4 is 2, 0.8, 0.25, 0.13 W in the slides. GSM 1800 class 1 and 2 is 1 and 0.25 W. Why classes: battery, interference, range, design. BTS: 8 classes, 2.5 to 320 W for GSM 900, adjusted in 2 dB steps.
 
+::: easy The numbers are one chain
+You only need two numbers: 156.25 bits and 0.577 ms. Divide them: the rate. Times 8: the frame. Times 26 frames: the multiframe of 120 ms. Everything else follows.
+!ar محتاج رقمين بس: 156.25 bit و 0.577 ms. اقسم = السرعة. اضرب ×8 = الـ frame. اضرب ×26 = الـ multiframe وهي 120 ms.
+:::
+!do burst
+::: mcq
+Q: The training sequence is used to...
+- encrypt
+* estimate the channel and equalise multipath
+- mark the end
+- carry speech
+> 26 known bits.
+Q: One GSM frame lasts...
+- 577 µs
+* 4.615 ms
+- 10 ms
+- 120 ms
+> 8 slots of 0.577 ms.
+Q: The guard period is there so that...
+* bursts of different phones do not overlap
+- the speech is encrypted
+- the battery charges
+- the phone can roam
+> The phones are at different distances.
+:::
+
 ## Architecture (learn this drawing)
+!ar **الرسمة دي بتيجي.** 3 مجموعات: **RSS** (الموبايل والأبراج)، **NSS** (السنترال وقواعد البيانات)، **OSS** (الصيانة).
+!ar **الطريق:** MS ← BTS ← BSC ← MSC ← GMSC ← PSTN. والوصلات: **Um** ثم **Abis** ثم **A**.
+!ar **قواعد البيانات:** HLR الأصل الدايم. VLR نسخة مؤقتة. AuC للأمان. EIR للأجهزة المسروقة.
+!app call
 !fig gsm | Three subsystems. The blocks talk through the Um, Abis and A interfaces.
 | Block | Job in one line |
 |---|---|
@@ -484,7 +1028,35 @@ Frame = 8 slots = 1250 bits = **4.615 ms**. Multiframe = 26 frames = **120 ms** 
 
 RSS = MS + BSS (BTS, BSC, TRAU). NSS = MSC, GMSC, HLR, VLR, AuC, EIR. OSS = OMC. **NSS + OSS = core network**.
 
+::: easy A company with reception desks
+BTS = the microphone at the door. BSC = the shift manager of many doors. MSC = the switchboard. HLR = the head office file about you. VLR = the visitor book of this branch: a copy while you are here. EIR = the list of stolen phones. GMSC = the main gate to other companies.
+!ar BTS هو المايك على الباب. BSC مدير كذا باب. MSC هو السنترال. HLR ملفك الأصلي في الإدارة. VLR دفتر الزوار بتاع الفرع. EIR كشف الموبايلات المسروقة. GMSC البوابة للشبكات التانية.
+:::
+!app build gsm
+::: mcq
+Q: Which database is there only once per network?
+- VLR
+* HLR
+- BSC
+- BTS
+> The VLR is one per MSC area.
+Q: A stolen phone is blocked by its...
+- IMSI in the HLR
+* IMEI in the EIR
+- TMSI in the VLR
+- MSISDN in the MSC
+> Black list.
+Q: The interface between BTS and BSC is...
+- Um
+* Abis
+- A
+- Iub
+> Um is the air, A goes to the MSC.
+:::
+
 ## Identities
+!ar **IMSI** رقم الشريحة: MCC (3) + MNC (2) + MSIN (10). **MSISDN** الرقم اللي بتطلبه: CC + NDC + SN. **LAI** مكانك: MCC + MNC + LAC. **IMEI** رقم الجهاز: 15 رقم.
+!ar **مصر:** MCC = 602 و CC = 20. متلخبطش بينهم: الـ MCC للشبكة، والـ CC للمكالمة.
 ::: rule Build the numbers
 $$\text{IMSI}=\text{MCC (3)}+\text{MNC (2)}+\text{MSIN (10)}$$
 $$\text{MSISDN}=\text{CC}+\text{NDC}+\text{SN}\qquad\text{(the number you dial)}$$
@@ -502,12 +1074,74 @@ Other MCC: Germany 262, Canada 302, UAE 424. Other CC: Germany 49, USA 1, UK 44.
 **Service areas, large to small**: national → PLMN (one operator) → MSC/VLR → location area → cell. The network pages a phone in its whole **location area**.
 !fig areas | Each box is inside the next one.
 
+::: q Try it: build the numbers
+Vodafone Egypt: MCC 602, MNC 02, CC 20, NDC 10. MSIN 1234567890, subscriber number 12345678, location area code 25. Write IMSI, MSISDN, LAI, and the CGI for cell 7.
+!ar رص الأرقام ورا بعض بالترتيب.
+---
+1. IMSI = 602 02 1234567890 → **602021234567890** (15 digits)
+2. MSISDN = 20 10 12345678 → **201012345678**
+3. LAI = 602 02 25 → **6020225**
+4. CGI = LAI + CI → **6020225 7**
+:::
+!do ids
+::: mcq
+Q: LAI is made of...
+- CC + NDC + SN
+* MCC + MNC + LAC
+- MCC + MNC + MSIN
+- TAC + SN + CD
+> Add CI and you get the CGI.
+Q: The number you dial is the...
+- IMSI
+* MSISDN
+- IMEI
+- TMSI
+> CC + NDC + SN.
+Q: TMSI is used to...
+* hide the real identity on the air
+- find a stolen phone
+- count the bill
+- choose the frequency
+> It is temporary and changes.
+:::
+
 ## Call sequences
+!ar **من أرضي لموبايل:** PSTN ← GMSC ← يسأل HLR (هو فين؟) ← MSC ← VLR ← paging ← قناة ← كلام.
+!ar **من موبايل لموبايل:** نفس الفكرة، بس MSC-A هو اللي بيسأل الـ HLR. والـ VLR بيدي رقم مؤقت اسمه **MSRN** عشان المكالمة توصل.
+!ar **من موبايل لأرضي:** MSC يتأكد من الرصيد والأمان، وبعدين GMSC ← PSTN.
 **Mobile to mobile**: MS-A → BTS → BSC → MSC-A → **HLR** (where is B?) → VLR-B gives the roaming number **MSRN** → MSC-B → **paging** through BSC and BTS → B answers → traffic channel → talk → MSC releases.
 **Land to mobile**: PSTN dials the MSISDN → **GMSC** → asks the HLR (MAP "send routing information") → serving MSC → VLR → paging in the location area → TCH → talk.
 **Mobile to land**: MS → BTS → BSC → MSC (checks authentication, balance, resources) → GMSC → PSTN → local exchange → rings.
 
+::: easy One question decides everything
+Every call to a mobile starts with one question to the HLR: "Where is he now?" The answer is the MSC area. Then that MSC pages the whole location area: "Are you here?" Learn these two questions and you can write the sequence in any direction.
+!ar أي مكالمة لموبايل بتبدأ بسؤال للـ HLR: "هو فين دلوقتي؟" الإجابة: في منطقة MSC كذا. وبعدين الـ MSC ده ينادي في الـ location area كلها: "انت هنا؟". احفظ السؤالين دول وتكتب أي sequence.
+:::
+::: mcq
+Q: A landline calls a mobile. Which block asks the HLR?
+- BSC
+- VLR
+* GMSC
+- BTS
+> The gate asks where the subscriber is.
+Q: Paging is sent in...
+- one cell
+* the whole location area
+- the whole network
+- the next country
+> The network knows the area, not the cell.
+Q: The MSRN is...
+* a temporary number to route the call to the visited MSC
+- the serial number of the phone
+- the number of the SIM
+- a frequency
+> The VLR gives it.
+:::
+
 ## Channels
+!ar **Physical channel** هو الـ slot نفسه (العربية). **Logical channel** هو اللي جواه (البضاعة).
+!ar **4 مجموعات:** TCH للكلام. BCH إذاعة لكل الناس (FCCH, SCH, BCCH). CCCH لبداية المكالمة (PCH, RACH, AGCH). DCCH ليك انت لوحدك (SDCCH, SACCH, FACCH).
+!ar **RACH** هي الوحيدة في الـ CCCH اللي طالعة من الموبايل.
 **Physical channel** = one time slot on one carrier (a lorry). **Logical channel** = what is inside (the load).
 !fig gsmch | The logical channel tree.
 | Channel | Direction | For |
@@ -529,7 +1163,37 @@ Two operators share 25 MHz. 200 kHz, N = 7, 3 sectors, 7 traffic channels per ca
 $12.5/0.2\approx63$ carriers · $63/7=9$ per site · **3 per sector** · $3(7)=21$ per sector, 63 per site · $\times1000=\mathbf{63000}$ users
 :::
 
+::: easy The story of one call in channels
+1. FCCH: "this is the frequency". SCH: "this is the time". BCCH: "this is the cell".
+2. RACH: the phone raises its hand. AGCH: "take this channel".
+3. SDCCH: who are you, who do you call?
+4. TCH: talk. SACCH: slow reports while you talk. FACCH: "quick, change the cell!"
+!ar FCCH: ده التردد. SCH: ده الوقت. BCCH: دي الخلية. RACH: الموبايل بيرفع إيده. AGCH: خد القناة دي. SDCCH: انت مين وعايز مين؟ TCH: اتكلم. SACCH: تقارير بطيئة. FACCH: بسرعة غير الخلية!
+:::
+::: mcq
+Q: The mobile asks for a channel on...
+- AGCH
+- PCH
+* RACH
+- BCCH
+> The only common control channel in the uplink.
+Q: Which channel carries the handover command?
+- SACCH
+* FACCH
+- BCCH
+- PCH
+> F for fast: it steals slots of the TCH.
+Q: Authentication and SMS use...
+* SDCCH
+- TCH
+- FCCH
+- AGCH
+> Before the traffic channel is given.
+:::
+
 ## Evolution
+!ar إزاي 2G بقى أسرع: **HSCSD** بيجمع slots. **GPRS** بيبعت packets وضاف **SGSN** و **GGSN**. **EDGE** بيستخدم **8-PSK** يعني 3 bits بدل 1.
+!ar **القانون:** السرعة = عدد الـ slots × سرعة الـ slot.
 | | Generation | How | Top speed |
 |---|---|---|---|
 | **HSCSD** | 2.5G | circuit switched, joins n slots of 14.4 | $8(14.4)=115.2$ kb/s |
@@ -537,47 +1201,42 @@ $12.5/0.2\approx63$ carriers · $63/7=9$ per site · **3 per sector** · $3(7)=2
 | **EDGE** | 2.75G | **8-PSK**, MCS-1 to MCS-9, link adaptation | $8(59.2)=473.6$, practical 384 kb/s |
 
 GPRS codes: CS-1 9.05, CS-2 13.4, CS-3 15.6, CS-4 21.4 kb/s. CS-1 has the most protection, CS-4 none. In EDGE, MCS-1 to 4 use GMSK (8.4 to 17.6) and MCS-5 to 9 use 8-PSK (22.4 to 59.2).
+
+::: q Try it: slots and rates
+(a) GPRS with 4 slots of CS-3 (b) EDGE with 5 slots of MCS-9 (c) HSCSD with 3 slots.
+!ar اضرب عدد الـ slots في سرعة الـ slot الواحد.
+---
+1. (a) $4(15.6)=\mathbf{62.4}$ kb/s
+2. (b) $5(59.2)=\mathbf{296}$ kb/s
+3. (c) $3(14.4)=\mathbf{43.2}$ kb/s
+:::
+!do gsm
 ::: mcq
-Q: Which database is there only once per network?
-- VLR
-* HLR
-- BSC
-- BTS
-> The VLR is one per MSC area.
-Q: The training sequence is used to...
-- encrypt
-* estimate the channel and equalise multipath
-- mark the end
-- carry speech
-> 26 known bits.
-Q: The mobile asks for a channel on...
-- AGCH
-- PCH
-* RACH
-- BCCH
-> The only common control channel in the uplink.
-Q: A stolen phone is blocked by its...
-- IMSI in the HLR
-* IMEI in the EIR
-- TMSI in the VLR
-- MSISDN in the MSC
-> Black list.
 Q: GPRS with 4 slots of CS-2 gives...
 * 53.6 kb/s
 - 85.6 kb/s
 - 13.4 kb/s
 - 57.6 kb/s
 > $4(13.4)$.
-Q: LAI is made of...
-- CC + NDC + SN
-* MCC + MNC + LAC
-- MCC + MNC + MSIN
-- TAC + SN + CD
-> Add CI and you get the CGI.
+Q: GPRS adds which two nodes?
+- MSC and HLR
+* SGSN and GGSN
+- RNC and Node B
+- MME and S-GW
+> Packet switching needs its own routers.
+Q: EDGE is faster because...
+- it uses more carriers
+* 8-PSK carries 3 bits per symbol
+- it has a wider channel
+- it has no coding
+> GMSK carries one.
 :::
 
 === lec4 | lectures | Chapter 4 | UMTS (3G) and WCDMA | Chapter 4, 75 slides
 ## Specifications
+!ar الـ 3G قناة واحدة عريضة **5 MHz**، وكله بيبعت في نفس الوقت على نفس التردد، والفرق في **الكود**.
+!ar احفظ: chip rate = **3.84 Mcps**، والـ frame = 10 ms = 15 slot، و QPSK نزول و BPSK طلوع.
+!ar السرعة 2 Mb/s جوه المباني و 384 kb/s في العربية.
 2G problems: coverage, low speed, quality, latency. 3G goals: capacity, spectral efficiency, multimedia, **2 Mb/s** indoors (below 10 km/h), **384 kb/s** up to 120 km/h, global roaming, works with 2G. Standard by **3GPP**.
 
 | | UMTS |
@@ -591,7 +1250,32 @@ Q: LAI is made of...
 | Modulation | QPSK down, BPSK up |
 | Security | 128-bit, **mutual** authentication with USIM |
 
+::: mcq
+Q: The WCDMA channel is...
+- 200 kHz
+- 1.25 MHz
+* 5 MHz
+- 20 MHz
+> 25 times wider than GSM.
+Q: One UMTS frame has...
+- 8 slots
+* 15 slots
+- 20 slots
+- 26 slots
+> 10 ms, so 1500 slots per second.
+Q: In UMTS the users are separated by...
+- time
+- frequency
+* code
+- power
+> WCDMA.
+:::
+
 ## Spreading
+!ar **الإرسال:** اضرب كل bit في الكود (chips)، واجمع كل المستخدمين. **الاستقبال:** اضرب الإشارة في كودك، اجمع، واقسم على طول الكود.
+!ar موجب يعني +1، سالب يعني −1، **صفر يعني الكود ده محدش استخدمه**.
+!ar $SF=\dfrac{3840}{R_b}$ والـ $R_b$ بالـ kb/s. سرعة عالية يعني SF صغير.
+!app cdma
 !fig dsss | Multiply by the code: narrow and tall becomes wide and low. Multiply again: back to narrow.
 ::: rule Spreading factor
 $$SF=\frac{T_{bit}}{T_{chip}}=\frac{R_{chip}}{R_{bit}}=G_p\qquad R_{chip}=3.84\text{ Mcps}$$
@@ -612,7 +1296,48 @@ $C_1=(1,-1,1,-1)$ sends +1. $C_2=(1,1,-1,-1)$ sends −1. Find the signal in the
 3. × $C_2$: $(0,-2,-2,0)$, sum $-4$, $-4/4=\mathbf{-1}$
 :::
 
+::: easy Why the others disappear
+Your code and the other codes are orthogonal: multiply them chip by chip, add, and you get zero. So when you multiply the mixed signal by your code, your own bit adds up to a big number, and every other user adds up to nothing.
+!ar كودك وأكواد غيرك **orthogonal**: لو ضربتهم واجمعت تلاقي صفر. فلما تضرب الإشارة المخلوطة في كودك، الـ bit بتاعتك تكبر وكل الباقي يطلع صفر.
+:::
+::: q Try it: three users
+$C_1=(1,1,1,1)$ sends −1, $C_2=(1,-1,1,-1)$ sends +1, $C_3=(1,1,-1,-1)$ sends +1. Signal in the air? Recover user 3. Is $C_4=(1,-1,-1,1)$ in use?
+!ar اعمل جدول: سطر لكل مستخدم، وبعدين اجمع عمود عمود.
+---
+1. User 1: $(-1,-1,-1,-1)$. User 2: $(1,-1,1,-1)$. User 3: $(1,1,-1,-1)$
+2. Add the columns: $\mathbf{(1,-1,-1,-3)}$
+3. × $C_3$: $1-1+1+3=4$, $4/4=\mathbf{+1}$ ✓
+4. × $C_4$: $1+1+1-3=\mathbf0$: nobody uses this code
+:::
+!do spread
+!do snr
+!app tree
+!do ovsf
+::: mcq
+Q: $R_{bit}=30$ kb/s. SF =
+- 256
+* 128
+- 64
+- 512
+> $3840/30$.
+Q: Code (1,1,−1,−1) and which code are orthogonal?
+- (1,1,−1,−1)
+- (−1,−1,1,1)
+* (1,−1,1,−1)
+- (1,1,−1,1)
+> $1-1-1+1=0$.
+Q: You multiply by a code, add, and get 0. This means...
+- the bit is 0
+- the bit is −1
+* nobody sends with this code
+- the noise is high
+> A bit is always +1 or −1.
+:::
+
 ## Capacity
+!ar كام مستخدم في الخلية؟ فيه حدين:
+!ar **حد التداخل:** $N=\dfrac{G_p}{(E_b/I_0)(1+rif)}+1$ وقرب لتحت. **حد الأكواد:** $\dfrac{3840}{R_{code}}$. خد **الأصغر**.
+!ar **أهم غلطة:** تسيب $E_b/I_0$ بالـ dB. حوله لرقم الأول.
 ::: rule Users per cell
 $$N=\frac{G_p}{(E_b/I_0)(1+rif)}+1\qquad N_{Walsh}=\frac{R_{chip}}{R_{code}}\qquad N_{max}=\min(N,\ N_{Walsh})$$
 $E_b/I_0$ as a **ratio**, not dB. $rif$ = interference from other cells (0 for a single cell).
@@ -641,7 +1366,45 @@ $G_p=512$, $N_{Walsh}=3840/30=128$
 (a) $\dfrac{512}{10(1.6)}+1=\mathbf{33}$ (the slide writes 32) · (b) $\dfrac{512}{3.16(1.6)}+1=\mathbf{102}$ (the slide writes 89) · (c) 135.9, more than 128 codes: **128** users
 :::
 
+::: easy A party with loud music
+Everybody talks at the same time. Each new guest makes the room a little louder. When it is too loud to understand your friend, the room is full. There is no fixed number of chairs: that is soft capacity. If people speak more quietly (power control) or are silent half of the time (voice activity), more guests fit.
+!ar حفلة كله بيتكلم فيها. كل ضيف جديد بيزود الدوشة شوية. لما متعرفش تسمع صاحبك يبقى المكان اتملى. مفيش عدد كراسي ثابت، وده معنى **soft capacity**. لو الناس وطت صوتها (power control) يدخل ناس أكتر.
+:::
+::: q Try it: users of one cell
+12.2 kb/s voice, $E_b/I_0=6$ dB, rif = 0.4, code rate 60 kb/s. How many users?
+!ar احسب الحدين وخد الأصغر.
+---
+1. $G_p=3840/12.2=\mathbf{314.8}$
+2. $6\text{ dB}=10^{0.6}=\mathbf{3.98}$
+3. $N=\dfrac{314.8}{3.98(1.4)}+1=57.5$, so **57** (round down)
+4. Codes: $3840/60=\mathbf{64}$
+5. The smaller one: **57** users. Interference is the limit.
+:::
+!do wusers
+::: mcq
+Q: 10 dB in the user formula must be written as...
+* 10
+- 1
+- 100
+- 0.1
+> $10^{1}$. For 5 dB it is 3.16.
+Q: The formula gives 140, but there are 128 codes. Users?
+- 140
+* 128
+- 268
+- 12
+> Take the smaller limit.
+Q: A user who is silent half of the time...
+* makes room for more users
+- uses more codes
+- lowers the chip rate
+- changes the frequency
+> Less interference.
+:::
+
 ## Codes in WCDMA
+!ar نوعين أكواد: **Channelization (OVSF)** بيفرد الإشارة. **Scrambling** بيميز صاحبها ومش بيغير الـ bandwidth.
+!ar **نزول:** الـ scrambling للخلية، والـ channelization للمستخدمين جواها. **طلوع:** الـ scrambling للموبايل، والـ channelization لخدمات نفس الموبايل.
 | | Channelization (OVSF) | Scrambling (PN, Gold) |
 |---|---|---|
 | Changes the bandwidth? | **yes**, it spreads | **no** |
@@ -649,7 +1412,34 @@ $G_p=512$, $N_{Walsh}=3840/30=128$
 | Uplink | separates **services of one user** | separates **users** |
 | How many | SF codes | $2^{18}-1$ down, $2^{24}$ up |
 
+::: easy Family name and first name
+The scrambling code is the family name, the channelization code is the first name. Downlink: the family is the cell, the first names are its users. Uplink: the family is the phone, the first names are its services (data, video, control). Two families can use the same first names without confusion.
+!ar الـ scrambling هو اسم العيلة، والـ channelization هو الاسم الأول. في النزول العيلة هي الخلية. في الطلوع العيلة هي الموبايل. وعيلتين ممكن يستخدموا نفس الأسماء الأولى عادي.
+:::
+::: mcq
+Q: In the downlink, different cells are separated by...
+- channelization codes
+* scrambling codes
+- time slots
+- frequencies
+> Channelization codes separate the users inside the cell.
+Q: In the uplink, two phones are separated by...
+- channelization codes
+* scrambling codes
+- time slots
+- carriers
+> Each phone has its own scrambling code.
+Q: Which code changes the bandwidth?
+* channelization
+- scrambling
+- both
+- neither
+> It spreads the signal.
+:::
+
 ## Architecture (learn this drawing)
+!ar **الرسمة:** UE ← Node B ← RNC ← Core. والوصلات: **Uu** ثم **Iub** ثم **Iu**. وبين الـ RNCs: **Iur**.
+!ar Node B هو الـ BTS بتاع 3G، والـ RNC هو الـ BSC. الـ core فيه نصين: مكالمات (MSC, GMSC) وداتا (SGSN, GGSN).
 !fig umts | UE, UTRAN and core network, with the interface names.
 | Interface | Between |
 |---|---|
@@ -663,7 +1453,31 @@ $G_p=512$, $N_{Walsh}=3840/30=128$
 - **RNC** (= BSC): admission, handover, channel allocation, ciphering, **open loop** and outer loop power control.
 - **Core**: circuit switched (MSC, GMSC) and packet switched (SGSN, GGSN). HLR, AuC, EIR shared.
 
+!app build umts
+::: mcq
+Q: The interface used for soft handover between RNCs?
+- Iub
+- Uu
+* Iur
+- Iu
+> r between two RNCs.
+Q: Node B and RNC are connected with...
+- Uu
+* Iub
+- Iur
+- Iu
+> b for the base station.
+Q: Data packets go through...
+- MSC and GMSC
+* SGSN and GGSN
+- TRAU
+- EIR
+> The packet part of the core.
+:::
+
 ## Channels
+!ar 3 طبقات: **Logical** نوع المعلومة. **Transport** طريقة النقل. **Physical** التردد والكود الفعلي.
+!ar احفظ اللي طالع من الموبايل: **RACH** و **CPCH** بس.
 **Logical** = what type of information. **Transport** = how it is sent. **Physical** = the real frequency and code.
 | Logical | |
 |---|---|
@@ -676,7 +1490,34 @@ $G_p=512$, $N_{Walsh}=3840/30=128$
 | DSCH, BCH, PCH, FACH | down |
 | RACH, CPCH | **up** |
 
+::: easy A letter
+Logical = what you write. Transport = the envelope and the service (normal, express, shared). Physical = the actual van and road. The same letter can travel in different envelopes.
+!ar زي الجواب: Logical هو الكلام المكتوب. Transport هو الظرف ونوع البريد. Physical هو العربية والطريق.
+:::
+::: mcq
+Q: "How the data is sent" describes...
+- logical channels
+* transport channels
+- physical channels
+- scrambling
+> Logical is what, physical is the real code.
+Q: Which transport channel goes up?
+- PCH
+- BCH
+- FACH
+* RACH
+> The phone asks for access.
+Q: A physical channel in WCDMA is defined by...
+- a time slot only
+* a frequency and codes
+- a phone number
+- the RNC
+> In GSM it is a carrier and a slot.
+:::
+
 ## Power control
+!ar ليه power control؟ عشان الـ near-far، وعشان السعة، وعشان البطارية.
+!ar **Open:** في الأول بس، الموبايل بيخمن. **Inner:** الـ Node B بيقول زود أو قلل **1500 مرة في الثانية**. **Outer:** الـ RNC بيغير الهدف نفسه (SIR target) حسب الأخطاء.
 Why: near-far effect, less interference = **more capacity**, battery.
 !fig pc | Inner loop between Node B and UE, outer loop between RNC and Node B.
 | Loop | Who | How often |
@@ -685,7 +1526,35 @@ Why: near-far effect, less interference = **more capacity**, battery.
 | **Inner (closed)** | Node B compares SIR with the target, sends **TPC** bits | **1500 times per second** |
 | **Outer (closed)** | RNC compares BLER with the target, changes the SIR target | every 10 ms or more |
 
+::: easy Driving a car
+Open loop: you guess the first pressure on the pedal. Inner loop: your foot makes tiny corrections all the time to keep 60. Outer loop: you decide that the target should be 50 because the road is wet.
+!ar Open: بتخمن أول دوسة بنزين. Inner: رجلك بتظبط كل لحظة عشان تفضل على 60. Outer: قررت إن الهدف يبقى 50 عشان الأرض مبلولة.
+:::
+::: mcq
+Q: The inner loop power control runs at...
+- 100 Hz
+* 1500 Hz
+- 15 Hz
+- 3.84 MHz
+> Once in each slot: 15 slots per 10 ms.
+Q: Which loop changes the SIR target?
+- open
+- inner
+* outer
+- none
+> The RNC looks at the block errors.
+Q: The TPC bits are sent by...
+* Node B
+- RNC
+- MSC
+- HLR
+> Up or down, 1500 times each second.
+:::
+
 ## Evolution
+!ar **HSDPA** (3.5G) نزول أسرع لحد 14.4 Mb/s، و **HSUPA** طلوع لحد 5.76.
+!ar **القانون:** $R=\dfrac{3.84\times bits\times rate\times codes}{16}$ والـ SF دايما **16**، والـ TTI = 2 ms.
+!ar **الـ schedulers:** Round Robin بالدور. Max SIR للأقوى. Proportional Fair بين الاتنين.
 | | Release | Generation | Speed |
 |---|---|---|---|
 | UMTS | R99, R4 | 3G | 2 Mb/s |
@@ -704,47 +1573,42 @@ Why: near-far effect, less interference = **more capacity**, battery.
 $$R=\frac{3.84\text{ Mcps}\times\text{bits per symbol}\times\text{code rate}\times\text{codes}}{SF=16}$$
 16-QAM, rate ¾, 5 codes: $\dfrac{3.84(4)(0.75)(5)}{16}=\mathbf{3.6}$ Mb/s. Maximum: 16-QAM, rate 1, 15 codes: **14.4** Mb/s
 :::
+
+::: q Try it: HSDPA
+QPSK, rate ½, 10 codes. And if the channel gets better: 16-QAM, rate ¾, 10 codes?
+!ar عوض مرتين. لاحظ إن الـ power ثابت والسرعة هي اللي بتتغير.
+---
+1. One QPSK ½ code: $\dfrac{3.84(2)(0.5)}{16}=0.24$ Mb/s
+2. 10 codes: $\mathbf{2.4}$ Mb/s
+3. One 16-QAM ¾ code: $\dfrac{3.84(4)(0.75)}{16}=0.72$ Mb/s, 10 codes: $\mathbf{7.2}$ Mb/s
+:::
+!do hsdpa
 ::: mcq
-Q: $R_{bit}=30$ kb/s. SF =
-- 256
-* 128
-- 64
-- 512
-> $3840/30$.
-Q: In the downlink, different cells are separated by...
-- channelization codes
-* scrambling codes
-- time slots
-- frequencies
-> Channelization codes separate the users inside the cell.
-Q: The interface used for soft handover between RNCs?
-- Iub
-- Uu
-* Iur
-- Iu
-> r between two RNCs.
-Q: The inner loop power control runs at...
-- 100 Hz
-* 1500 Hz
-- 15 Hz
-- 3.84 MHz
-> Once in each slot: 15 slots per 10 ms.
 Q: Which HSDPA scheduler is the fairest in time but ignores the channel?
 * Round Robin
 - Max SIR
 - Proportional Fair
 - H-ARQ
 > Each in turn.
-Q: Code (1,1,−1,−1) and which code are orthogonal?
-- (1,1,−1,−1)
-- (−1,−1,1,1)
-* (1,−1,1,−1)
-- (1,1,−1,1)
-> $1-1-1+1=0$.
+Q: The TTI of HSDPA is...
+* 2 ms
+- 10 ms
+- 20 ms
+- 0.5 ms
+> Shorter, so it follows the channel faster.
+Q: H-ARQ with soft combining means...
+- the phone deletes a wrong packet
+* the phone keeps the wrong packet and adds the new copy to it
+- the RNC sends everything twice
+- there is no error correction
+> Two bad copies together can make one good packet.
 :::
 
 === lec5 | lectures | Chapter 5 | LTE (4G) and LTE-Advanced | Chapter 5, 61 slides, and the older version of 67 slides
 ## The road to 4G
+!ar **LTE** كله packets و IP، ومفيش مكالمات circuit. نزول 300 Mb/s وطلوع 75.
+!ar الـ bandwidth: 1.4 أو 3 أو 5 أو 10 أو 15 أو 20 MHz. نزول **OFDMA** وطلوع **SC-FDMA** عشان البطارية.
+!ar **LTE-A** زود: carrier aggregation لحد 100 MHz، و MIMO 8×8، و relay، و CoMP.
 | | GSM | GPRS | EDGE | UMTS | HSDPA | HSPA+ | LTE | LTE-A |
 |---|---|---|---|---|---|---|---|---|
 | G | 2 | 2.5 | 2.75 | 3 | 3.5 | 3.9 | 4 | 4 |
@@ -757,7 +1621,31 @@ Downlink **OFDMA**, uplink **SC-FDMA**. Security: EPS-AKA, AES and SNOW 3G, GUTI
 :::
 **LTE-Advanced adds**: carrier aggregation (5 carriers = **100 MHz**), MIMO 8×8 down and 4×4 up, relay nodes, **CoMP** (several base stations work together), small cells (HetNet), ICIC and eICIC. 1 Gb/s down, 500 Mb/s up.
 
+::: mcq
+Q: LTE uplink uses...
+- OFDMA
+* SC-FDMA
+- WCDMA
+- TDMA
+> A single carrier keeps the peak power low for the phone.
+Q: Carrier aggregation in LTE-A gives at most...
+- 20 MHz
+- 40 MHz
+* 100 MHz
+- 1 GHz
+> Five carriers of 20 MHz.
+Q: LTE is 3GPP Release...
+- 5
+* 8
+- 10
+- 15
+> LTE-Advanced is Release 10.
+:::
+
 ## Architecture (learn this drawing)
+!ar **الرسمة أبسط من 3G:** UE ← eNB ← الـ EPC. **مفيش RNC**، الشغل كله راح للـ eNB.
+!ar **MME** للتحكم. **HSS** بياناتك. **S-GW** طريق الداتا. **P-GW** الباب للإنترنت وبيديك الـ IP.
+!ar **الوصلات:** X2 بين الـ eNBs. S1 بين الـ eNB والـ core.
 !fig lte | Two parts only: E-UTRAN (just eNBs) and the EPC. There is no RNC: its work moved to the eNB.
 | Block | Job |
 |---|---|
@@ -774,7 +1662,38 @@ Interfaces: **X2** eNB to eNB · **S1** eNB to EPC (S1-MME control, S1-U user) �
 | Idle | yes | a **tracking area** |
 | Active (connected) | yes | the **eNB** |
 
+::: easy A hotel
+eNB = the door of your floor. MME = the reception: checks who you are, knows where you are, never carries your bags. S-GW = the lift for the bags. P-GW = the street door: it gives you an address. HSS = the guest register.
+!ar eNB باب الدور بتاعك. MME الريسبشن: يعرف انت مين وفين، بس مش بيشيل شنط. S-GW أسانسير الشنط. P-GW باب الشارع وبيديك العنوان (IP). HSS دفتر النزلاء.
+:::
+!app build lte
+::: mcq
+Q: Which block gives the UE its IP address?
+- MME
+- S-GW
+* P-GW
+- HSS
+> P for the packet data network.
+Q: eNBs talk to each other through...
+- S1
+* X2
+- Iur
+- S6a
+> S1 goes to the core.
+Q: Which block only does control and never carries user data?
+- S-GW
+- P-GW
+* MME
+- eNB
+> Its line in the drawing is dashed.
+:::
+
 ## Why OFDM
+!ar موجة واحدة سريعة رموزها قصيرة، فالنسخ المتأخرة بتخبط في اللي بعدها (ISI). الحل: **موجات كتير بطيئة** جنب بعض.
+!ar **orthogonal** يعني متداخلين في الرسمة بس مش بيأثروا على بعض، بشرط $\Delta f=\frac1{T_b}$. وده 15 kHz و 66.7 µs.
+!ar **Cyclic prefix:** نسخة من آخر الرمز بتتحط في أوله، بتمنع الـ ISI وتحافظ على الـ orthogonality.
+!ar **مسألة الـ IFFT:** 1 يبقى +1 و 0 يبقى −1، وبعدين 4 قوانين ثابتة.
+!app ofdm
 **One wide carrier**: short symbols, so delayed copies disturb the next symbol (**ISI**), and the channel is frequency selective: a heavy equaliser is needed.
 **Many narrow carriers**: each one is slow, long symbols, flat channel, simple receiver.
 ::: rule Orthogonality
@@ -806,7 +1725,47 @@ $X=\left(\frac\pi4,\frac{5\pi}4,\frac\pi4,\frac{7\pi}4\right)$ gives $x=\left(\m
 In a real system the complex points $e^{j\theta}$ go into the IFFT, not the angles.
 :::
 
+::: easy Many slow bikes instead of one fast car
+A fast car on a road with echoes crashes into its own echo. Many slow bikes carry the same load, and each one is so slow that the echo arrives while the same symbol is still running. The cyclic prefix is the waiting space at the start, where echoes can land without harm.
+!ar عربية واحدة سريعة بتخبط في صدى صوتها. عجل كتير بطيء بيشيل نفس الحمل، وكل واحد بطيء لدرجة إن الصدى بيوصل وهو لسه في نفس الرمز. والـ cyclic prefix هو مكان الانتظار في الأول.
+:::
+::: q Try it: four subcarriers
+BPSK, bits 1001. Find the four time samples.
+!ar الترتيب: حول الـ bits، وبعدين عوض في الأربع قوانين، وراجع إن الـ FFT بيرجع نفس الأرقام.
+---
+1. $X=(1,-1,-1,1)$
+2. $x(0)=\frac{1-1-1+1}4=\mathbf0$
+3. $x(1)=\frac{X_0+jX_1-X_2-jX_3}4=\frac{1-j+1-j}4=\mathbf{0.5-0.5j}$
+4. $x(2)=\frac{1+1-1-1}4=\mathbf0$
+5. $x(3)$ is the conjugate of $x(1)$: $\mathbf{0.5+0.5j}$
+:::
+!do ifft
+::: mcq
+Q: The cyclic prefix is...
+- zeros after the symbol
+* a copy of the end of the symbol placed before it
+- the training sequence
+- the DC subcarrier
+> It keeps the carriers orthogonal.
+Q: Subcarrier spacing 15 kHz gives a useful symbol of...
+- 15 µs
+* 66.7 µs
+- 4.68 µs
+- 1 ms
+> $1/15000$.
+Q: OFDM saves bandwidth against FDM because...
+* the spectra overlap without disturbing each other
+- it uses fewer users
+- it has bigger guard bands
+- it sends less data
+> At the peak of one, all the others are zero.
+:::
+
 ## Resource grid and frame
+!ar **Resource block** = 12 subcarrier (180 kHz) في 0.5 ms = 84 مربع صغير (RE).
+!ar **الحل:** $RB=\frac{BW}{200\text{ kHz}}$ ← $\times12$ = subcarriers ← $\times$ bits ← $\times14000$ ← $\times$ (1 − overhead) ← $\times$ MIMO.
+!ar **1.4 MHz حالة خاصة** = 6 RB.
+!app grid
 !fig grid | Time to the right, frequency up. One small square is one resource element.
 ::: rule Count
 $$\text{RB}=12\text{ subcarriers}\times0.5\text{ ms}=180\text{ kHz}\times7\text{ symbols}=84\text{ RE}\quad(72\text{ with extended CP})$$
@@ -833,62 +1792,732 @@ $$RB=\frac{BW}{200\text{ kHz}}\qquad\text{subcarriers}=12RB\qquad BW_{occ}=\text
 3. 2×2: **100.8**, 4×4: **201.6** Mb/s
 4. 64-QAM, 4×4: $1200(6)(14000)(0.75)(4)=\mathbf{302.4}\approx300$ Mb/s
 :::
+
+::: easy A chessboard that costs money
+Rows are frequencies, columns are times. The operator buys the height of the board (MHz). Every square carries 2, 4 or 6 bits. Count the squares in one second, multiply by the bits: that is the rate. 14 columns pass in every millisecond, so 14000 in a second.
+!ar الصفوف ترددات والأعمدة وقت. كل مربع بيشيل 2 أو 4 أو 6 bits. عد المربعات في الثانية واضرب في الـ bits = السرعة. وفي كل 1 ms بيعدي 14 عمود، يعني 14000 في الثانية.
+:::
+::: q Try it: rate of a 10 MHz carrier
+10 MHz, 16-QAM, 2×2 MIMO, 20% overhead. RBs, subcarriers, guard band, rate?
+!ar امشي بالخطوات بالترتيب.
+---
+1. $10000/200=\mathbf{50}$ RB, $50(12)=\mathbf{600}$ subcarriers
+2. Occupied: $600(15)=9$ MHz. Guard: $\frac{10-9}2=\mathbf{0.5}$ MHz on each side
+3. Raw: $600(4)(14000)=33.6$ Mb/s
+4. Overhead: $33.6(0.8)=26.9$ Mb/s
+5. 2×2: $\mathbf{53.8}$ Mb/s
+:::
+!do rb
+!do rate
 ::: mcq
-Q: LTE uplink uses...
-- OFDMA
-* SC-FDMA
-- WCDMA
-- TDMA
-> A single carrier keeps the peak power low for the phone.
-Q: Which block gives the UE its IP address?
-- MME
-- S-GW
-* P-GW
-- HSS
-> P for the packet data network.
 Q: How many resource blocks in 10 MHz?
 * 50
 - 100
 - 25
 - 600
 > $10000/200$.
-Q: The cyclic prefix is...
-- zeros after the symbol
-* a copy of the end of the symbol placed before it
-- the training sequence
-- the DC subcarrier
-> It keeps the carriers orthogonal.
-Q: eNBs talk to each other through...
-- S1
-* X2
-- Iur
-- S6a
-> S1 goes to the core.
 Q: One resource element with 64-QAM carries...
 - 2 bits
 - 4 bits
 * 6 bits
 - 64 bits
 > $\log_264$.
+Q: One resource block (normal CP) has how many resource elements?
+- 12
+- 72
+* 84
+- 180
+> $12\times7$.
 :::
 
+=== method | solve | How to solve any question | The same six moves, then the steps of every question type | Every chapter, sheet, quiz and the midterm
+## Six moves for any question
+!ar امشي بنفس الست خطوات في أي مسألة. حتى لو وقفت في النص هتاخد درجات على اللي كتبته.
+::: rule The six moves
+1. **Circle** every number and write its unit beside it.
+2. **Name** what is asked: a distance, a number of users, a power, a rate?
+3. **Match** the key words with the table below and write the formula **first**.
+4. **Convert** before you calculate: dB to ratio, km/h to m/s, minutes to hours, simplex to duplex.
+5. **Calculate** one line at a time, with a unit on every line.
+6. **Check**: is the size sensible, did you round the right way, did you answer every part?
+:::
+!ar **1.** حط دايرة على كل رقم ووحدته. **2.** عايز إيه؟ **3.** اكتب القانون الأول. **4.** حول الوحدات. **5.** سطر سطر. **6.** راجع: الرقم منطقي؟ قربت صح؟ جاوبت كل الأجزاء؟
+!do which
+## See the word, know the question
+!ar الكلمة اللي في السؤال بتقولك هو أنهي نوع. غطي العمود اليمين واختبر نفسك.
+| You read | Question type | Page |
+|---|---|---|
+| $i$, $j$, reuse distance | cluster geometry | [Q1](#q1) |
+| MHz, simplex, duplex, control channels | channels per cell | [Q1](#q1) |
+| area, R, "capacity of the system" | city capacity | [Q1](#q1) |
+| dB, exponent, "smallest cluster" | smallest N | [Q2](#q2) |
+| two exponents, "minimum radius" | minimum radius | [Q2](#q2) |
+| threshold, speed, MSC | handoff time or margin | [Q2](#q2) |
+| calls per hour, GoS, residents | Erlang B | [Q3](#q3) |
+| isotropic, free space, gain | FSPL | [Q4](#q4) |
+| "power at 1 km is", exponent | log-distance | [Q4](#q4) |
+| antenna heights, urban | Hata | [Q4](#q4) |
+| list of measurements | find n | [Q4](#q4) |
+| codes and bits | spread and despread | [Q5](#q5) |
+| orthogonal codes left | code tree | [Q5](#q5) |
+| $E_b/I_0$, rif, Walsh | WCDMA users | [Q5](#q5) |
+| QPSK or 16-QAM, code rate, codes | HSDPA | [Q5](#q5) |
+| 156.25 bits, slot, frame | GSM timing | [Q6](#q6) |
+| sectors, sites, customers | GSM capacity | [Q6](#q6) |
+| resource blocks, MIMO, overhead | LTE rate | [Q6](#q6) |
+| bits on 4 subcarriers | IFFT | [Q6](#q6) |
+## Units and rounding
+!ar أكتر درجات بتضيع هنا، مش في الفهم.
+| You have | You need | Do this |
+|---|---|---|
+| dB | ratio | $10^{dB/10}$ |
+| ratio | dB | $10\log$ |
+| W | dBm | $10\log(P\times1000)$ |
+| dBW | dBm | + 30 |
+| km/h | m/s | ÷ 3.6 |
+| minutes | hours | ÷ 60 |
+| simplex kHz | duplex kHz | × 2 |
+
+| Round up | Round down |
+|---|---|
+| number of clusters, N, sites | channels per cell, users, codes |
+!ar **لفوق:** لازم تغطي المدينة كلها. **لتحت:** مفيش نص قناة ولا نص مستخدم.
+## When you are stuck
+!ar متسيبش سؤال فاضي أبدا.
+::: tip Marks you can still get
+1. Write the formula and what each letter means.
+2. Do the conversion you know (dB, m/s, hours).
+3. If part (a) fails, take a sensible value, write "assume N = 7", and solve (b) and (c) with it.
+4. If the number looks wrong and you have no time, write one line: "expected about ..., check the units".
+:::
+!ar اكتب القانون، وحول الوحدات، ولو جزء (أ) وقف افرض رقم معقول واكتب assume وكمل باقي الأجزاء.
+## Steps of Question 1: cells
+!steps q1
+## Steps of Question 2: interference and handoff
+!steps q2
+## Steps of Question 3: trunking
+!steps q3
+## Steps of Question 4: path loss
+!steps q4
+## Steps of Question 5: UMTS
+!steps q5
+## Steps of Question 6: GSM and LTE
+!steps q6
+
+=== solve | solve | The six questions | Every calculation of the course in six groups | Grouped from the lectures, five sheets, two quizzes and the midterm
+!ar الفاينال 6 أسئلة حل. هنا كل أنواع المسايل اللي في المنهج متقسمة على 6 مجموعات. حل كل نوع لحد ما الخانة بتاعته تبقى خضرا.
+::: watch This is a grouping, not a leak
+No past final of this course is on Moodle. These six groups hold **every kind of calculation** in the course, so whatever the six questions are, you have practised them here.
+:::
+!ar دي مش أسئلة متسربة. دي كل أنواع المسايل في المنهج، فأي سؤال ييجي هتكون اتمرنت عليه.
+!app ready
+## What came before
+!ar بص على العمود التاني: الدكتور بيحب يجيب أمثلة المحاضرة بنفس الأرقام.
+| Group | Already asked in |
+|---|---|
+| Q1 Cells and capacity | Midterm 1, Sheet 1 |
+| Q2 Interference and handoff | Midterm 3 and 5, Quiz 1, Sheets 1 and 2 |
+| Q3 Trunking | Midterm 4, Quiz 2, Sheet 2 |
+| Q4 Path loss | Midterm 2, Sheets 1 and 3 |
+| Q5 UMTS | Quiz 2, Sheet 5. **Not in the midterm** |
+| Q6 GSM and LTE | Sheet 4, lecture examples. **Not in the midterm** |
+## A plan for three hours
+!ar 180 دقيقة على 6 أسئلة: 25 دقيقة للسؤال، و 30 دقيقة مراجعة في الآخر.
+1. Read all six questions first: 5 minutes. Mark each one easy, medium or hard.
+2. Start with the easiest. 25 minutes for each question at most.
+3. After 25 minutes leave space and go to the next one.
+4. Keep the last 25 minutes for units, rounding and missing parts.
+
+=== q1 | solve | Question 1 | Cells, clusters and capacity | Lecture examples 1 to 6, Sheet 1, Midterm 1
+## Cluster geometry
+!ar معاك $i,j,R$ وعايز $N$ والمساحة و $D$. تعويض مباشر.
+::: steps Cluster geometry
+**Spot it:** $i$, $j$, "reuse distance", "reuse factor".
+1. $N=i^2+ij+j^2$
+2. $A_{cell}=2.6R^2$, and the cluster is $N\times A_{cell}$
+3. $Q=\sqrt{3N}$, then $D=Q\times R$
+4. Reuse factor $=1/N$
+**Trap:** N must be 1, 3, 4, 7, 9, 12, 13, 16, 19 ...
+:::
+::: ex N = 19, R = 2 km {Lecture example 3}
+Find D and the cluster area.
+---
+1. $Q=\sqrt{57}=7.55$
+2. $D=7.55(2)=\mathbf{15.1}$ km
+3. Cluster area $=19(2.6)(2)^2=\mathbf{197.6}$ km²
+:::
+!do reuse
+## Channels per cell from the band
+!ar أهم كلمة: **simplex ولا duplex**. لو simplex اضرب عرض القناة في 2. وبعدها اطرح قنوات التحكم، واقسم على $N$ وقرب لتحت.
+::: steps Channels per cell from the band
+**Spot it:** total MHz, kHz per channel, control channels.
+1. Duplex width: 2 × simplex if the band covers both directions
+2. $S=$ band ÷ duplex width
+3. Take the control channels away
+4. $K=S/N$, round **down**
+5. Users at one time $=K\times$ time slots
+**Trap:** read if the control channels are "in the system" (before ÷ N) or "per cell" (after ÷ N).
+:::
+::: q Band of 24 MHz
+24 MHz for both directions, simplex channel 30 kHz, 40 control channels in the system, N = 4, 8 users per channel.
+---
+1. Duplex channel: $2(30)=60$ kHz
+2. $S=24000/60=\mathbf{400}$ channels
+3. For traffic: $400-40=\mathbf{360}$
+4. $K=360/4=\mathbf{90}$ per cell
+5. $90(8)=\mathbf{720}$ calls at one time in a cell
+:::
+!do band
+## Capacity of a city
+!ar السلسلة: خلية ← cluster ← عدد الـ clusters (لفوق) ← السعة. والمقارنة: $N$ أصغر يعني سعة أكبر وتداخل أكتر.
+::: steps Capacity of a city
+**Spot it:** city area, R or cell area, total channels, "compare N = 4 and N = 7".
+1. $A_{cell}=2.6R^2$ (skip it if the cell area is given)
+2. $A_{cluster}=N\times A_{cell}$
+3. $M=A_{city}/A_{cluster}$, round **up**
+4. $C=M\times S$
+5. Compare: smaller N, more capacity, more interference
+**Trap:** S is used once in every **cluster**, not in every cell.
+:::
+::: q One city, two cluster sizes
+1200 km², R = 1.8 km, 840 channels. Capacity for N = 4 and N = 7? Compare.
+---
+1. $A_{cell}=2.6(1.8)^2=\mathbf{8.42}$ km²
+2. N = 4: cluster $33.7$ km², $1200/33.7=35.6$, so $M=\mathbf{36}$
+3. $C=36(840)=\mathbf{30240}$ channels
+4. N = 7: cluster $59$ km², $1200/59=20.3$, so $M=\mathbf{21}$
+5. $C=21(840)=\mathbf{17640}$ channels
+6. N = 4 gives 1.7 times the capacity, but D/R falls from 4.58 to 3.46, so there is **more interference**
+:::
+!do city
+
+=== q2 | solve | Question 2 | Interference and handoff | Lecture examples 7 to 10, Sheets 1 and 2, Midterm 3 and 5, Quiz 1
+## Smallest cluster from S/I
+!ar حول الـ dB لرقم، هات $N$، وبعدين خد أول قيمة **مسموحة أكبر**.
+::: steps Smallest cluster from S/I
+**Spot it:** "S/I of at least ... dB", exponent n, "first tier".
+1. Ratio: $r=10^{dB/10}$
+2. $(3N)^{n/2}=6r$
+3. $N\ge\frac13(6r)^{2/n}$
+4. Take the **next valid** N
+5. Check: $10\log\dfrac{(3N)^{n/2}}6$ is above the target
+**Trap:** never put dB in the formula. For $n=4$: $N=\sqrt{6r/9}$.
+:::
+::: ex Midterm question 3 {18 dB, n = 3.5, choose from 3, 4, 7, 12}
+Find N.
+---
+1. $r=10^{1.8}=63.1$
+2. $(3N)^{1.75}=6(63.1)=378.6$
+3. $3N=378.6^{1/1.75}=29.7$, so $N\ge9.9$
+4. From the list: $\mathbf{N=12}$
+5. Check: $10\log\dfrac{36^{1.75}}6=\mathbf{19.45}$ dB ✓
+:::
+!do minN
+## S/I of a given cluster
+!ar العكس: معاك $N$ وعايز الـ dB. مع sectoring 120° اقسم على 2 بدل 6.
+::: steps S/I of a given cluster
+**Spot it:** N or $i,j$ is given, "is it enough?", sectors.
+1. $N=i^2+ij+j^2$
+2. $Q=\sqrt{3N}$
+3. $S/I=Q^n/n_0$, with $n_0$ = 6 (omni), 2 (120°), 1 (60°)
+4. $10\log$, then compare with the target
+**Trap:** answer the question "is it enough?" with yes or no and the two numbers.
+:::
+::: ex Sheet 1.7 {i = 1, j = 2, n = 2.5, 15 dB needed}
+Is the drawing good enough?
+---
+1. $N=1+2+4=\mathbf7$, $Q=\sqrt{21}=4.58$
+2. $S/I=4.58^{2.5}/6=\mathbf{7.49}$
+3. $10\log7.49=\mathbf{8.75}$ dB
+4. $8.75<15$: **not enough**. Use a larger N or sectors.
+:::
+!do sir
+## Minimum cell radius
+!ar الإشارة ماشية $R$ بـ $n_1$، والتداخل ماشي $D-R$ بـ $n_2$. اكتب المعادلة بالـ dB وهات $R$.
+::: steps Minimum cell radius
+**Spot it:** two exponents, one interferer, "minimum radius".
+1. $D=\sqrt{3N}R$, so the interferer is at $D-R=kR$
+2. $S/I=10n_2\log(kR)-10n_1\log R$
+3. $=10n_2\log k+10(n_2-n_1)\log R$
+4. Put it equal to the target and solve for $\log R$
+5. $R=10^{(\ldots)}$ in km when $d_0=1$ km
+**Trap:** power, gains and frequency cancel. Do not lose time on them.
+:::
+::: q Two exponents
+N = 7, own cell $n_1=2.8$, interferer $n_2=4$, S/I at least 28 dB, one interferer, $d_0=1$ km.
+---
+1. $\sqrt{21}=4.583$, so $k=\mathbf{3.583}$
+2. $40\log3.583=\mathbf{22.17}$
+3. $22.17+12\log R=28$
+4. $\log R=5.83/12=0.486$
+5. $R=10^{0.486}=\mathbf{3.06}$ km
+:::
+!do minR
+## Handoff time
+!ar مسافة عند $P_{HO}$ ومسافة عند $P_{min}$. الفرق على السرعة بالـ m/s.
+::: steps Handoff time
+**Spot it:** two power levels, speed, "how long does the MSC have".
+1. $d_{HO}=d_0\,10^{(P_0-P_{HO})/10n}$
+2. $d_{max}=d_0\,10^{(P_0-P_{min})/10n}$
+3. $\Delta d=d_{max}-d_{HO}$
+4. $v$ in m/s: km/h ÷ 3.6
+5. $\Delta t=\Delta d/v$
+**Trap:** $P_0-P_{HO}$ with a negative $P_{HO}$ is a sum: $5-(-85)=90$.
+:::
+::: ex Midterm question 5 {P0 = 5 dBm at 1 m, n = 3, −85 and −90 dBm, 60 km/h}
+Limit distance, time, and what happens at 100 km/h?
+---
+1. $30\log d_{HO}=90$, $d_{HO}=\mathbf{1000}$ m
+2. $30\log d_{max}=95$, $d_{max}=\mathbf{1468}$ m
+3. $\Delta d=468$ m, $v=16.67$ m/s
+4. $\Delta t=\mathbf{28.1}$ s
+5. At 100 km/h the time falls to 16.8 s. The MSC needs a fixed time, so **ΔP must increase**.
+:::
+!do hand
+## Margin for a given time
+!ar السؤال بالعكس: معاك الوقت وعايز الـ margin.
+::: steps Margin for a given time
+**Spot it:** "the handoff needs ... seconds", find ΔP.
+1. $d_{max}$ from $P_{min}$
+2. $d_{HO}=d_{max}-v\,t$
+3. $P_{HO}=P_0-10n\log(d_{HO}/d_0)$
+4. $\Delta P=P_{HO}-P_{min}$
+**Trap:** the handoff point is **nearer** to the tower, so subtract.
+:::
+::: q The MSC needs 5 seconds
+$P_0=0$ dBm at 1 m, $n=3$, $P_{min}=-90$ dBm, 108 km/h.
+---
+1. $30\log d_{max}=90$, $d_{max}=\mathbf{1000}$ m
+2. $v=30$ m/s, $vt=150$ m, $d_{HO}=\mathbf{850}$ m
+3. $P_{HO}=-30\log850=\mathbf{-87.9}$ dBm
+4. $\Delta P=-87.9+90=\mathbf{2.1}$ dB
+:::
+!do margin
+
+=== q3 | solve | Question 3 | Trunking and Erlang B | Lecture examples 11 to 13, Sheet 2, Midterm 4, Quiz 2
+::: rule The table you need (Erlang B)
+| Channels | 0.01 | 0.005 | 0.002 | 0.001 |
+|---|---|---|---|---|
+| 5 | 1.36 | 1.13 | 0.900 | 0.762 |
+| 10 | 4.46 | 3.96 | 3.43 | 3.09 |
+| 20 | 12.0 | 11.1 | 10.1 | 9.41 |
+| 24 | 15.3 | 14.2 | 13.0 | 12.2 |
+| 40 | 29.0 | 27.3 | 25.7 | 24.5 |
+| 70 | 56.1 | 53.7 | 51.0 | 49.2 |
+| 100 | 84.1 | 80.9 | 77.4 | 75.2 |
+:::
+!ar الصف = عدد القنوات في الخلية، والعمود = الـ GoS. والرقم اللي بيتقاطعوا فيه هو $A$ بالـ Erlang.
+## Users of one system
+!ar $A_u$ بالساعات، هات $A$ من الجدول، اقسم وقرب لتحت، واضرب في عدد الخلايا.
+::: steps Users of one system
+**Spot it:** calls per hour, minutes per call, GoS, channels per cell.
+1. $A_u=\lambda H$, with $H$ in **hours**
+2. $A$ from the table: row = channels, column = GoS
+3. Users per cell $=A/A_u$, round **down**
+4. System: × number of cells
+5. Share: ÷ population × 100
+**Trap:** 2 minutes = 2/60 hour. 90 seconds = 90/3600 hour.
+:::
+::: ex Midterm question 4 {800 000 people, X: 200 cells of 24 channels, 3 calls of 2 minutes, GoS 1%}
+Users of system X and its share of the market.
+---
+1. $A_u=3(2/60)=\mathbf{0.1}$ Erlang
+2. 24 channels, 1%: $A=\mathbf{15.3}$ Erlang
+3. $15.3/0.1=\mathbf{153}$ users per cell
+4. $153(200)=\mathbf{30600}$ users
+5. $30600/800000=\mathbf{3.8}$%
+:::
+!do erl
+## Two or three operators
+!ar نفس الخطوات لكل شركة، وبعدين اجمع. رتبهم في **جدول** عشان المصحح يشوف كل حاجة.
+::: steps Several operators
+**Spot it:** systems A, B, C in one city, "market penetration".
+1. One $A_u$ for everybody
+2. A table: channels, $A$, users per cell, cells, total
+3. Share of each: total ÷ population
+4. Add the totals for the last part
+**Trap:** round the users per cell down **before** you multiply by the cells.
+:::
+::: q Two operators
+500 000 people. X: 150 cells, 20 channels. Y: 60 cells, 40 channels. GoS 1%, 3 calls per hour, 2 minutes.
+---
+1. $A_u=3(2/60)=0.1$ Erlang
+2. X: $12/0.1=120$ per cell, $\times150=\mathbf{18000}$, that is **3.6%**
+3. Y: $29/0.1=290$ per cell, $\times60=\mathbf{17400}$, that is **3.48%**
+4. Together $\mathbf{35400}$ users, **7.08%**
+:::
+!do oper
+## The whole city
+!ar ده سؤال كويز 2. بيجمع Question 1 مع Erlang: خلية ← cluster ← قنوات الخلية ← $A$ ← الإجمالي ← المستخدمين.
+::: steps The whole city
+**Spot it:** city area, N, R, MHz, kHz, GoS and traffic per user, all in one question.
+1. $A_{cell}=2.6R^2$, clusters $M=A_{city}/(NA_{cell})$, round **up**
+2. $S=$ band ÷ duplex channel, $K=S/N$, round **down**
+3. $A$ per cell from the table
+4. Total traffic $=A\times N\times M$
+5. Users $=$ total ÷ $A_u$
+6. Users per channel $=$ users ÷ $S$
+**Trap:** the last part divides by $S$, all the channels, not by $K$.
+:::
+::: ex Quiz 2, question 1 {1300 km², N = 7, R = 2 km, 40 MHz, duplex 60 kHz, GoS 1%, 0.03 Erlang}
+Clusters, channels per cell, traffic, users, users per channel.
+---
+1. $A_{cell}=10.4$ km², cluster $72.8$ km², $1300/72.8=17.9$, so $\mathbf{18}$ clusters
+2. $S=40000/60=\mathbf{666}$, $K=666/7=\mathbf{95}$
+3. The lecture reads the 100 row: $A=\mathbf{84.1}$ Erlang
+4. Total $=84.1(7)(18)=\mathbf{10596.6}$ Erlang
+5. Users $=10596.6/0.03=\mathbf{353220}$
+6. $353220/666=\mathbf{530}$ users per channel
+:::
+::: q A smaller city
+900 km², N = 4, R = 3 km, 14 MHz, duplex 50 kHz, GoS 1%, 0.04 Erlang per user.
+---
+1. $A_{cell}=23.4$, cluster $93.6$ km², $900/93.6=9.6$, so $\mathbf{10}$ clusters
+2. $S=14000/50=\mathbf{280}$, $K=\mathbf{70}$ per cell
+3. 70 channels at 1%: $A=\mathbf{56.1}$ Erlang
+4. Total $=56.1(4)(10)=\mathbf{2244}$ Erlang
+5. Users $=2244/0.04=\mathbf{56100}$
+6. $56100/280=\mathbf{200}$ users per channel
+:::
+!do cityT
+
+=== q4 | solve | Question 4 | Path loss and received power | Lecture 2 examples, Sheets 1 and 3, Midterm 2
+## Free space
+!ar الـ FSPL بالـ dB، وبعدين اجمع الهوائيات واطرح الـ loss.
+::: steps Free space
+**Spot it:** "free space", "isotropic", "line of sight".
+1. $FSPL=32.4+20\log f_{MHz}+20\log d_{km}$
+2. $P_r=P_t+G_t+G_r-FSPL$
+3. Other distances: subtract $20\log(d_2/d_1)$
+4. Back to watts: $10^{dBm/10}$ mW
+**Trap:** 500 m is 0.5 km. $P_t$ in dBm gives $P_r$ in dBm.
+:::
+::: ex Midterm question 2 {900 MHz, isotropic, 10 µW at 500 m}
+Transmit power, and $P_r$ at 1, 5 and 30 km.
+---
+1. $P_r=10^{-5}$ W $=-50$ dBW
+2. $FSPL(0.5)=32.4+59.08-6.02=\mathbf{85.46}$ dB
+3. $P_t=-50+85.46=\mathbf{35.46}$ dBW
+4. 1 km: $-50-20\log2=\mathbf{-56.02}$ dBW
+5. 5 km: $-50-20\log10=\mathbf{-70}$ dBW
+6. 30 km: $-50-20\log60=\mathbf{-85.56}$ dBW
+:::
+!do fspl
+## Antenna gain from its size
+!ar معاك مقاس الهوائي: هات المساحة، وبعدين $G$، وبعدين dBi.
+::: steps Antenna gain from its size
+**Spot it:** horn or dish with dimensions, "effective aperture".
+1. $\lambda=c/f$ in metres
+2. $A_e=$ width × height in m² (× efficiency)
+3. $G=4\pi A_e/\lambda^2$, then $10\log G$ in dBi
+4. $FSPL$, then $P_r=P_t+2G-FSPL$ for two equal antennas
+**Trap:** cm² to m² is ÷ 10000.
+:::
+::: q Two horns at 5 GHz
+Horn 10 × 8 cm at both ends, 2 W, 500 m.
+---
+1. $\lambda=3\times10^8/5\times10^9=\mathbf{0.06}$ m
+2. $A_e=0.1(0.08)=\mathbf{0.008}$ m²
+3. $G=\dfrac{4\pi(0.008)}{0.06^2}=27.9=\mathbf{14.46}$ dBi
+4. $FSPL=32.4+73.98-6.02=\mathbf{100.36}$ dB
+5. $P_t=3$ dBW, $P_r=3+2(14.46)-100.36=\mathbf{-68.4}$ dBW
+:::
+!do horn
+## Log-distance model
+!ar من power معروف لمسافة تانية. ولو المجهول المسافة اقلب القانون.
+::: steps Log-distance model
+**Spot it:** a power at a reference distance and an exponent.
+1. Write $P_r(d_0)$ in dB (1 µW = −60 dBW = −30 dBm)
+2. $P_r(d)=P_r(d_0)-10n\log\dfrac d{d_0}$
+3. For a distance: $d=d_0\,10^{(P_r(d_0)-P_r)/10n}$
+**Trap:** the ratio is $d/d_0$, not $d$.
+:::
+::: ex Sheet 1.5 {1 µW at 0.5 km, n = 3}
+Power at 1, 2.5, 5 and 10 km.
+---
+1. $1\ \mu W=\mathbf{-60}$ dBW
+2. 1 km: $-60-30\log2=\mathbf{-69.03}$ dBW
+3. 2.5 km: $-60-30\log5=\mathbf{-80.97}$ dBW
+4. 5 km: $-60-30\log10=\mathbf{-90}$ dBW
+5. 10 km: $-60-30\log20=\mathbf{-99.03}$ dBW
+:::
+!do logd
+## Hata models
+!ar اختار الموديل بالتردد، وقسم القانون 5 سطور.
+::: steps Hata models
+**Spot it:** urban, $h_b$, $h_m$, MHz.
+1. Model: up to 1500 MHz Okumura-Hata, above it COST 231
+2. $a(h_m)$ for the size of the city
+3. Slope $=44.9-6.55\log h_b$
+4. $L=$ constant + $f$ term − $13.82\log h_b$ − $a$ + slope × $\log d$ (+ $C_M$)
+5. $P_r=P_t+G_t+G_r-L$
+**Trap:** $a(h_m)$ can be negative, and then minus minus is plus. $C_M=3$ dB only downtown.
+:::
+::: q COST 231 in a medium city
+2100 MHz, $h_b=30$, $h_m=1.5$ m, 2 km, 58 dBm with the antennas.
+---
+1. 2100 is above 1500: **COST 231**, $C_M=0$
+2. $a=(1.11\log2100-0.7)1.5-(1.56\log2100-0.8)=\mathbf{0.10}$ dB
+3. Slope $=44.9-6.55\log30=\mathbf{35.22}$
+4. $L=46.3+112.62-20.41-0.10+10.60=\mathbf{149.0}$ dB
+5. $P_r=58-149=\mathbf{-91}$ dBm
+:::
+!do hata
+## Find n from measurements
+!ar اعمل جدول 4 أعمدة، والباقي جمع وقسمة.
+::: steps Find n from measurements
+**Spot it:** a list of distances and powers, "minimum mean square error".
+1. Make columns: $x_i=\log(d_i/d_0)$, $P_ix_i$, $x_i^2$
+2. Add the last two columns
+3. $n=-\dfrac{\sum P_ix_i}{10\sum x_i^2}$ when $P(d_0)=0$
+4. Any other distance: $P=-10n\log(d/d_0)$
+**Trap:** if $P(d_0)$ is not 0, use $P_i-P(d_0)$ in place of $P_i$.
+:::
+::: q Four measurements
+100, 300, 1000, 2000 m: 0, −15, −32, −41 dBm. Find n and the power at 1.5 km.
+---
+1. $x$: 0, 0.477, 1, 1.301
+2. $\sum Px=-(7.16+32+53.34)=\mathbf{-92.5}$
+3. $\sum x^2=0.228+1+1.693=\mathbf{2.92}$
+4. $n=92.5/29.2=\mathbf{3.17}$
+5. $P(1.5\text{ km})=-31.7\log15=\mathbf{-37.3}$ dBm
+:::
+!do fitn
+
+=== q5 | solve | Question 5 | UMTS: codes, users and HSDPA | Lecture 4 examples, Sheet 5, Quiz 2
+## Spread, add, despread
+!ar اعمل جدول: سطر لكل مستخدم، اجمع الأعمدة، وبعدين اضرب في كود اللي عايزه واقسم على طول الكود.
+::: steps Spread, add, despread
+**Spot it:** codes and bits, "the transmitted signal", "recover the data of user".
+1. Bit 0 is −1, bit 1 is +1
+2. Each user: bit × code, one row
+3. Add the **columns**: the signal in the air
+4. Receiver: signal × code, add, ÷ length of the code
+5. Positive: +1. Negative: −1. Zero: the code is not used
+**Trap:** add columns, not rows. Check with one user before you go on.
+:::
+::: ex Sheet 4.1 {bits 1, −1, 1, 1 on four codes}
+$C_1=(1,1,1,1),\ C_2=(1,-1,1,-1),\ C_3=(1,1,-1,-1),\ C_4=(1,-1,-1,1)$. Signal, and the bit of user 2.
+---
+1. User 1: $(1,1,1,1)$. User 2: $(-1,1,-1,1)$
+2. User 3: $(1,1,-1,-1)$. User 4: $(1,-1,-1,1)$
+3. Columns: $\mathbf{(2,2,-2,2)}$
+4. × $C_2$: $2-2-2-2=-4$
+5. $-4/4=\mathbf{-1}$ ✓
+:::
+!do spread
+## Codes left in the tree
+!ar كل مستخدم بياخد $\frac1{SF}$ من الشجرة. اللي باقي × SF بتاع الصوت.
+::: steps Codes left in the tree
+**Spot it:** data users with kb/s, "how many voice users can still enter".
+1. $SF=3840/R$ for each user (if it is not a power of 2, take the **lower** power of 2)
+2. Used share $=\sum1/SF$
+3. Voice SF from the voice code rate (30 kb/s gives 128)
+4. Codes left $=(1-\text{used})\times SF_{voice}$
+**Trap:** a fast user takes a **big** part of the tree: SF 4 is a quarter.
+:::
+::: q Fast and slow users
+Data users: 960, 240, 240 and 120 kb/s. How many 30 kb/s voice codes are left?
+---
+1. SF: 4, 16, 16, 32
+2. Used: $\frac14+\frac2{16}+\frac1{32}=\frac{13}{32}$
+3. Voice: $3840/30=128$
+4. $\left(1-\frac{13}{32}\right)128=\mathbf{76}$ codes
+:::
+!do ovsf
+!app tree
+## Users of a WCDMA cell
+!ar حدين وخد الأصغر. حول الـ dB الأول.
+::: steps Users of a WCDMA cell
+**Spot it:** $E_b/I_0$, rif, Walsh or code rate.
+1. $G_p=3840/R_b$
+2. $E_b/I_0$ from dB to ratio
+3. $N=\dfrac{G_p}{(E_b/I_0)(1+rif)}+1$, round **down**
+4. $N_{Walsh}=3840/R_{code}$
+5. Answer: the **smaller** one
+**Trap:** $G_p$ uses the bit rate, $N_{Walsh}$ uses the code rate. They are different numbers.
+:::
+::: ex Quiz 2, question 4 {7.5 kb/s, Walsh rate 30 kb/s}
+(a) 10 dB, rif 0.6 (b) 5 dB, rif 0.2.
+---
+1. $G_p=3840/7.5=\mathbf{512}$ and $N_{Walsh}=3840/30=\mathbf{128}$
+2. (a) $\dfrac{512}{10(1.6)}+1=\mathbf{33}$ users
+3. (b) $5\text{ dB}=3.16$, $\dfrac{512}{3.16(1.2)}+1=135.9$
+4. $135.9>128$, so $\mathbf{128}$ users: the codes are the limit
+:::
+!do wusers
+## Processing gain and SNR
+!ar في الـ dB كل حاجة جمع: SNR الخارج = الداخل + $G_p$.
+::: steps Processing gain and SNR
+**Spot it:** signal in mW, noise in W, bit rate, "SNR after despreading".
+1. $G_p=3840/R_b$, then $10\log G_p$
+2. SNR in $=P_s/N$ in the **same** unit, then dB
+3. SNR out $=$ SNR in + $G_p$ (dB)
+**Trap:** mW against W. 20 mW is 0.02 W.
+:::
+::: q 19.2 kb/s
+Signal 20 mW, noise 2.5 W. SNR before and after the receiver?
+---
+1. $G_p=3840/19.2=200=\mathbf{23}$ dB
+2. In: $0.02/2.5=0.008=\mathbf{-21}$ dB
+3. Out: $-21+23=\mathbf{2}$ dB (a ratio of 1.6)
+:::
+!do snr
+## HSDPA throughput
+!ar هات سرعة كود واحد، واضرب في عدد الأكواد (أو متوسطها).
+::: steps HSDPA throughput
+**Spot it:** QPSK or 16-QAM, code rate, number of codes, TTI.
+1. One code: $\dfrac{3.84\times b\times r}{16}$ Mb/s
+2. $b$ = 2 for QPSK, 4 for 16-QAM, 6 for 64-QAM
+3. Codes change with time: take the **average** number
+4. Multiply
+**Trap:** SF is always 16 here. All users together cannot pass 15 codes.
+:::
+::: ex Sheet 4.13, user 1 {16-QAM, rate ¾, codes 11, 8, 5, 10, 11, 2, 0, 0}
+Average rate of user 1.
+---
+1. One code: $\dfrac{3.84(4)(0.75)}{16}=\mathbf{0.72}$ Mb/s
+2. Average: $47/8=\mathbf{5.875}$ codes
+3. $0.72(5.875)=\mathbf{4.23}$ Mb/s
+:::
+!do hsdpa
+
+=== q6 | solve | Question 6 | GSM and LTE numbers | Lecture 3 and 5 examples, Sheet 4
+## GSM timing
+!ar كل الأرقام من رقمين: 156.25 bit و 0.577 ms.
+::: steps GSM timing
+**Spot it:** slot, guard bits, burst, frame, multiframe.
+1. Bits in a slot: data bits + guard = 156.25
+2. Rate $=156.25/0.577\text{ ms}=270.8$ kb/s
+3. Frame $=8$ slots $=4.615$ ms $=1250$ bits
+4. One user $=270.8/8=33.85$ kb/s
+5. Several slots: slots × rate of one slot
+**Trap:** 148 bits is without the guard. Add 8.25.
+:::
+::: ex Sheet 4, question 1 {148 bits, 577 µs slot, 8.25 guard bits}
+Bit rate, bits and length of a frame.
+---
+1. $148+8.25=\mathbf{156.25}$ bits
+2. $156.25/0.5769\text{ ms}=\mathbf{270.83}$ kb/s
+3. Frame: $156.25(8)=\mathbf{1250}$ bits
+4. $0.5769(8)=\mathbf{4.615}$ ms
+:::
+!do burst
+## GSM customers and sites
+!ar الـ band ← carriers ← في الموقع ← في الـ sector ← × 7 أو 8 مستخدمين ← × عدد المواقع. ولو عايز عدد المواقع: اقسم عدد السكان.
+::: steps GSM customers and sites
+**Spot it:** operators, sectors, traffic channels per carrier, number of sites or population.
+1. Carriers $=$ band ÷ 0.2 MHz
+2. Per site: ÷ N, per sector: ÷ 3, round **down**
+3. Users: × traffic channels per carrier (7 or 8)
+4. Known sites: multiply. Known population: divide and round **up**
+**Trap:** 7 traffic channels per carrier when one slot is for control.
+:::
+::: q How many sites?
+10 million customers, 10 MHz, 14 dB needed, $n=3.5$, 8 users per carrier. Cells and three-sector sites?
+---
+1. $10^{1.4}=25.1$, $(3N)^{1.75}=150.7$, $N\ge5.86$, so $\mathbf{N=7}$
+2. Carriers: $10/0.2=50$, per cell $50/7=\mathbf7$
+3. Users per cell: $7(8)=\mathbf{56}$
+4. Cells: $10^7/56=\mathbf{178572}$ (round up)
+5. Sites: $178572/3=\mathbf{59524}$
+:::
+!do gsm
+!do sites
+## GSM identities
+!ar رص الأرقام بالترتيب. الـ IMSI من MCC و MNC. الـ MSISDN من CC و NDC.
+::: steps GSM identities
+**Spot it:** MCC, MNC, CC, NDC, LAC, CI.
+1. IMSI = MCC + MNC + MSIN (15 digits)
+2. MSISDN = CC + NDC + SN
+3. LAI = MCC + MNC + LAC
+4. CGI = LAI + CI
+**Trap:** Egypt: MCC 602 but CC 20.
+:::
+!do ids
+## LTE resource blocks and guard band
+!ar اقسم الـ BW على 200 kHz. والـ guard هو نص الفرق بين الـ BW واللي مستخدم.
+::: steps LTE resource blocks
+**Spot it:** LTE bandwidth, "how many subcarriers", "guard band".
+1. $RB=BW/200$ kHz (1.4 MHz: 6 RB)
+2. Subcarriers $=12\,RB$
+3. Occupied $=$ subcarriers × 15 kHz
+4. Guard on each side $=(BW-BW_{occ})/2$
+**Trap:** 200 kHz is only the shortcut. One RB is 180 kHz wide.
+:::
+::: q 15 MHz
+Resource blocks, subcarriers, occupied band, guard?
+---
+1. $15000/200=\mathbf{75}$ RB
+2. $75(12)=\mathbf{900}$ subcarriers
+3. $900(15)=\mathbf{13.5}$ MHz
+4. $(15-13.5)/2=\mathbf{0.75}$ MHz on each side
+:::
+!do rb
+## LTE data rate
+!ar السلسلة: subcarriers × bits × 14000 × (1 − overhead) × MIMO.
+::: steps LTE data rate
+**Spot it:** QPSK, 16-QAM or 64-QAM, overhead, 2×2 or 4×4.
+1. Subcarriers from the bandwidth
+2. Bits per symbol: 2, 4 or 6
+3. × 14000 symbols per second (12000 with extended CP)
+4. × (1 − overhead)
+5. × layers (2×2 gives 2, 4×4 gives 4)
+**Trap:** 25% overhead means × 0.75, not × 0.25.
+:::
+::: ex Older Chapter 5, last slide {20 MHz, 64-QAM, 4×4, 25% overhead}
+Peak rate?
+---
+1. $1200$ subcarriers, 6 bits each: $7200$ bits per symbol
+2. $7200(14000)=\mathbf{100.8}$ Mb/s raw
+3. $\times0.75=\mathbf{75.6}$ Mb/s
+4. $\times4=\mathbf{302.4}$ Mb/s, about 300
+:::
+!do rate
+## OFDM by hand
+!ar 4 قوانين بس. و $x(3)$ دايما الـ conjugate بتاع $x(1)$ في الـ BPSK.
+::: steps OFDM by hand (4 subcarriers)
+**Spot it:** bits, BPSK, "4-point IFFT", "time samples".
+1. 1 is +1, 0 is −1: write $X_0,X_1,X_2,X_3$
+2. $x(0)=\frac{X_0+X_1+X_2+X_3}4$, $\ x(2)=\frac{X_0-X_1+X_2-X_3}4$
+3. $x(1)=\frac{(X_0-X_2)+j(X_1-X_3)}4$
+4. $x(3)=\frac{(X_0-X_2)-j(X_1-X_3)}4$
+5. Check: the four samples add up to $X_0$
+**Trap:** IFFT has $+j$ in $x(1)$. The FFT has $-j$.
+:::
+::: ex Lecture example 5.1, first symbol {bits 1100}
+Find the time samples.
+---
+1. $X=(1,1,-1,-1)$
+2. $x(0)=0$ and $x(2)=\frac{1-1-1+1}4=\mathbf0$
+3. $x(1)=\frac{(1+1)+j(1+1)}4=\mathbf{0.5+0.5j}$
+4. $x(3)=\mathbf{0.5-0.5j}$
+5. Check: the sum is $1=X_0$ ✓
+:::
+!do ifft
+
 === sheet1 | sheets | Sheet 1 | Cells, capacity, interference | Problem set 1 solution, recalculated, homework included
+!ar الشيت ده على Chapter 1: السعة، والـ power، والتداخل. حل كل سؤال على ورق الأول، وبعدين افتح الحل خطوة خطوة.
 ::: q 1.1 and 1.2. Capacity from the band
 (1.1) 880 to 915 and 925 to 960 MHz, 200 kHz, 8 slots, N = 4, 3000 clusters. (1.2, homework) 1850 to 1910 and 1930 to 1990 MHz, N = 7, 2700 clusters.
+!ar السعة من الـ band: اقسم عرض الـ band على عرض القناة، وبعدين على $N$ (قرب لتحت)، وبعدين اضرب في 8 slots.
 ---
 (1.1) $35/0.2=\mathbf{175}$ channels · $175/4=43.75$, **43** per cell · $43(8)=\mathbf{344}$ users · cluster **1376** · network **4.128 million**
 (1.2) **300** channels · **42** per cell · **336** users · cluster **2352** · network **6.35 million**
 :::
 ::: q 1.3. 50 × 30 km, N = 12, R = 5 km, 60 MHz, 200 kHz, 8 slots
+!ar المساحة كلها 1500 km². احسب مساحة الـ cluster وشوف كام cluster يغطي المدينة، وبعدين المستخدمين.
 ---
 $A_{cell}=65$, cluster 780 km², $1500/780\approx\mathbf2$ clusters · 300 channels, 25 per cell, **200** users per cell, 2400 per cluster · **4800** users
 :::
 ::: q 1.4 (homework). 25 × 15 km, N = 7, R = 2 km, 1000 channels
+!ar نفس السؤال اللي قبله بأرقام تانية. ركز: هتقرب عدد الـ clusters ولا لأ؟ اكتب افتراضك.
 ---
 $A_{cell}=2.5981(4)=10.39$, cluster 72.75 km², $375/72.75=5.15$ clusters · 5 clusters × 1000 = **5000** users (one user per channel), or 5.15 → 6 clusters, 6000, if the whole area must be covered. With 8 time slots multiply by 8.
 :::
 ::: q 1.5 and 1.6. Received power, $P_r(0.5\text{ km})=1$ µW, $d$ = 1, 2.5, 5, 10 km
 (1.5) $n=3$. (1.6, homework) $n=4$.
+!ar الـ power عند مسافات مختلفة: $-60-10n\log\frac d{0.5}$ بالـ dBW.
 ---
 Ratios $d/d_0$: 2, 5, 10, 20
 (1.5) **−69.03, −80.97, −90, −99.03** dBW
@@ -896,6 +2525,7 @@ Ratios $d/d_0$: 2, 5, 10, 20
 :::
 ::: q 1.7. A and B are co-channel, $i=1,j=2$, 15 dB needed, $n=2.5$
 (a) N (b) S/I (c) is it enough? (d) 20 MHz, 25 kHz simplex: channels.
+!ar أول حاجة $N$ من $i,j$. بعدها $S/I$ وقارنه بالمطلوب. لو مش كفاية هات $N$ أكبر. آخر جزء: simplex يعني اضرب عرض القناة في 2.
 ---
 1. (a) $N=1+4+2=\mathbf7$
 2. (b) $\dfrac{(\sqrt{21})^{2.5}}6=7.49=\mathbf{8.75}$ dB
@@ -905,11 +2535,13 @@ Ratios $d/d_0$: 2, 5, 10, 20
 A smaller valid size exists: **25** ($i=5,j=0$) gives 15.66 dB, which is enough, with 16 channels per cell. Mention it if the question says "minimum".
 :::
 ::: q 1.8 (homework). The same drawing, 18 dB, $n=3$, 25 MHz, 200 kHz simplex
+!ar نفس 1.7 بأرقام تانية. اعمله لوحدك وبعدين قارن.
 ---
 (a) **N = 7** · (b) $16.04=\mathbf{12.05}$ dB · (c) Not enough: $N\ge17.44$, take **19** (18.56 dB) · (d) $\dfrac{25}{0.4}=\mathbf{62}$ duplex channels, **3** per cell, cluster **62**
 :::
 ::: q 1.9. Minimum radius for 30 dB
 N = 12, 900 MHz, 20 W, 10 and 3 dBi, $n_1=2$, $n_2=3.5$.
+!ar أصغر نصف قطر: اكتب $S/I$ بالـ dB بدلالة $R$. الإشارة ماشية $R$ بـ $n_1$، والتداخل ماشي $D-R$ بـ $n_2$. الـ power والـ gains بيروحوا مع بعض.
 ---
 1. $D=6R$, interferer at $5R$
 2. $S/I=35\log(5R)-20\log R=24.46+15\log R=30$
@@ -918,17 +2550,21 @@ N = 12, 900 MHz, 20 W, 10 and 3 dBi, $n_1=2$, $n_2=3.5$.
 The sheet's −65.6 "dBm" is really dBW (−35.5 dBm). It cancels, so the answer is not affected.
 :::
 ::: q 1.10 (homework). 20 dB, 30 and 10 dBi, 50 W, $n_1=2$, $n_2=2.5$, the same $i=j=2$ drawing
+!ar نفس الفكرة: $N=12$ يعني $D=6R$ والتداخل على بعد $5R$.
 ---
 $N=12$, interferer at $5R$: $S/I=25\log5+5\log R=17.47+5\log R=20$, $R=10^{2.53/5}=\mathbf{3.2}$ km. Power, gains and frequency cancel.
 :::
 
 === sheet2 | sheets | Sheet 2 | Handoff and trunking | Problem set 2 solution, recalculated, homework included
+!ar شيت الـ handoff والـ trunking. نفس الخطوات في كل سؤال، فلو فهمت أول واحد الباقي سهل.
 ::: q 2.1. Handoff between two base stations
 $P_0=0$ dBm at 1 m, $n=2$, $P_{min}=-74$, $P_{HO}=-73$ dBm. Margin, distances, time at 100 and 120 km/h.
+!ar مسافتين من نفس القانون، اطرحهم واقسم على السرعة بالـ m/s.
 ---
 $\Delta P=\mathbf1$ dB · $d_{HO}=10^{73/20}=\mathbf{4.467}$ km · $d_{max}=10^{74/20}=\mathbf{5.012}$ km · $\Delta d=545$ m · 100 km/h: $\mathbf{19.6}$ s · 120 km/h: $\mathbf{16.4}$ s. Faster user, less time, so increase ΔP.
 :::
 ::: q 2.2 (homework). $P_0=5$ dBm at 10 m, $n=2.5$, $P_{min}=-90$, handoff needs 4 s
+!ar هنا العكس: معاك الوقت (4 ثواني) وعايز الـ margin. ارجع من $d_{max}$ مسافة $4v$ وهات الـ power عندها.
 ---
 1. $d_{max}=10\cdot10^{95/25}=\mathbf{63.1}$ km
 2. $d_{HO}=d_{max}-4v$, $\Delta P=25\log\dfrac{d_{max}}{d_{max}-4v}$. The sheet gives no speed. For 60 km/h: $4v=66.7$ m, $\Delta P=\mathbf{0.011}$ dB
@@ -937,6 +2573,7 @@ $\Delta P=\mathbf1$ dB · $d_{HO}=10^{73/20}=\mathbf{4.467}$ km · $d_{max}=10^{
 :::
 ::: q 2.3 and 2.4. Users for a given GoS
 (2.3) $A_u=0.2$, GoS 0.2%. (2.4, homework) $A_u=0.5$, GoS 1%. Channels 5, 10, 20, 100.
+!ar هات $A$ من الجدول حسب القنوات والـ GoS، واقسم على $A_u$، وقرب لتحت.
 ---
 | Channels | 5 | 10 | 20 | 100 |
 |---|---|---|---|---|
@@ -947,6 +2584,7 @@ $\Delta P=\mathbf1$ dB · $d_{HO}=10^{73/20}=\mathbf{4.467}$ km · $d_{max}=10^{
 :::
 ::: q 2.5. Three operators, 1 million people, GoS 0.5%, $A_u=0.1$
 A: 350 cells, 24 channels. B: 90, 40. C: 35, 70.
+!ar 3 شركات: لكل شركة احسب مستخدمين الخلية ثم × عدد الخلايا، وبعدين اجمع واقسم على عدد السكان.
 ---
 | | A per cell | users per cell | total | share |
 |---|---|---|---|---|
@@ -958,10 +2596,12 @@ A: 350 cells, 24 channels. B: 90, 40. C: 35, 70.
 The sheet writes 39 700 for A. $142\times350=49\,700$, so its total 83 065 and 8.3% are wrong too.
 :::
 ::: q 2.6 (homework). A: 300 cells, 40 channels. B: 80, 70. C: 40, 100. GoS 0.2%
+!ar نفس 2.5 بأرقام تانية.
 ---
 A: $257(300)=\mathbf{77100}$ (7.71%) · B: $510(80)=\mathbf{40800}$ (4.08%) · C: $774(40)=\mathbf{30960}$ (3.1%) · total **148 860**, **14.9%**
 :::
 ::: q 2.7. City of 1500 km², N = 12, R = 5 km, 25 MHz, 200 kHz, GoS 0.2%, $A_u=0.5$
+!ar مدينة كاملة: مساحة الخلية ← الـ cluster ← القنوات في الخلية ← $A$ من الجدول ← الإجمالي ← المستخدمين.
 ---
 1. $A_{cell}=64.95$, cluster 779.4 km², 1.92 → **2** clusters
 2. $25/0.2=125$ channels, $125/12=\mathbf{10}$ per cell
@@ -974,19 +2614,23 @@ A: $257(300)=\mathbf{77100}$ (7.71%) · B: $510(80)=\mathbf{40800}$ (4.08%) · C
 The question says 12-cell reuse, but the sheet divides by **7**: 17 channels, then reads the 20-channel row (10.1 Erlang), 141 Erlang and 282 users. It also divides by the 17 channels of one cell for the last part. The method is right, the numbers are not.
 :::
 ::: q 2.8 (homework). The same city, 75 MHz, GoS 0.5%, $A_u=0.4$
+!ar نفس 2.7 بـ band أكبر. لو عدد القنوات مش في الجدول استخدم حاسبة Erlang في الموقع.
 ---
 $1500/64.95=23.1$, about **24** cells (2 clusters) · $375/12=\mathbf{31}$ channels per cell · table for 31: $A=\mathbf{19.85}$ Erlang · total $19.85(24)=\mathbf{476.4}$ Erlang · users $\mathbf{1191}$ · per channel $1191/375=\mathbf{3.2}$
 :::
 
 === sheet3 | sheets | Sheet 3 | Path loss models | Problem set 3 solution, recalculated, homework included
+!ar شيت الـ path loss. أهم حاجة الوحدات: MHz و km و m.
 ::: q 3.1 and 3.2. Horn antennas in free space
 (3.1) 1 W, 60 GHz, 4.6 × 3.5 cm, $d$ = 1, 100, 1000 m. (3.2, homework) 2 W, 10 GHz, 6 × 5 cm, $d$ = 10, 100, 1000 m. Aperture efficiency 1.
+!ar الهوائي مديك مساحته: $G=\frac{4\pi A_e}{\lambda^2}$، حوله dBi، وبعدين اجمع واطرح مع الـ FSPL.
 ---
 (3.1) $\lambda=5$ mm, $A_e=16.1$ cm², $G=\dfrac{4\pi A_e}{\lambda^2}=809=\mathbf{29.08}$ dBi · FSPL **67.96, 107.96, 127.96** dB · $P_r=0+58.16-FSPL=\mathbf{-9.8,\ -49.8,\ -69.8}$ dBW
 (3.2) $\lambda=3$ cm, $A_e=30$ cm², $G=41.9=\mathbf{16.22}$ dBi · FSPL **72.4, 92.4, 112.4** dB · $P_r=3+32.44-FSPL=\mathbf{-36.95,\ -56.95,\ -76.95}$ dBW
 :::
 ::: q 3.3. From GSM (940 MHz, 2 km) to UMTS (2100 MHz, 4 km), downtown, $h_b=35$, $h_m=1$ m
 Extra transmit power (a) free space (b) Hata models?
+!ar كام dB زيادة محتاجين لما التردد والمسافة يزيدوا؟ احسب الـ loss مرتين واطرح.
 ---
 1. (a) $20\log\dfrac{2100}{940}+20\log2=6.98+6.02=\mathbf{13}$ dB
 2. (b) GSM, Okumura-Hata: $a=-1.24$, $L=\mathbf{137.7}$ dB (sheet 137.15)
@@ -996,25 +2640,30 @@ Extra transmit power (a) free space (b) Hata models?
 The real models need 12 dB more than free space, because they include buildings and antenna heights.
 :::
 ::: q 3.4 (homework). DCS 1800, 2.5 km, to 2100 MHz with the same power, $h_b=40$, $h_m=1.5$. New radius?
+!ar نفس الـ power يعني نفس الـ loss. ساوي الـ loss الجديد بالقديم وهات المسافة.
 ---
 (a) Free space: $R=2.5\cdot\dfrac{1800}{2100}=\mathbf{2.14}$ km
 (b) COST: $L_{1800}(2.5)=151.1$ dB. The same loss at 2100 gives $R=\mathbf{2.15}$ km
 :::
 ::: q 3.5 and 3.6. Path loss exponent from measurements, $d_0=100$ m
 (3.5) 100, 200, 1000, 4000 m: 0, −24, −30, −59 dBm. Power at 3.5 km. (3.6, homework) 100, 500, 1000, 2000 m: 0, −25, −30, −36 dBm. Power at 5 km.
+!ar هات $n$ من القياسات: اعمل جدول فيه $\log\frac{d}{d_0}$ وعمود للضرب وعمود للتربيع، وبعدين اقسم.
 ---
 (3.5) $\log$ ratios 0, 0.301, 1, 1.602: $n=\dfrac{24(0.301)+30+59(1.602)}{10(0.0906+1+2.567)}=\mathbf{3.6}$ · $P=-36\log35=\mathbf{-55.6}$ dBm $=\mathbf{2.74}$ nW
 (3.6) $n=\mathbf{2.96}$ · $P=-29.6\log50=\mathbf{-50.4}$ dBm $=9.2$ nW
 :::
 
 === sheet4 | sheets | Sheet 4 | GSM | Sheet 4 solution
+!ar شيت GSM قصير: أرقام الـ slot، وأكواد الشبكات، وعدد المواقع لمصر.
 ::: q 1. Bit rate and frame
 148 bits in 546 µs, the slot is 577 µs with 8.25 guard bits. Speed, bits and duration of a frame?
+!ar اقسم الـ bits على زمن الـ slot، وبعدين اضرب ×8 للـ frame.
 ---
 $R=\dfrac{156.25}{0.5769\text{ ms}}=\mathbf{270.83}$ kb/s · $156.25(8)=\mathbf{1250}$ bits · $0.5769(8)=\mathbf{4.615}$ ms
 :::
 ::: q 2. Codes of two operators
 Germany: MCC 262, CC 49. D1: MNC 01, NDC 171, LAC 10. D2: MNC 02, NDC 172, LAC 11. Do they overlap? IMSI, MSISDN, LAI?
+!ar رص الأرقام: IMSI يبدأ بـ MCC، و MSISDN يبدأ بـ CC.
 ---
 They **overlap** in the same country.
 | | D1 | D2 |
@@ -1025,6 +2674,7 @@ They **overlap** in the same country.
 :::
 ::: q 3. How many sites for Egypt?
 65 million customers, one operator, 25 MHz, 200 kHz, 17 dB, $n=3.5$, 3 sectors per site, 7 slots per carrier.
+!ar أول حاجة $N$ من الـ 17 dB، بعدها carriers في الخلية، بعدها المستخدمين، بعدها عدد الخلايا والمواقع.
 ---
 1. $10^{1.7}=50=\dfrac{(\sqrt{3N})^{3.5}}6$ gives $N=8.7$. The sheet picks **12** (9 is also valid and smaller)
 2. $125/12=\mathbf{10}$ carriers per cell, $10(7)=\mathbf{70}$ users
@@ -1032,8 +2682,10 @@ They **overlap** in the same country.
 :::
 
 === sheet5 | sheets | Sheet 5 | UMTS: codes, capacity, HSDPA | Problem set 5 solution, recalculated, homework included
+!ar أهم شيت للفاينال: الأكواد، وعدد المستخدمين، و HSDPA. اعمل 4.1 و 4.3 و 4.5 و 4.9 و 4.13 الأول.
 ::: q 4.1. Four users, build the signal
 $C_1=(1,1,1,1),\ C_2=(1,-1,1,-1),\ C_3=(1,1,-1,-1),\ C_4=(1,-1,-1,1)$. Bits: 1, −1, 1, 1.
+!ar اضرب كل bit في كودها، وبعدين اجمع عمود عمود.
 ---
 | User | bit × code |
 |---|---|
@@ -1047,6 +2699,7 @@ Check user 2: $(2-2-2-2)/4=-1$ ✓. You can try other bits in the [lab](#lab).
 :::
 ::: q 4.2 (homework). The same with other codes
 $C_1=(-1,1,-1,-1),\ C_2=(-1,-1,-1,1),\ C_3=(-1,-1,-1,-1),\ C_4=(-1,-1,1,1)$. Bits: 1, −1, 1, 1.
+!ar نفس الطريقة. بس لاحظ إن الأكواد دي مش orthogonal، فمش هتعرف ترجع الـ bits.
 ---
 $(-1,1,-1,-1)+(1,1,1,-1)+(-1,-1,-1,-1)+(-1,-1,1,1)=\mathbf{(-2,\ 0,\ 0,\ -2)}$
 :::
@@ -1055,6 +2708,7 @@ $C_1\cdot C_3=2$, not 0. So a receiver cannot recover the bits: user 2 gets 0. T
 :::
 ::: q 4.3. Two mobiles with different spreading factors
 MS1 sends 1, 1, −1, −1 with $C_{8,7}$. MS2 sends 1, −1, 1, −1 with $C_{4,2}$. (a) SF? (b) First eight chips. (c) MS2 recovers its data.
+!ar اتنين بـ SF مختلف: في وقت bit واحدة لـ SF 8 بيتبعت 2 bits لـ SF 4. الاستقبال كل 4 chips لوحدهم.
 ---
 1. (a) The first number is the SF: **8** and **4**
 2. (b) From the code tree: $C_{8,7}=(1,-1,-1,1,-1,1,1,-1)$, $C_{4,2}=(1,-1,1,-1)$
@@ -1064,6 +2718,7 @@ MS1 sends 1, 1, −1, −1 with $C_{8,7}$. MS2 sends 1, −1, 1, −1 with $C_{4
 6. (c) × $C_{4,2}$, first four: $2+2+0+0=4$, $/4=\mathbf{+1}$. Next four: $-2-2+0+0=-4$, $/4=\mathbf{-1}$ ✓
 :::
 ::: q 4.4 (homework). MS1: −1, 1, −1, 1 with $C_{8,3}$. MS2: 1, 1, −1, −1 with $C_{16,10}$
+!ar نفس 4.3 بـ SF أكبر. اكتب 16 chip.
 ---
 1. SF **8** and **16**. $C_{8,3}=(1,1,-1,-1,-1,-1,1,1)$, first half of $C_{16,10}=(1,-1,1,-1,-1,1,-1,1)$ and the second half is the same
 2. First eight chips: $-C_{8,3}+C_{16,10}=\mathbf{0,-2,2,0,0,2,-2,0}$
@@ -1076,6 +2731,7 @@ A user with spreading factor SF takes the share $\dfrac1{SF}$ of the tree. Codes
 :::
 ::: q 4.5. Codes left for voice (30 kb/s)
 Six data users: 240, 240, 240, 480, 480, 480 kb/s.
+!ar كل مستخدم بياخد $\frac1{SF}$ من الشجرة. اطرح من 1، واضرب الباقي في 128.
 ---
 1. SF 16 three times, SF 8 three times. Voice: SF 128
 2. Sheet method: $((2^3-3)\cdot2-3)\cdot2^{7-4}=7\cdot8=\mathbf{56}$
@@ -1083,6 +2739,7 @@ Six data users: 240, 240, 240, 480, 480, 480 kb/s.
 :::
 ::: q 4.6 (homework). Voice code rate 50 kb/s
 Data users: 120, 120, 240, 240, 480, 480 kb/s.
+!ar 50 kb/s مش قوة 2، فخد أقرب SF **أقل** (64) عشان السرعة تكفي.
 ---
 1. SF 32, 32, 16, 16, 8, 8. Used: $\frac2{32}+\frac2{16}+\frac28=\frac7{16}$
 2. $3840/50=76.8$ is not a power of 2, so take the lower one, **SF 64** (60 kb/s, enough for 50)
@@ -1090,23 +2747,27 @@ Data users: 120, 120, 240, 240, 480, 480 kb/s.
 :::
 ::: q 4.7 and 4.8. Processing gain and SNR
 (4.7) 9.6 kb/s, 45 mW, noise 3 W. (4.8, homework) 14.4 kb/s, 50 mW, 5 W.
+!ar $G_p=\frac{3840}{R}$، حوله dB، واجمعه على الـ SNR الداخل.
 ---
 (4.7) $G_p=\mathbf{400}=26.02$ dB · in $0.015=\mathbf{-18.24}$ dB · out $6=\mathbf{7.78}$ dB
 (4.8) $G_p=\mathbf{266.7}=24.26$ dB · in $0.01=\mathbf{-20}$ dB · out $2.67=\mathbf{4.26}$ dB
 :::
 ::: q 4.9. Users, 4.8 kb/s, Walsh 30 kb/s
 (a) 7 dB, no other cells (b) 8 dB, rif 0.5 (c) 5 dB, rif 0.2.
+!ar احسب حد التداخل وحد الأكواد وخد الأصغر.
 ---
 $G_p=800$, $N_{Walsh}=128$
 (a) $\dfrac{800}{5.01}+1=160.6$, more than the codes: **128** · (b) $\dfrac{800}{6.31(1.5)}+1=85.5$: **85** · (c) $\dfrac{800}{3.16(1.2)}+1=211.8$: **128**
 :::
 ::: q 4.10 (homework). 28.8 kb/s, Walsh 50 kb/s
 (a) 9 dB (b) 10 dB, rif 0.4 (c) 5 dB, rif 0.3.
+!ar هنا الأكواد (76) أكتر من المستخدمين دايما، فالتداخل هو الحد.
 ---
 $G_p=133.3$, $N_{Walsh}=3840/50=76$: never the limit. (a) 17.8: **17** · (b) 10.5: **10** · (c) 33.4: **33**
 :::
 ::: q 4.11. Which codes does MS2 use before and after handoff?
 Downlink to MS2: data 960, video 480, control 240 kb/s. Uplink: 960, 960, 240. In NB1 (scrambling code SC1), MS1 already uses $C_{8,0},C_{8,2},C_{8,6}$. In NB2 (SC3), MS3 uses $C_{8,1},C_{8,3},C_{8,7}$. SC2, SC4 are taken by MS1 and MS3 in the uplink.
+!ar **نزول:** الـ scrambling بتاع الخلية، فيتغير بعد الـ handoff. **طلوع:** بتاع الموبايل، فيفضل زي ما هو. ومتاخدش كود فوق أو تحت كود مستخدم.
 ---
 1. SF: 960 → **4**, 480 → **8**, 240 → **16**
 2. Downlink: the scrambling code belongs to the **cell**, and no code may be above or below a used one
@@ -1127,6 +2788,7 @@ $C_{SF,k}$ has children $C_{2SF,2k}$ and $C_{2SF,2k+1}$. To find the parent, hal
 :::
 ::: q 4.12 (homework). One cell, MS2 with 960, 240 and 30 kb/s down, 960, 480 and 30 up
 MS1 uses $C_{8,0},C_{8,2},C_{8,6}$ in the downlink.
+!ar نفس فكرة 4.11 بس في خلية واحدة.
 ---
 1. Down, SC1: $C_{4,2}+C_{16,2}+C_{128,24}$
 2. Up, SC3: $C_{4,0}+C_{8,3}+C_{128,64}$
@@ -1137,6 +2799,7 @@ The sheet gives $C_{128,15}$ for the uplink, but it is a child of $C_{4,0}$, whi
 :::
 ::: q 4.13. HSDPA, 15 codes shared by three users
 16-QAM, rate ¾. Codes in the 8 intervals of 2 ms: UE1: 11, 8, 5, 10, 11, 2, 0, 0. UE2: 4, 7, 7, 0, 0, 13, 15, 9. UE3: 0, 0, 3, 5, 4, 0, 0, 6. Average rate of each?
+!ar هات سرعة الكود الواحد، وبعدين متوسط عدد الأكواد لكل واحد على الـ 8 فترات، واضرب.
 ---
 1. One code: $\dfrac{3.84(4)(0.75)}{16}=0.72$ Mb/s
 2. Averages: $\frac{47}8=5.875$, $\frac{55}8=6.875$, $\frac{18}8=2.25$ codes
@@ -1150,6 +2813,7 @@ The sheet gives $C_{128,15}$ for the uplink, but it is a child of $C_{4,0}$, whi
 (The sheet rounds 10.8 down to 10.7.)
 :::
 ::: q 4.14. HSUPA channel rates
+!ar سرعة SF 4 هي 960 kb/s و SF 2 ضعفها. اجمع حسب عدد الأكواد.
 ---
 | Codes | Rate |
 |---|---|
@@ -1162,8 +2826,10 @@ So the true peak of HSUPA is **5.76 Mb/s**.
 :::
 
 === midterm | exam | Midterm Spring 2026, solved | 20 marks, 5 questions of 4 | Midterm model answer, recalculated
+!ar الميدتيرم الحقيقي بتاع Spring 2026: 5 أسئلة وكل سؤال 4 درجات. حله في 45 دقيقة من غير ما تبص.
 ::: q 1. System capacity (4)
 960 channels, cell 6 km², area 2000 km². (a) N = 4 (b) N = 7 (c) compare.
+!ar السعة مرتين ($N=4$ و $N=7$) والمقارنة. قرب عدد الـ clusters لفوق.
 ---
 (a) Cluster 24 km², $2000/24=83.3\to84$, $C=84(960)=\mathbf{80640}$ (240 per cell)
 (b) Cluster 42 km², $47.6\to48$, $C=48(960)=\mathbf{46080}$ (137 per cell)
@@ -1172,38 +2838,46 @@ Round the clusters **up**: the whole area must be covered.
 :::
 ::: q 2. Free space (4)
 900 MHz, gains 1, $P_r(500\text{ m})=10$ µW. $P_r$ at 1, 5, 30 km?
+!ar كل المسافات من نقطة معروفة: استخدم الاختصار $-50-20\log\frac d{0.5}$.
 ---
 $FSPL(0.5)=32.4+59.08-6.02=85.46$ dB · $P_r=-50$ dBW, $P_t=\mathbf{35.46}$ dBW · **−56.02**, **−70**, **−85.56** dBW
 Shortcut: $-50-20\log(d/0.5)$
 :::
 ::: q 3. Cluster size (4)
 18 dB, $n=3.5$, six interferers, N from 3, 4, 7, 12.
+!ar هات $N$ من الـ dB، وبعدين اختار من القيم اللي مديها السؤال.
 ---
 $63.1=\dfrac{(3N)^{1.75}}6$, $(3N)^{1.75}=378.6$, $N\ge9.9$, so **N = 12** (19.45 dB)
 :::
 ::: q 4. Users with Erlang B (4)
 800 000 people. X: 200 cells, 24 channels. Y: 120 cells, 40. 3 calls per hour, 2 minutes, GoS 1%.
+!ar $A_u$ الأول، وبعدين الجدول، وبعدين × عدد الخلايا.
 ---
 $A_u=3(2/60)=0.1$ · X: $15.3/0.1=\mathbf{153}$ per cell · Y: $29/0.1=\mathbf{290}$ per cell
 The question asks for each **system**: X $=153(200)=\mathbf{30600}$, Y $=290(120)=\mathbf{34800}$. The model answer stops at users per cell.
 :::
 ::: q 5. Handoff (4)
 $P_0=5$ dBm at 1 m, $n=3$, $P_{min}=-90$, $P_{HO}=-85$ dBm, 60 km/h. (a) limit distance (b) time (c) at 100 km/h, what happens to ΔP?
+!ar مسافتين ووقت. والجزء النظري: سرعة أكبر يعني margin أكبر.
 ---
 (a) $30\log d=95$, $d=\mathbf{1.468}$ km · (b) $30\log d=90$, $d_{HO}=\mathbf{1}$ km, $\Delta t=\dfrac{468}{16.67}=\mathbf{28.1}$ s · (c) The time needed by the network is fixed, so Δd is larger and **ΔP must increase**.
 :::
 
 === quiz1 | exam | Quiz 1, solved | 10 marks | Quiz 1 model answer, checked
+!ar كويز 1: سؤال نظري عن الـ fading، وسؤالين على $N$.
 ::: q 1. Channel impairments (3)
 Discuss free space loss, large-scale and small-scale fading.
+!ar اكتب 3 أنواع، وقدام كل واحد السبب في سطر.
 ---
 **Free space loss**: the wave spreads over a larger area, inverse square law. **Large-scale fading (shadowing)**: large obstacles such as buildings and hills block the path. **Small-scale fading (multipath, Doppler)**: copies bounce from objects, arrive at different times and add or cancel, within half a wavelength.
 :::
 ::: q 2. AMPS 18 dB and GSM 12 dB, $n=4$ (3)
+!ar $n=4$ يعني $(\sqrt{3N})^4=9N^2$. أسرع طريق.
 ---
 $N=\sqrt{\dfrac{63.1(6)}9}=6.49\to\mathbf7$ · $N=\sqrt{\dfrac{15.85(6)}9}=3.25\to\mathbf4$
 :::
 ::: q 3. Cluster size for $n=4$ and $n=3$ from 3, 7, 12 (4)
+!ar جرب كل $N$ من الاختيارات لحد ما الـ dB يكفي.
 ---
 The model answer: $n=4$: **N = 7** (18.66 dB). $n=3$: N = 7 gives 12.05 dB, so it takes **N = 12** (15.56 dB).
 :::
@@ -1212,22 +2886,27 @@ The printed question says **12 dB**, but the model answer uses the 15 dB of the 
 :::
 
 === quiz2 | exam | Quiz 2, solved | 10 marks, four questions | Quiz 2 model answer, recalculated
+!ar كويز 2: مدينة كاملة، وقنوات GSM، والرسمة، ومستخدمين WCDMA. جه من أمثلة المحاضرة بنفس الأرقام.
 ::: q 1. The whole city (4)
 1300 km², N = 7, R = 2 km, 40 MHz, duplex 60 kHz, GoS 1%, $A_u=0.03$.
+!ar نفس مثال 13. امشي بالترتيب: خلية، cluster، قنوات، Erlang، مستخدمين.
 ---
 It is example 13 of [Chapter 1](#lec1b), word for word: **18** clusters · **95** channels per cell · **84.1** Erlang per cell · **10596.6** Erlang · **353 220** users · **530** per channel · **95 760** at one time.
 :::
 ::: q 2. Describe the GSM logical channel types (2)
+!ar ارسم الشجرة واكتب سطر لكل مجموعة: TCH و BCH و CCCH و DCCH.
 ---
 !fig gsmch | Draw the tree and write one line for each group.
 **TCH** carries speech and data. **BCH** (FCCH, SCH, BCCH) broadcasts to every phone in the cell. **CCCH** (PCH, RACH, AGCH) sets up access. **DCCH** (SDCCH, SACCH, FACCH) is for one phone only.
 :::
 ::: q 3. Draw the GSM architecture (1)
+!ar ارسم RSS و NSS و OSS، ومتنساش أسماء الوصلات.
 ---
 !fig gsm | RSS, NSS and OSS, with the interfaces.
 :::
 ::: q 4. WCDMA users (3)
 7.5 kb/s, Walsh rate 30 kb/s. (a) 10 dB, rif 0.6 (b) 5 dB, rif 0.2.
+!ar حدين وخد الأصغر، وحول الـ dB الأول.
 ---
 $G_p=512$, $N_{Walsh}=128$. (a) $\dfrac{512}{10(1.6)}+1=\mathbf{33}$ (the lecture writes 32) · (b) 135.9, more than 128 codes: $\mathbf{128}$
 :::
@@ -1236,6 +2915,8 @@ Quiz 1 and Quiz 2 used **lecture examples with the same numbers**. So before the
 :::
 
 === ideas | exam | Question ideas: keywords and steps | See the word, know the method | All chapters, sheets and exams
+!ar اقرا كلمة السؤال في العمود الأول، تعرف القانون من التاني. اعمل الجدول ده وانت مغطي العمود التاني.
+!ar **قبل ما تحسب اسأل نفسك:** dB ولا رقم؟ km ولا m؟ ساعات ولا دقايق؟ اتجاه ولا اتنين؟ أقرب لفوق ولا لتحت؟
 | The question says | It is | Go to |
 |---|---|---|
 | cluster size, reuse distance | $N=i^2+ij+j^2$, $D=\sqrt{3N}R$ | [Chapter 1a](#lec1) |
@@ -1268,48 +2949,58 @@ Quiz 1 and Quiz 2 used **lecture examples with the same numbers**. So before the
 :::
 
 === suggest | exam | Suggested questions for the final | Practice questions with answers | Not from the lecturer
+!ar أسئلة تدريب مش من الدكتور. حلها بعد ما تخلص الشباتر، وركز على GSM و UMTS و LTE عشان الميدتيرم مكانش فيه غير 1 و 2.
 **No past final is on Moodle for this course**, so these are practice questions I wrote. The midterm covered Chapters 1 and 2, so give extra time to **GSM, UMTS and LTE**.
 ::: q S1. Capacity and interference
 18 MHz per direction, 200 kHz, 8 slots, 15 dB needed, $n=4$, first tier. Smallest N, users per cell, and the number of clusters for 900 km² with R = 2 km.
+!ar سؤال بيجمع التداخل والسعة: هات $N$ الأول، وبعدين المستخدمين، وبعدين الـ clusters.
 ---
 $31.62=\dfrac{9N^2}6$, $N=4.59\to\mathbf7$ · $90/7=12$ carriers, $\mathbf{96}$ users · cluster $7(10.4)=72.8$ km², $12.4\to\mathbf{13}$
 :::
 ::: q S2. Draw the GSM architecture and explain what happens when a landline calls a mobile
+!ar ارسم الأول وبعدين اكتب الخطوات كأنك بتحكي قصة المكالمة.
 ---
 !fig gsm | Name the blocks and the interfaces Um, Abis, A.
 PSTN → GMSC → HLR (send routing information) → serving MSC → VLR → paging in the location area → RACH, AGCH, SDCCH setup → TCH → conversation → release.
 :::
 ::: q S3. Which GSM logical channels are used, in order, when a mobile starts a call?
+!ar الترتيب: اسمع، اطلب، خد قناة، اتأكد، اتكلم.
 ---
 FCCH and SCH (synchronise) → BCCH (cell information) → **RACH** (request) → **AGCH** (channel given) → **SDCCH** (authentication, setup) → **TCH** with SACCH (talk) → **FACCH** if a handover is needed.
 :::
 ::: q S4. CDMA by hand
 $C_1=(1,1,1,1)$, $C_2=(1,-1,1,-1)$, $C_3=(1,-1,-1,1)$. Bits +1, −1, +1. Signal in the air? Recover user 2. What does code $(1,1,-1,-1)$ give?
+!ar جدول، جمع أعمدة، وبعدين ضرب في الكود.
 ---
 $(1,1,1,1)+(-1,1,-1,1)+(1,-1,-1,1)=\mathbf{(1,1,-1,3)}$ · × $C_2$: $1-1-1-3=-4$, bit **−1** · × $(1,1,-1,-1)$: $1+1+1-3=\mathbf0$, nobody uses this code
 :::
 ::: q S5. WCDMA capacity
 12.2 kb/s voice, $E_b/I_0=5$ dB, rif = 0.55. Users?
+!ar عوض وقرب لتحت.
 ---
 $G_p=3840/12.2=314.75$, $5\text{ dB}=3.162$, $N=\dfrac{314.75}{3.162(1.55)}+1=65.2\to\mathbf{65}$ users
 :::
 ::: q S6. HSDPA
 QPSK, rate ½, 10 codes. Throughput? And which value of TTI and SF?
+!ar تعويض مباشر، والـ SF دايما 16.
 ---
 $\dfrac{3.84(2)(0.5)(10)}{16}=\mathbf{2.4}$ Mb/s, TTI 2 ms, SF 16
 :::
 ::: q S7. LTE numbers
 15 MHz, 64-QAM, normal CP, 2×2 MIMO, 25% overhead. RBs, subcarriers, guard band, rate?
+!ar امشي بسلسلة LTE: RB ثم subcarriers ثم bits ثم 14000 ثم overhead ثم MIMO.
 ---
 $75$ RBs, $900$ subcarriers, occupied 13.5 MHz, guard $\mathbf{0.75}$ MHz each side · $900(6)(14000)=75.6$ Mb/s, × 0.75 = 56.7, × 2 = $\mathbf{113.4}$ Mb/s
 :::
 ::: q S8. OFDM
 BPSK, 4 subcarriers, bits 1010. Time samples? Check with the FFT.
+!ar الأربع قوانين بتاعة الـ IFFT.
 ---
 $X=(1,-1,1,-1)$: $x(0)=0$, $x(1)=\dfrac{1-j-1+j}4=0$, $x(2)=\dfrac{1+1+1+1}4=1$, $x(3)=0$. So $\mathbf{(0,0,1,0)}$. FFT: $X(k)=(-1)^k$ ✓
 :::
 ::: q S9. Compare 2G, 3G and 4G
 Access, channel width, switching, core, base station, handover.
+!ar أي سؤال compare اعمله **جدول**.
 ---
 | | GSM | UMTS | LTE |
 |---|---|---|---|
@@ -1322,6 +3013,7 @@ Access, channel width, switching, core, base station, handover.
 | Peak | 9.6 kb/s | 2 Mb/s | 300 Mb/s |
 :::
 ::: q S10. Open loop against closed loop power control
+!ar Open تخمين في الأول. Inner سريع من الـ Node B. Outer بطيء من الـ RNC.
 ---
 Open: only at the start, the UE estimates from the pilot, not exact. Closed inner: Node B, SIR, TPC, **1500 Hz**, beats fast fading. Closed outer: RNC, BLER, sets the SIR target. Reasons: near-far, capacity, battery.
 :::
@@ -1348,7 +3040,43 @@ Q: OFDM and OFDMA?
 A: OFDM shares users in time only. OFDMA shares them in time and frequency.
 :::
 
+=== morning | exam | Morning of the exam | Twenty minutes, nothing new | From the revision sheet
+!ar الصبح متذاكرش حاجة جديدة. الصفحة دي بس، وبعدين اقفل الموبايل.
+## Take with you
+!ar جهزهم بالليل مش الصبح.
+University card, two blue pens, a pencil and a ruler for the drawings, a scientific calculator (check that it is in **degrees** and that `log` is base 10), water.
+## Ten numbers
+!ar قولهم بصوت عالي مرة واحدة.
+| | |
+|---|---|
+| Cell area | $2.6R^2$ |
+| Valid N | 1, 3, 4, 7, 9, 12, 13, 16, 19 |
+| GSM | 200 kHz, 8 slots, 270.8 kb/s, 4.615 ms |
+| GSM 900 | 890 to 915 up, 935 to 960 down, 124 carriers |
+| UMTS | 5 MHz, 3.84 Mcps, 15 slots in 10 ms |
+| HSDPA | SF 16, 2 ms, 15 codes |
+| LTE | 15 kHz, 12 subcarriers, 84 RE, 14000 symbols per second |
+| Hata | up to 1500 MHz, COST 231 above |
+| dB | 3 is ×2, 7 is ×5, 10 is ×10 |
+| Speed | km/h ÷ 3.6 |
+## Six formulas
+$$N\ge\tfrac13(6r)^{2/n}\qquad \Delta t=\frac{d_{max}-d_{HO}}{v}\qquad \text{users}=\frac{A}{\lambda H}$$
+$$FSPL=32.4+20\log f+20\log d\qquad N=\frac{G_p}{(E_b/I_0)(1+rif)}+1\qquad R=12RB\cdot b\cdot14000$$
+## Three drawings
+!ar ارسمهم في الهوا بصباعك: GSM ثم UMTS ثم LTE. والوصلات أهم من المربعات.
+- GSM: MS, BTS, BSC, MSC with **Um, Abis, A**
+- UMTS: UE, Node B, RNC, core with **Uu, Iub, Iu**, and **Iur** between two RNCs
+- LTE: UE, eNB, MME, S-GW, P-GW with **X2, S1**. No RNC
+## In the hall
+!ar اقرا الست أسئلة الأول. ابدأ بالأسهل. 25 دقيقة للسؤال. ومتسيبش حاجة فاضية.
+1. Read all six questions. Start with the easiest.
+2. 25 minutes for each question, then move on.
+3. Write the formula first, a unit on every line, a box around every answer.
+4. The last 25 minutes: units, rounding, missing parts.
+
 === rules | rules | Revision sheet | Rules, steps, drawings and traps | All chapters
+!ar ورقة المراجعة: كل القوانين والخطوات والرسومات. اقراها آخر الليل قبل الامتحان، وغطي الحل وقول القانون من دماغك.
+!ar **قرب لفوق:** عدد الـ clusters و $N$. **قرب لتحت:** القنوات والمستخدمين.
 ## Rules
 ::: rule Cells
 $$A=2.6R^2\quad N=i^2+ij+j^2\quad D=R\sqrt{3N}\quad K=\frac SN\quad M=\frac{A_{tot}}{NA_{cell}}\quad C=MS$$

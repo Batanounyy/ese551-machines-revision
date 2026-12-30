@@ -3,9 +3,9 @@
 import re,html,json,math,subprocess,shutil,pathlib,datetime,hashlib,collections
 from markdown_it import MarkdownIt
 import figs,plan
-ROOT=pathlib.Path(__file__).parent; SRC=ROOT.parent/'content'; OUT=ROOT.parent/'site'
+ROOT=pathlib.Path(__file__).parent; SRC=ROOT.parent/'content'; OUT=ROOT.parent.parent
 COURSES=[('cv','Computer Vision','Advanced topics in AI'),('discrete','Discrete Maths','Advanced topics in engineering'),('energy','Energy Conversion','ESE551'),('mobile','Mobile Communication','ECE552')]
-GROUPS=[('start','Start here'),('lectures','Lectures'),('sheets','Sheets solved'),('exam','Exam revision'),('rules','Revision sheet')]
+GROUPS=[('start','Start here'),('lectures','Lectures'),('solve','The six questions'),('sheets','Sheets solved'),('exam','Exam revision'),('rules','Revision sheet')]
 md=MarkdownIt('commonmark',{'breaks':True,'html':False}).enable(['table','strikethrough'])
 TEX=[]
 # ------------------------------------------------------------ inline maths and markdown
@@ -116,8 +116,12 @@ def figure(svg,cap): return f'<figure>{svg}{f"<figcaption>{inline(cap)}</figcapt
 # the pages name this version, so a phone never mixes new pages with files it saved earlier
 VER=hashlib.sha1(b''.join(f.read_bytes() for f in sorted([*ROOT.glob('*.py'),*ROOT.glob('*.js'),*ROOT.glob('*.css'),*SRC.glob('*.md')]))).hexdigest()[:8]
 CUR=['','','']; MCQ=[]
-LABEL={'rule':'Rule','watch':'Watch out','tip':'Tip','idea':'Idea'}
-def mcq(ls):
+LABEL={'rule':'Rule','watch':'Watch out','tip':'Tip','idea':'Idea','easy':'In simple words','steps':'Steps'}
+ARR=lambda x:x.replace('←','\u200f←\u200f')
+def ltr(h):
+    """Numbers with a unit keep their order inside Arabic: 5 MHz, not MHz 5."""
+    return ''.join(x if x.startswith('<') else re.sub(r'(?:[A-Za-z0-9](?:[A-Za-z0-9 /+×÷=−%°µ-]|[.,](?! ))*)?[A-Za-z0-9%°]',lambda m:f'<bdi dir="ltr">{m.group(0)}</bdi>' if re.search(r'\d',m.group(0)) and re.search(r'[^\d.,]',m.group(0)) else m.group(0),x) for x in re.split(r'(<span class="m.*?</span>|<code>.*?</code>|<[^>]+>|&\w+;)',h,flags=re.S) if x)
+def mcq(ls,part=0):
     out='';cur=None;qs=[]
     for l in ls:
         if l.startswith('Q:'): cur={'q':l[2:].strip(),'o':[],'w':''};qs.append(cur)
@@ -125,12 +129,14 @@ def mcq(ls):
         elif l.startswith('* '): cur['o'].append((l[2:],1))
         elif l.startswith('> '): cur['w']+=l[2:]+' '
         elif l.strip(): raise SystemExit('mcq line? '+l)
-    for q in qs:
+    tag=plan.QPART.get(CUR[0],{}).get(CUR[1],'').split()
+    for k,q in enumerate(qs):
         assert sum(o[1] for o in q['o'])==1 and len(q['o'])>=2,q
         one=f'<p class="mq">{inline(q["q"])}</p><div class="opts">'+''.join(f'<button type="button"{" data-ok" if k else ""}>{inline(o)}</button>' for o,k in q['o'])+f'</div><p class="why" hidden>{inline(q["w"].strip())}</p>'
         qid=hashlib.sha1((CUR[0]+q['q']+str(q['o'])).encode()).hexdigest()[:8]; MCQ.append([CUR[0],CUR[1],qid,one,CUR[2]])
-        out+=f'<div class="mcq" data-q="{qid}" data-c="{CUR[0]}">{one}</div>'
-    return f'<section class="check"><h3>Check yourself</h3>{out}</section>'
+        pt=tag[k] if k<len(tag) else part
+        out+=f'<div class="mcq" data-q="{qid}" data-c="{CUR[0]}"{f' data-p="{pt}"' if pt else ""}>{one}</div>'
+    return f'<section class="check"><h3>{"Check this part" if part else "Check yourself"}</h3>{out}</section>'
 def qa(ls):
     qs=[]
     for l in ls:
@@ -153,13 +159,16 @@ def blocks(ls):
         elif l.startswith('!fig '):
             flush();n,_,c=l[5:].partition('|');out+=figure(figs.get(n.strip()),c.strip())
         elif l.startswith('!graph'): flush();out+=graph(l)
+        elif l.startswith('!ar '): flush();out+=f'<p class="tr" dir="rtl" lang="ar">{ltr(inline(ARR(l[4:])))}</p>'
+        elif l.startswith('!app '): flush();a=l[5:].split();out+=f'<div class="app" data-app="{a[0]}"'+(f' data-arg="{a[1]}"' if a[1:] else '')+'></div>'
+        elif l.startswith('!do '): flush();out+=f'<div class="app do" data-do="{l[4:].strip()}"></div>'
         elif l.startswith(':::'):
             flush();head=l[3:].strip();kind,_,title=head.partition(' ');j=i+1
             while ls[j].strip()!=':::': j+=1
             inner=ls[i+1:j];i=j
             src='';m=re.search(r'\{([^{}$\\]*)\}\s*$',title)
             if m and kind in('ex','q'): src=m.group(1);title=title[:m.start()].strip()
-            if kind=='mcq': out+=mcq(inner)
+            if kind=='mcq': out+=mcq(inner,out.count('<h2'))
             elif kind=='qa': out+=qa(inner)
             elif kind in LABEL: out+=f'<aside class="box {kind}"><p class="bt"><span class="tag">{LABEL[kind]}</span> {inline(title)}</p>{blocks(inner)}</aside>'
             elif kind in('ex','q'):
@@ -171,29 +180,37 @@ def blocks(ls):
         i+=1
     flush();return out
 def parse(cid):
-    V=[]
-    for chunk in re.split(r'^=== ',(SRC/f'{cid}.md').read_text(),flags=re.M)[1:]:
+    V=[];src=(SRC/f'{cid}.md').read_text()
+    # !steps q1 repeats the step boxes of that page, so they are written once
+    page_=lambda i:re.search(rf'^=== {i} \|.*?(?=^=== |\Z)',src,flags=re.S|re.M).group(0)
+    src=re.sub(r'^!steps (\S+)$',lambda m:'\n'.join(re.findall(r'^::: steps .*?^:::$',page_(m.group(1)),flags=re.S|re.M)),src,flags=re.M)
+    for chunk in re.split(r'^=== ',src,flags=re.M)[1:]:
         head,_,body=chunk.partition('\n');p=[x.strip() for x in re.split(r'\s\|\s',head)];p+=['']*(5-len(p))
         CUR[:]=[cid,p[0],strip(inline(p[2]))]
         V.append(dict(id=p[0],g=p[1],t=p[2],s=p[3],src=p[4],h=blocks(body.split('\n'))))
     ids={v['id'] for v in V}
     assert len(ids)==len(V),cid
     for v in V:
-        for a in re.findall(r'href="#([^"]+)"',v['h']): assert a in ids|{'practice','lab','drill','quiz'},(cid,v['id'],a)
+        for a in re.findall(r'href="#([^"]+)"',v['h']): assert a in ids|{'practice','lab','drill','quiz','mock','solver'},(cid,v['id'],a)
     return V
 strip=lambda h:html.unescape(re.sub(r'\s+',' ',re.sub(r'<[^>]+>',' ',re.sub(r'<span class="m.*?</span>',' ',h,flags=re.S)))).strip()
-ICON={'start':'M5 21V4M5 5h11l-2 4 2 4H5','lectures':'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-5a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h5z','sheets':'M6 3h9l4 4v14H6zM9 11h7M9 15h7','exam':'M12 3l9 5-9 5-9-5zM6 11v5c3 3 9 3 12 0v-5','rules':'M4 4h16v16H4zM8 9h8M8 13h8M8 17h4','practice':'M8 5l11 7-11 7z'}
+ICON={'solve':'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3','start':'M5 21V4M5 5h11l-2 4 2 4H5','lectures':'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-5a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h5z','sheets':'M6 3h9l4 4v14H6zM9 11h7M9 15h7','exam':'M12 3l9 5-9 5-9-5zM6 11v5c3 3 9 3 12 0v-5','rules':'M4 4h16v16H4zM8 9h8M8 13h8M8 17h4','practice':'M8 5l11 7-11 7z'}
 ico=lambda k:f'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{ICON[k]}"/></svg>'
+NAME='Zaker'
 def page(title,desc,body,cls,scripts):
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{title}</title>
+<title>{title}{'' if title.startswith(NAME) else ' | '+NAME}</title>
 <meta name="description" content="{desc}">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<script>try{{document.documentElement.dataset.theme=localStorage.getItem('rev:theme')||'';document.documentElement.style.fontSize=localStorage.getItem('rev:fs')||''}}catch(e){{}}</script>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#14181f" media="(prefers-color-scheme:dark)">
+<script>try{{document.documentElement.dataset.theme=localStorage.getItem('rev:theme')||'';document.documentElement.style.fontSize=localStorage.getItem('rev:fs')||'';document.documentElement.dataset.ar=localStorage.getItem('rev:ar')||'on'}}catch(e){{}}</script>
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/style.css?{VER}">
 </head>
@@ -210,21 +227,22 @@ NAV=[('index.html','home','Home','M4 11l8-7 8 7v9h-6v-6h-4v6H4z'),('plan.html','
 def header(cur):
     tabs=''.join(f'<a class="{c}" href="{c}.html"{A(c==cur)}>{SHORT[c]}</a>' for c in EXAM)
     link=lambda n:f'<a href="{n[0]}"{A(cur==n[1])}>{I(n[3])}<span>{n[2]}</span></a>'
-    subs=''.join(f'<a class="{c}" href="{c}.html"><b>{dict((x,n) for x,n,_ in COURSES)[c]}</b><small>{datetime.date.fromisoformat(plan.EXAMS[c]).strftime("%a")} {datetime.date.fromisoformat(plan.EXAMS[c]).day} {datetime.date.fromisoformat(plan.EXAMS[c]).strftime("%b")}</small></a>' for c in EXAM)
+    day=lambda c:datetime.date.fromisoformat(plan.EXAMS[c])
+    subs=''.join(f'<a class="{c}" href="{c}.html"><b>{dict((x,n) for x,n,_ in COURSES)[c]}</b><small>{day(c).strftime("%a")} {day(c).day} {day(c).strftime("%b")}</small></a>' for c in EXAM)
     return f'''<a class="skip" href="#main">Skip to content</a>
-<header class="hd"><a class="brand" href="index.html" aria-label="Final revision, home"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="g" d="M4 11h24M4 18h24M4 25h24M11 4v24M18 4v24M25 4v24"/><path class="t" d="M6 17l7 8L27 6"/></svg><b>Final revision</b></a>
-<nav class="subj" aria-label="Subjects">{tabs}</nav><nav class="top" aria-label="Main">{''.join(map(link,NAV))}</nav><a class="next" href="plan.html#road" data-next hidden></a><div class="tools">{BTN}</div></header>
+<header class="hd"><a class="brand" href="index.html" aria-label="Zaker, home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect class="mk" x="3" y="17" width="26" height="9" rx="1"/><path class="t" d="M7 15l6 7L26 6"/></svg><b>Zaker</b><span lang="ar">ذاكر</span></a>
+<nav class="top" aria-label="Main">{''.join(map(link,NAV))}</nav><nav class="subj" aria-label="Subjects">{tabs}</nav><a class="next" href="plan.html#road" data-next hidden></a><button type="button" class="now" data-clock aria-label="Clock and time left"><time data-now></time></button><div class="tools">{BTN}</div></header>
 <nav class="dock" aria-label="Main, phone">{link(NAV[0])}{link(NAV[1])}<button type="button" data-subs{' aria-current="page"' if cur in SHORT else ''}>{I(ICON['lectures'])}<span>Subjects</span></button>{link(NAV[2])}{link(NAV[3])}</nav>
 <dialog id="subs" class="mod" aria-label="Subjects"><h2>Subjects</h2><div class="slist">{subs}</div><form method="dialog"><button class="link">Close</button></form></dialog>'''
 EXAM=sorted(plan.EXAMS,key=plan.EXAMS.get)
 A=lambda on:' aria-current="page"' if on else ''
-BTN='<button type="button" class="tb sr" data-search aria-label="Search">'+I('M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 21 21')+'<span>Search</span></button><button type="button" class="tb" data-theme-btn aria-label="Switch between light and dark">'+I('M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z')+'<span>Theme</span></button><button type="button" class="tb" data-size-btn aria-label="Text size">'+I('M4 19 9 5l5 14M6 14h6M15 19l3-8 3 8M16 17h4')+'<span>Text size</span></button>'
+BTN='<button type="button" class="tb sr" data-search aria-label="Search">'+I('M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 21 21')+'</button><button type="button" class="tb" data-view-btn aria-label="Display: theme, text size, Arabic">'+I('M4 19 9 5l5 14M6 14h6M15 19l3-8 3 8M16 17h4')+'</button><button type="button" class="tb fsb" data-fs aria-label="Full screen">'+I('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')+'</button>'
 RLM='\u200f'
 def arabic():
     out={}
     for ch in re.split(r'^=== ',(SRC/'ar.md').read_text(),flags=re.M)[1:]:
         head,_,body=ch.partition('\n');c,i=head.split()
-        out[c,i]=blocks(body.replace('←',RLM+'←'+RLM).split('\n'))
+        out[c,i]=ltr(blocks(body.replace('←',RLM+'←'+RLM).split('\n')))
     return out
 def videos(c,i):
     v=plan.VID[c][i];first=[next(x for x in v if x[0]==l) for l in('ar','en')]
@@ -236,31 +254,32 @@ PR={1:('must','Must'),2:('imp','Important'),3:('last','Extra')}
 hrs=lambda h:f'{h:g} h'
 def roadmap(c,name,T):
     why,ar,steps=plan.ROAD[c];d=datetime.date.fromisoformat(plan.EXAMS[c])
-    li=''.join(f'<li data-p="{" ".join(p)}"><div class="rh"><h3>{t}</h3><span class="pr {PR[k][0]}">{PR[k][1]}</span><span class="hr">{hrs(h)}</span></div><p>{w}</p><p class="arl" dir="rtl" lang="ar">{a}</p><p class="rl">'+''.join(f'<a href="#{x}">{T[x]}</a>' for x in p)+'</p></li>' for t,a,k,h,p,w in steps)
+    li=''.join(f'<li data-p="{" ".join(p)}"><div class="rh"><h3>{t}</h3><span class="pr {PR[k][0]}">{PR[k][1]}</span><span class="hr">{hrs(h)}</span></div><p>{w}</p><p class="arl" dir="rtl" lang="ar">{ltr(a)}</p><p class="rl">'+''.join(f'<a href="#{x}">{T[x]}</a>' for x in p)+'</p></li>' for t,a,k,h,p,w in steps)
     skip=''.join(f'<li><a href="#{x}">{T[x]}</a></li>' for x in sorted(plan.SKIP[c]))
-    return f'<p class="lead">{why}</p><p class="arl" dir="rtl" lang="ar">{ar}</p><p class="row"><a class="big" href="plan.html">Open the plan</a><a class="ghost" href="#rules">Revision sheet</a></p><ol class="road">{li}</ol>'+(f'<aside class="box tip"><p class="bt"><span class="tag">Tip</span> Skip these for the final</p><ul>{skip}</ul></aside>' if skip else '')
+    return f'<p class="lead">{why}</p><p class="arl" dir="rtl" lang="ar">{ltr(ar)}</p><p class="row"><a class="big" href="plan.html">Open the plan</a><a class="ghost" href="#rules">Revision sheet</a></p><ol class="road">{li}</ol>'+(f'<aside class="box tip"><p class="bt"><span class="tag">Tip</span> Skip these for the final</p><ul>{skip}</ul></aside>' if skip else '')
 def plandata(titles):
     """Sessions with an id that stays the same when the plan is edited, and the checks that nothing is forgotten."""
-    S={};days=[];seen={c:set() for c in SHORT};n=collections.Counter()
+    S={};days=[];old=[];seen={c:set() for c in SHORT};n=collections.Counter()
     for date,kind,ses,ar in plan.DAYS:
         ids=[]
         for c,w,mins,pages in ses:
             k=f'{c}-{pages[0]}';n[k]+=1;k+=f'-{n[k]}' if n[k]>1 else ''
             assert date<plan.EXAMS[c],(k,date);seen[c]|=set(pages);ids.append(k)
+            if date<plan.RENEWED.get(c,''): old.append(k)
             vid=[];V=plan.VID.get(c,{})
             for x in pages:
                 for l in ('ar','en'):
                     y=next((q for q in V.get(x,[]) if q[0]==l),None)
                     if y and all(y[1]!=z[1] for z in vid): vid.append(list(y))
-            S[k]=[c,w,mins,list(pages),[strip(titles[c][x]) if x in titles[c] else {'quiz':'Quiz','drill':'Drills'}[x] for x in pages],vid]
+            S[k]=[c,w,mins,list(pages),[strip(titles[c][x]) if x in titles[c] else {'quiz':'Quiz','drill':'Drills','mock':'Mock final','solver':'Solve with me','explain':'Games that explain'}[x] for x in pages],vid]
         days.append([date,kind,ids,ar])
     for c in SHORT:
         ids=set(titles[c])-{'roadmap'};miss=ids-seen[c]-plan.SKIP[c];road={x for s in plan.ROAD[c][2] for x in s[4]}
         assert not miss and not ids-road-plan.SKIP[c],(c,miss,ids-road)
-        assert not (seen[c]|road)-ids-{'quiz','drill'},(c,(seen[c]|road)-ids)
+        assert not (seen[c]|road)-ids-{'quiz','drill','mock','solver','explain'},(c,(seen[c]|road)-ids)
     # v changes when the days change, so each device drops days and times it moved in the old plan once
     v=hashlib.sha1(json.dumps(days).encode()).hexdigest()[:8]
-    return dict(exams=plan.EXAMS,days=days,s=S,v=v,focus=sorted(plan.FOCUS))
+    return dict(exams=plan.EXAMS,days=days,s=S,v=v,old=old,focus=sorted(plan.FOCUS))
 def parts(c,v,body):
     """Lecture parts with their priority, and the short list of what matters most."""
     pri,must=plan.PRIO[c][v['id']];chunks=re.split(r'(?=<h2 id=)',body)
@@ -279,11 +298,11 @@ def shell(stat,maproad):
     home=f'''{header('home')}
 <main id="main" class="wide"><div class="planner"><p>Loading the plan. If this stays here, reload the page.</p><noscript><p>Turn on JavaScript to see the plan. The subjects below work without it.</p></noscript></div>
 <section class="subs"><h2>Subjects <a class="ghost" data-resume hidden></a></h2><div class="sgrid">{cards}</div></section>
-<details class="more"><summary>How to use this site</summary><ol><li>Each session shows its lesson videos. Press <b>▶ Arabic</b> or <b>▶ English</b> to watch inside the site, and tick <b>Watched</b>.</li><li>Press <b>Start</b> on a session. The clock runs, tells you when to take a break, and goes on when you close the page.</li><li>In each lecture read <b>What matters most</b>, then the Arabic summary, then the page. Watch a video if the idea is new.</li><li>Solve the sheet on paper before you open a solution. Then press <b>Finish</b>.</li><li>Anything you miss: press <b>Fix my plan</b>, or press <b>Edit time</b>. The whole plan is under <b>Plan</b>.</li><li>In the last night read only the <b>revision sheet</b>.</li></ol></details>
+<details class="more"><summary>How to use this site</summary><ol><li>Press <b>Start</b> on a session. The study clock runs, tells you when to take a break, and goes on when you close the page.</li><li>In a lesson, read one part and tick <b>Got it</b>. Then press <b>Quiz me</b>: the questions come from the parts you ticked.</li><li>Solve on paper first. A solution opens one step at a time.</li><li>In Mobile, open <b>Solve with me</b> for new numbers, and <b>Mock final</b> for six questions with a timer.</li><li>Press <b>Aa</b> for theme, text size and Arabic, and the corners button for full screen.</li><li>If you miss a session, press <b>Fix my plan</b> or <b>Edit time</b>.</li></ol></details>
 <details class="more"><summary>About and older pages</summary><p>{tot} questions are solved step by step. It is made from the course files on Moodle. Answers were recalculated, and places where a slide or model answer has a slip are marked. If your lecturer says something different, follow your lecturer. The videos are from other channels on YouTube.</p><p><a href="machines/index.html">Synchronous and DC machines</a>, the first revision site, and its <a href="machines/last-minute.html">last-minute check</a>.</p></details></main>
 {SEARCH}'''
     base=['plan.js','app.js']
-    (OUT/'index.html').write_text(page('Final revision: plan and four subjects','Study plan and final exam revision for Computer Vision, Discrete Maths, Energy Conversion and Mobile Communication.',home,'home',base+['home.js']))
+    (OUT/'index.html').write_text(page('Zaker ذاكر: study plan and final revision','Study plan and final exam revision for Computer Vision, Discrete Maths, Energy Conversion and Mobile Communication.',home,'home',base+['home.js']))
     simple=lambda f,t,d,c,js:(OUT/f).write_text(page(t,d,f'{header(c)}\n<main id="main" class="wide {c}"><noscript><p>This page needs JavaScript.</p></noscript></main>\n{SEARCH}','simple',js))
     simple('play.html','Play','Games and points from the questions of all four subjects.','play',['katex/katex.min.js','mcq.js']+base+['play.js'])
     simple('me.html','Progress','Marks needed, study time, points and badges.','me',base+['me.js'])
@@ -315,7 +334,7 @@ def build():
             if v['id']=='rules': body=body.replace('<span class="tag">Idea</span>','<span class="tag">Steps</span>')
             toc='<details class="toc"><summary>On this page</summary><ul>'+''.join(f'<li><a href="#{v["id"]}.{i+1}">{h}</a></li>' for i,h in enumerate(hs))+'</ul></details>' if len(hs)>2 and v['g']!='lectures' else ''
             pdf=f'<a class="ghost" href="assets/{cid}-revision-sheet.pdf" download>Download as PDF</a>' if v['id']=='rules' else ''
-            clk='' if v['g']=='start' else f'<button type="button" class="big" data-start="{v["id"]}" data-title="{html.escape(strip(T[v["id"]]))}">Start the clock</button>'
+            clk='' if v['g']=='start' else f'<button type="button" class="big" data-start="{v["id"]}" data-title="{html.escape(strip(T[v["id"]]))}">Start the clock</button><button type="button" class="tb" data-fs>Full screen</button>'
             sol='<button type="button" class="tb" data-sols aria-pressed="false">Open all solutions</button>' if 'class="sol"' in v['h'] else ''
             views+=f'<article id="v-{v["id"]}" data-g="{v["g"]}" hidden><header class="vh"><h1 tabindex="-1"><span>{name+" " if v["id"]=="rules" else ""}{inline(v["t"])}</span> {inline(v["s"])}</h1><p class="src">{html.escape(v["src"])}</p><div class="vt">{clk}{sol}{pdf}{"" if v["g"]=="start" else f'<label class="done"><input type="checkbox" data-done="{v["id"]}"> Done</label>'}</div></header>{toc}{body}<nav class="pn" aria-label="Pages">{n}</nav></article>\n'
             index.append([cid,v['id'],strip(v['t'])+': '+strip(v['s']),'',v['g']])
@@ -324,9 +343,10 @@ def build():
                 if len(strip(h))>3: index.append([cid,v['id'],strip(h),strip(v['t']),v['g']])
         for g,gn in GROUPS:
             items=[v for v in V if v['g']==g]
+            if not items: continue
             nav+=f'<section data-g="{g}"><h2>{gn}</h2><ul>'+''.join(f'<li><a href="#{v["id"]}"><b>{inline(v["t"])}</b><span>{inline(v["s"])}</span></a></li>' for v in items)+'</ul></section>'
         nav+='<section data-g="practice"><h2>Practice</h2><ul id="pnav"></ul></section>'
-        tabs=''.join(f'<button type="button" data-tab="{g}">{n}</button>' for g,n in (('start','Roadmap'),('lectures','Lectures'),('sheets','Solved'),('exam','Exam'),('rules','Sheet'),('practice','Practice')))
+        tabs=''.join(f'<button type="button" data-tab="{g}">{n}</button>' for g,n in (('start','Roadmap'),('lectures','Lectures'),('solve','Six questions'),('sheets','Sheets'),('exam','Exam'),('rules','Revision'),('practice','Practice')) if g=='practice' or any(v['g']==g for v in V))
         body=f'''{header(cid)}
 <div class="shell"><nav class="side" aria-label="{name}"><div class="prog"><progress max="{len(V)-1}" value="0"></progress><span></span></div>{nav}</nav>
 <main id="main" tabindex="-1">
@@ -335,7 +355,7 @@ def build():
 <nav class="tabs" aria-label="Sections">{tabs}</nav>
 <dialog id="drawer" aria-label="Pages"><div class="dh"><strong></strong><button type="button" data-close>Close</button></div><div class="db"></div></dialog>
 {SEARCH}'''
-        (OUT/f'{cid}.html').write_text(page(f'{name} final revision',f'{name} final exam revision: every lecture explained, sheets and past exams solved, rules, drawings, games and a quiz.',body,'course '+cid,['katex/katex.min.js','plan.js','app.js','practice.js']).replace('<body ',f'<body data-course="{cid}" data-name="{name}" '))
+        (OUT/f'{cid}.html').write_text(page(f'{name} final revision',f'{name} final exam revision: every lecture explained, sheets and past exams solved, rules, drawings, games and a quiz.',body,'course '+cid,['katex/katex.min.js','plan.js','app.js','practice.js']+(['apps.js','solve.js'] if cid=='mobile' else [])).replace('<body ',f'<body data-course="{cid}" data-name="{name}" '))
         allh=''.join(v['h'] for v in V)
         stat[cid]=dict(n=len(V)-1,lec=sum(v['g']=='lectures' for v in V),work=allh.count('<section class="work'),q=allh.count('class="mcq"'))
     (OUT/'assets/search.js').write_text('window.IDX='+json.dumps(index,ensure_ascii=False,separators=(',',':')))
@@ -347,11 +367,15 @@ def build():
     # last-minute.html moved into machines/: keep the old link alive
     (OUT/'last-minute.html').write_text('<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Moved</title><meta http-equiv="refresh" content="0;url=machines/last-minute.html"><p><a href="machines/last-minute.html">Last-minute check</a></p></html>')
     nm=ROOT/'node_modules'
-    shutil.copy(nm/'katex/dist/katex.min.js',OUT/'assets/katex/');shutil.copy(nm/'katex/dist/katex.min.css',OUT/'assets/katex/')
-    for f in (nm/'katex/dist/fonts').glob('*.woff2'): shutil.copy(f,OUT/'assets/katex/fonts/')
-    shutil.copy(nm/'@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2',OUT/'assets/font.woff2')
-    shutil.copy(nm/'@fontsource-variable/readex-pro/files/readex-pro-arabic-wght-normal.woff2',OUT/'assets/ar.woff2')
-    for f in('style.css','app.js','home.js','play.js','me.js','practice.js','icon.svg'):
+    if not (OUT/'assets/katex/katex.min.js').exists():
+        shutil.copy(nm/'katex/dist/katex.min.js',OUT/'assets/katex/');shutil.copy(nm/'katex/dist/katex.min.css',OUT/'assets/katex/')
+        for f in (nm/'katex/dist/fonts').glob('*.woff2'): shutil.copy(f,OUT/'assets/katex/fonts/')
+        shutil.copy(nm/'@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2',OUT/'assets/font.woff2')
+        shutil.copy(nm/'@fontsource-variable/readex-pro/files/readex-pro-arabic-wght-normal.woff2',OUT/'assets/ar.woff2')
+    # works without internet: the worker keeps the pages of this version
+    (OUT/'sw.js').write_text((ROOT/'sw.js').read_text().replace('__VER__',VER))
+    (OUT/'manifest.webmanifest').write_text(json.dumps(dict(name='Zaker ذاكر: final revision',short_name='Zaker',start_url='index.html',scope='./',display='standalone',background_color='#ffffff',theme_color='#ffffff',icons=[dict(src='assets/icon-512.png',sizes='512x512',type='image/png',purpose='any maskable'),dict(src='assets/icon-180.png',sizes='180x180',type='image/png')]),ensure_ascii=False))
+    for f in('style.css','app.js','home.js','play.js','me.js','practice.js','apps.js','solve.js','icon.svg','icon-180.png','icon-512.png'):
         if (ROOT/f).exists(): shutil.copy(ROOT/f,OUT/'assets/')
     (ROOT/'tex.json').write_text(json.dumps(sorted(set(TEX))))
     r=subprocess.run(['node','-e','''const k=require("katex"),a=require("./tex.json");let b=0;const w=console.warn;console.warn=()=>{};for(const[x,d]of a){try{k.renderToString(x,{displayMode:!!d,throwOnError:true,strict:false})}catch(e){b++;console.log(x.slice(0,120)," => ",e.message.slice(0,120))}}console.log(a.length,"formulas,",b,"bad");process.exit(b?1:0)'''],cwd=ROOT,capture_output=True,text=True)

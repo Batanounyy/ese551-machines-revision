@@ -2,20 +2,25 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem('rev:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},raw(k,v){try{localStorage.setItem('rev:'+k,JSON.stringify(v))}catch(e){}},set(k,v){if(!LOCAL.has(k)&&!UNION.has(k)){const t=store.get('times',{}),a=split(k,store.get(k,null)),b=split(k,v);for(const e of new Set([...Object.keys(a),...Object.keys(b)]))if(JSON.stringify(a[e])!==JSON.stringify(b[e]))t[k+'/'+e]=Date.now();store.raw('times',t)}store.raw(k,v);if(!LOCAL.has(k))later()}};
 // these stay on this device, everything else can be synced
-const LOCAL=new Set(['theme','fs','link','last','times','marks','out','saved']),UNION=new Set(['pts','log']);
+const LOCAL=new Set(['theme','fs','ar','link','last','times','marks','out','saved','mock']),UNION=new Set(['pts','log']);
 // each tick, moved day or typed time has its own change time, so devices that are open together never undo each other
-const SETS=/^(fin|\w+:done)$/,MAPS=new Set(['when','mins','from','wrong','best','expect','aim','days','notes']);
+const SETS=/^(fin|\w+:done)$/,MAPS=new Set(['when','mins','from','wrong','best','expect','aim','days','notes','solve','hard']);
 const split=(k,v)=>SETS.test(k)?Object.fromEntries((v??[]).map(x=>[x,1])):MAPS.has(k)?v??{}:{'':v},join=(k,o)=>SETS.test(k)?Object.keys(o):MAPS.has(k)?o:o['']??null;
 const COURSE=document.body.dataset.course;
 // wide formulas: split at top-level \quad so the parts wrap on a phone
 function parts(x){const o=[];let d=0,b='';for(let i=0;i<x.length;i++){const q=!d&&/^\\q?quad(?![a-zA-Z])/.exec(x.slice(i,i+7));if(q){if(b.trim())o.push(b);b='';i+=q[0].length-1;continue}const w=/^\\(begin|left|end|right)(?![a-zA-Z])/.exec(x.slice(i,i+7));if(w)d+=w[1]==='begin'||w[1]==='left'?1:-1;if(x[i]==='{')d++;if(x[i]==='}')d--;b+=x[i]}if(b.trim())o.push(b);return o}
-function math(root){for(const m of $$('.m:not([data-r])',root)){m.dataset.r=1;const d=m.classList.contains('d'),p=d?parts(m.textContent):[m.textContent];m.textContent='';for(const x of p){const e=p.length>1?m.appendChild(document.createElement('span')):m;if(e!==m)e.className='pt1';try{katex.render(x,e,{displayMode:d,throwOnError:false,strict:false})}catch(q){e.textContent=x}}}}
+function math(root){for(const m of $$('.m:not([data-r])',root)){m.dataset.r=1;const d=m.classList.contains('d'),p=d?parts(m.textContent):[m.textContent];m.textContent='';for(const x of p){const e=p.length>1?m.appendChild(document.createElement('span')):m;if(e!==m)e.className='pt1';try{katex.render(x,e,{displayMode:d,throwOnError:false,strict:false})}catch(q){e.textContent=x}}}fit(root)}
+/** A long formula in a line of text gets its own scrolling line when it is wider than the page. */
+function fit(root){const w=[...root.querySelectorAll('.m[data-r]:not(.d):not(.wide)')].filter(m=>m.offsetWidth&&!m.closest('td,th,.ch')&&(m.scrollWidth>m.offsetWidth+2||m.offsetWidth>Math.max(120,m.parentNode.clientWidth||0)+1));for(const m of w)m.classList.add('wide')}
+document.addEventListener('toggle',e=>{if(e.target.open)fit(e.target)},true)
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-// theme: stored as plain text because the head script reads it before this file loads
-for(const b of $$('[data-theme-btn]'))b.onclick=()=>{const r=document.documentElement,d=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.dataset.theme=d==='dark'?'light':'dark';try{localStorage.setItem('rev:theme',r.dataset.theme)}catch(e){}};
+// theme, text size and Arabic: stored as plain text because the head script reads them before this file loads
+const plain=(k,v)=>{try{localStorage.setItem('rev:'+k,v)}catch(e){}},ROOT=document.documentElement;
+const setTheme=v=>{ROOT.dataset.theme=v;plain('theme',v)},setSize=v=>{ROOT.style.fontSize=v;plain('fs',v)},setAr=v=>{ROOT.dataset.ar=v;plain('ar',v)};
+const dark=()=>(ROOT.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
 // search over all subjects
 const PLAN=window.PLAN,VER=document.currentScript?.src.split('?')[1]??'';
-const NAMES={cv:'Computer Vision',discrete:'Discrete Maths',energy:'Energy Conversion',mobile:'Mobile Communication'},GN={start:'Roadmap',lectures:'Lectures',sheets:'Sheets',exam:'Exam revision',rules:'Revision sheet'};
+const NAMES={cv:'Computer Vision',discrete:'Discrete Maths',energy:'Energy Conversion',mobile:'Mobile Communication'},GN={start:'Roadmap',lectures:'Lectures',solve:'Six questions',sheets:'Sheets',exam:'Exam revision',rules:'Revision sheet'};
 const dlg=$('#search'),sq=$('#sq');
 function openSearch(){dlg.showModal();sq.focus();if(!window.IDX&&!$('#idx')){const s=document.createElement('script');s.id='idx';s.src='assets/search.js?'+VER;s.onload=runSearch;s.onerror=()=>$('#sn').textContent='The search list did not load. Check your connection and open Search again.';document.body.append(s)}}
 function runSearch(){const q=sq.value.toLowerCase().trim().split(/\s+/).filter(Boolean),ul=$('#sr');ul.textContent='';$('#sn').textContent='';if(!q.length||!window.IDX)return;
@@ -45,7 +50,8 @@ function points(n,c,why,say=true){const p=store.get('pts',[]),t=Math.max(Date.no
 /** Days in a row with study or practice, up to today. */
 function streak(){const d=new Set([...store.get('log',[]).map(x=>DAY(new Date(x[1]))),...store.get('pts',[]).map(x=>DAY(new Date(x[0])))]),x=new Date();x.setHours(12);if(!d.has(DAY(x)))x.setDate(x.getDate()-1);let n=0;while(d.has(DAY(x))){n++;x.setDate(x.getDate()-1)}return n}
 // ---------------------------------------------------------------- the plan: which session is on which day
-const SES=PLAN.s,DATES=PLAN.days.map(d=>d[0]),INFO=Object.fromEntries(PLAN.days.map(d=>[d[0],d]));
+// sessions that a newer plan replaced: kept when they are done, never counted as missed
+const OLDS=new Set(PLAN.old||[]),SES=PLAN.s,DATES=PLAN.days.map(d=>d[0]),INFO=Object.fromEntries(PLAN.days.map(d=>[d[0],d]));
 // a new plan: days, start times and lengths moved in the old one no longer fit it, so they are cleared once on each device
 function newPlan(){const was=store.get('planv',null);if(was!==PLAN.v){if(was!==null||store.get('days',null)||Object.keys(store.get('when',{})).length){store.set('days',null);store.set('when',{});store.set('mins',{});addEventListener('DOMContentLoaded',()=>toast('Your study plan is new. Days and times you moved in the old plan were cleared.'))}store.set('planv',PLAN.v)}}
 /** Where a session stands in its subject, in plan order: 3 of 16. */
@@ -69,7 +75,7 @@ function repair(){const old=store.get('days',null),f=fin();let n=0;
  for(const id of late()){const o=days(),load=d=>o[d].reduce((x,i)=>x+(f.has(i)?0:need(i)),0),can=DATES.filter(d=>d>=DAY()&&d<PLAN.exams[SES[id][0]]);if(!can.length)continue;
   const d=can.find(d=>load(d)+need(id)<=CAP[INFO[d][1]]+30)??can.reduce((a,b)=>load(b)/CAP[INFO[b][1]]<load(a)/CAP[INFO[a][1]]?b:a);if(move(id,d,null,true))n++}
  toast(n?`${n} session${n>1?'s':''} moved to a day with room`:'Nothing to move',n?()=>{store.set('days',old);changed()}:undefined)}
-const late=()=>{const o=days(),f=fin(),t=DAY();return DATES.filter(d=>d<t).flatMap(d=>o[d]).filter(i=>!f.has(i)&&PLAN.exams[SES[i][0]]>t)};
+const late=()=>{const o=days(),f=fin(),t=DAY();return DATES.filter(d=>d<t).flatMap(d=>o[d]).filter(i=>!f.has(i)&&!OLDS.has(i)&&PLAN.exams[SES[i][0]]>t)};
 /** Keeps one thing you typed yourself, or forgets it: `when` a session starts, its `mins`, or when a day starts (`from`). */
 function own(k,id,v){const o=store.get(k,{});v===null||v===''?delete o[id]:o[id]=v;store.set(k,o)}
 const hhmm=t=>new Date(t).toTimeString().slice(0,5),clockOf=(d,t)=>+new Date(d+'T'+t),FROM={full:'10:00',short:'17:00',light:'11:00',exam:'17:00'};
@@ -148,7 +154,7 @@ const savedText=()=>!store.get('link',null)?'':syncState||(store.get('saved',0)?
 setInterval(()=>{if(document.visibilityState==='visible')sync(false)},20000);addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{const v=document.visibilityState==='visible';sync(v);if(v)clock()});
 // ---------------------------------------------------------------- header chip, clock and answers on every page
-function chip(){const c=$('[data-next]');if(c){const show=PLAN.exams[COURSE]&&left(PLAN.exams[COURSE])>=0?COURSE:ORDER.find(x=>left(PLAN.exams[x])>=0);c.hidden=!show;if(show){c.className='next '+show;c.replaceChildren(SHORT[show]+' exam ',h('b',{},inDays(left(PLAN.exams[show]))))}}
+function chip(){const c=$('[data-next]');if(c){const show=PLAN.exams[COURSE]&&left(PLAN.exams[COURSE])>=0?COURSE:ORDER.find(x=>left(PLAN.exams[x])>=0);c.hidden=!show;if(show){c.className='next '+show;c.replaceChildren(SHORT[show]+' ',h('span',{class:'xw'},'exam '),h('b',{},inDays(left(PLAN.exams[show]))))}}
  for(const e of $$('[data-lv]'))e.textContent=levelOf(total()).l}
 /** A press on an answer: shows what was right and why. */
 function answer(e){
@@ -159,9 +165,7 @@ document.addEventListener('answered',e=>{const q=e.target.dataset?.q;if(!q)retur
 addEventListener('storage',e=>{if(e.key==='rev:run')clock();if(e.key?.startsWith('rev:'))changed()});
 for(const b of $$('[data-subs]'))b.onclick=()=>$('#subs').showModal();
 newPlan();chip();clock();addEventListener('load',()=>sync());
-// ---------------------------------------------------------------- text size, videos, shortcuts, back to top
-const SIZES=['','112.5%','125%'];
-for(const b of $$('[data-size-btn]'))b.onclick=()=>{const r=document.documentElement,i=(SIZES.indexOf(r.style.fontSize)+1)%SIZES.length;r.style.fontSize=SIZES[i];try{localStorage.setItem('rev:fs',SIZES[i])}catch(e){}toast(['Normal text','Bigger text','Biggest text'][i])};
+// ---------------------------------------------------------------- videos, shortcuts, back to top
 const seenV=()=>new Set(store.get('vids:done',[]));
 function markV(id,on){const s=seenV();on?s.add(id):s.delete(id);store.set('vids:done',[...s]);paintV();changed()}
 function paintV(){const s=seenV();for(const a of $$('[data-yt]'))a.classList.toggle('seen',s.has(a.dataset.yt))}
@@ -171,11 +175,68 @@ function playVid(id,title,by){const on=seenV().has(id),f=h('iframe',{src:`https:
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-yt]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();const c=a.closest('.vid');playVid(a.dataset.yt,c?$('b',c).textContent:a.title||a.textContent,c?$('small',c).textContent:a.dataset.by||a.nextElementSibling?.textContent)});
 document.addEventListener('rev',paintV);paintV();
 addEventListener('keydown',e=>{const el=document.activeElement;if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(el.tagName)||el.closest?.('.tw,pre,.cal')||$('dialog[open]'))return;
- if(e.key==='?'){e.preventDefault();const d=modal('keys',h('h2',{},'Keyboard shortcuts'),h('ul',{class:'keys'},[['/','Search'],['← →','Page before, next page'],['T','Light or dark'],['?','This list']].map(([k,v])=>h('li',{},h('kbd',{},k),h('span',{},v)))),h('div',{class:'row'},h('button',{type:'button',class:'big',onclick:()=>d.close()},'Close')));return}
- if(e.key==='t'||e.key==='T'){$('[data-theme-btn]')?.click();return}
+ if(e.key==='?'){e.preventDefault();const d=modal('keys',h('h2',{},'Keyboard shortcuts'),h('ul',{class:'keys'},[['/','Search'],['← →','Page before, next page'],['T','Light or dark'],['F','Full screen'],['A','Arabic on or off'],['?','This list']].map(([k,v])=>h('li',{},h('kbd',{},k),h('span',{},v)))),h('div',{class:'row'},h('button',{type:'button',class:'big',onclick:()=>d.close()},'Close')));return}
+ const key=e.key.toLowerCase();if(key==='t'){setTheme(dark()?'light':'dark');return}if(key==='f'){full(!document.body.classList.contains('fs'));return}if(key==='a'){setAr(ROOT.dataset.ar==='off'?'on':'off');toast(ROOT.dataset.ar==='off'?'Arabic is hidden':'Arabic is shown');return}
  if(COURSE&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const a=$(`main>article:not([hidden]) .pn a.${e.key==='ArrowLeft'?'prev':'next'}`);if(a){e.preventDefault();location.hash=a.hash}}});
 {const t=h('button',{type:'button',class:'totop','aria-label':'Back to top',hidden:true,onclick:()=>{scrollTo({top:0});$('main')?.focus({preventScroll:true})}},'↑ Top'),bar=COURSE?h('div',{class:'readbar','aria-hidden':'true'}):null;document.body.append(t);if(bar)document.body.append(bar);let raf=0;
  addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;t.hidden=scrollY<900;if(bar){const H=document.documentElement.scrollHeight-innerHeight;bar.style.transform=`scaleX(${H>0?Math.min(1,scrollY/H):0})`}})},{passive:true})}
+// ---------------------------------------------------------------- display menu, clock, full screen
+const opt=(name,cur,list,set)=>h('fieldset',{class:'seg'},h('legend',{},name),list.map(([v,n])=>h('label',{},h('input',{type:'radio',name:'o'+name.replace(/\W/g,''),checked:cur===v,onchange:()=>set(v)}),h('span',{},n))));
+function displayMenu(){const d=modal('disp',h('h2',{},'Display'),opt('Theme',ROOT.dataset.theme||'',[['','Like my device'],['light','Light'],['dark','Dark']],setTheme),opt('Text size',ROOT.style.fontSize,[['','Normal'],['112.5%','Bigger'],['125%','Biggest']],setSize),opt('Arabic translation',ROOT.dataset.ar||'on',[['on','Show'],['off','Hide']],setAr),h('div',{class:'row'},h('button',{type:'button',class:'big',onclick:()=>d.close()},'Done'),h('button',{type:'button',class:'ghost',onclick:()=>{d.close();full(true)}},'Full screen')))}
+for(const b of $$('[data-view-btn]'))b.onclick=displayMenu;
+/** Time until an exam in days, hours and minutes. */
+const until=c=>{const m=Math.floor((new Date(PLAN.exams[c]+'T08:45')-Date.now())/6e4);return m<0?'':[Math.floor(m/1440)&&Math.floor(m/1440)+' d',Math.floor(m/60)%24+' h',m%60+' min'].filter(Boolean).join(' ')};
+function paintNow(){const n=new Date(),s=at(n);for(const e of $$('[data-now]'))if(e.textContent!==s)e.textContent=s;for(const e of $$('[data-nows]'))e.textContent=n.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'}).toLowerCase();for(const e of $$('[data-until]'))e.textContent=until(e.dataset.until)}
+setInterval(paintNow,1000);paintNow();
+function clockView(){const L=ORDER.filter(c=>until(c));modal('ckv',h('p',{class:'bigt','data-nows':true}),h('p',{},dayName(DAY())),h('ul',{class:'cnt'},L.map(c=>h('li',{class:c},h('b',{},NAMES[c]),h('span',{'data-until':c})))),h('div',{class:'row'},h('button',{type:'button',class:'big',onclick:()=>{$('.ckv').close();full(true)}},'Full screen'),h('button',{type:'button',class:'link',onclick:()=>$('.ckv').close()},'Close')));paintNow()}
+for(const b of $$('[data-clock]'))b.onclick=clockView;
+/** Full screen hides everything except the page, a clock and the lesson progress. iPhones cannot fill the screen, so there only the page changes. */
+let native=false;
+function full(on){const b=document.body;if(on===b.classList.contains('fs'))return;b.classList.toggle('fs',on);
+ if(on){const run=store.get('run',null);document.body.prepend(h('div',{class:'fbar'},h('time',{'data-now':true}),h('span',{class:'ft'},run?h('b',{'data-t':true}):COURSE?h('button',{type:'button',class:'tb',onclick:()=>{const a=$('main>article:not([hidden]) [data-start]');if(a){a.click();full(false);full(true)}}},'Start the clock'):'',run?h('span',{'data-ph':true}):''),h('button',{type:'button',class:'tb',onclick:displayMenu,'aria-label':'Display'},'Aa'),h('button',{type:'button',class:'big',onclick:()=>full(false)},'Exit')));
+  ROOT.requestFullscreen?.().then(()=>{native=true}).catch(()=>{});clock()}
+ else{$('.fbar')?.remove();native=false;if(document.fullscreenElement)document.exitFullscreen()}paintNow()}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&native)full(false)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-fs]'))full(!document.body.classList.contains('fs'))});
+// ---------------------------------------------------------------- pocket: formulas of this subject and a converter, on every page of a subject
+const CONV=[['dB to ratio','dB',x=>10**(x/10),''],['Ratio to dB','',x=>10*Math.log10(x),'dB'],['W to dBm','W',x=>10*Math.log10(x*1000),'dBm'],['dBm to W','dBm',x=>10**(x/10)/1000,'W'],['dBW to dBm','dBW',x=>x+30,'dBm'],['km/h to m/s','km/h',x=>x/3.6,'m/s'],['Minutes to hours','min',x=>x/60,'h'],['MHz to wavelength','MHz',x=>300/x,'m'],['Degrees to radians','°',x=>x*Math.PI/180,'rad']];
+function pocket(){const rules=$$('#v-rules .box.rule').map(b=>b.cloneNode(true)),s=h('select',{'aria-label':'Conversion'},CONV.map((c,i)=>h('option',{value:i},c[0]))),x=h('input',{type:'number',step:'any',inputmode:'decimal','aria-label':'Value',value:3}),o=h('output',{class:'cv'}),go=()=>{const c=CONV[s.value],v=c[2](+x.value);o.textContent=x.value===''||!isFinite(v)?'Write a number':`${+v.toPrecision(5)} ${c[3]}`};s.onchange=x.oninput=go;go();
+ const d=modal('pock',h('div',{class:'dh2'},h('h2',{},'Pocket'),h('button',{type:'button',class:'tb',onclick:()=>d.close()},'Close')),h('div',{class:'conv'},s,x,o),...(rules.length?rules:[h('p',{},'The revision sheet of this subject has no rules.')]));for(const r of rules){for(const m of $$('.m',r))if(m.dataset.r){const src=$$('annotation',m).map(a=>a.textContent).join('\\quad ');m.textContent=src;delete m.dataset.r}}math(d)}
+if(COURSE){const b=h('button',{type:'button',class:'pkb',onclick:pocket},'Formulas');document.body.append(b)}
+// ---------------------------------------------------------------- lesson: tick the parts, see the progress, get questions about what you ticked
+const PK=COURSE+'_parts:done',hid=s=>{let x=5381;for(const c of s)x=(x*33^c.charCodeAt(0))>>>0;return x.toString(36)};
+const ticked=()=>new Set(store.get(PK,[])),isHard=id=>!!store.get('hard',{})[COURSE+'#'+id];
+function tickPart(id,on){const s=ticked();on?s.add(id):s.delete(id);store.set(PK,[...s]);if(on)points(2,COURSE,'page:part:'+COURSE+id,false);const art=$('main>article:not([hidden])');lessonBar(art);
+ const all=$$('[data-part]',art),cb=$('input[data-done]',art);if(on&&all.length&&all.every(x=>x.checked)&&cb&&!cb.checked){cb.checked=true;cb.dispatchEvent(new Event('change'));toast('Every part is ticked. This page is done.')}}
+const tickBox=(id,label)=>h('label',{class:'pk'},h('input',{type:'checkbox','data-part':id,onchange:e=>{for(const x of $$(`[data-part="${CSS.escape(id)}"]`))x.checked=e.target.checked;tickPart(id,e.target.checked)}}),h('span',{},label));
+/** A ready question for Claude about one part, with the subject and the level already written. */
+const askLink=t=>'https://claude.ai/new?q='+encodeURIComponent(`I am revising "${NAMES[COURSE]}" for my university final. Explain this part in simple Egyptian Arabic and keep the English terms: "${t}". Then solve one example step by step, and give me one question to try alone.`);
+function lessonParts(){if(!COURSE)return;const got=ticked();
+ for(const art of $$('main>article')){const g=art.dataset.g,id=art.id.slice(2);if(g==='start'||g==='rules'||g==='practice')continue;
+  for(const h2 of $$('h2[id]',art)){const t=h2.textContent.trim(),hd=isHard(h2.id),row=h2.nextElementSibling?.classList.contains('prl')?h2.nextElementSibling:h2.insertAdjacentElement('afterend',h('p',{class:'prl'}));
+   row.append(tickBox(h2.id,'Got it'),h('button',{type:'button',class:'fl','aria-pressed':String(hd),onclick:e=>{const o=store.get('hard',{}),k=COURSE+'#'+h2.id;if(o[k])delete o[k];else o[k]=t.replace(/\$/g,'');store.set('hard',o);e.currentTarget.setAttribute('aria-pressed',String(!!o[k]));toast(o[k]?'Saved under Progress, hard parts':'Taken off the hard list')}},'Hard'),h('a',{class:'fl',href:askLink(t),target:'_blank',rel:'noopener'},'Ask Claude'))}
+  for(const w of $$('.work.q',art)){const h3=$('h3',w);w.append(tickBox(id+'~'+hid(h3.textContent),'I solved it alone'))}
+  for(const c of $$('[data-part]',art))c.checked=got.has(c.dataset.part);
+  if($('[data-part]',art)){const lec=$('.mcq',art)||$('[data-do]',art);$('.vh',art).after(h('div',{class:'lbar'},h('div',{class:'lp'},h('progress',{max:1,value:0,'aria-label':'Parts of this page'}),h('span',{})),lec?h('button',{type:'button',class:'big',onclick:()=>partQuiz(art)},'Quiz me'):'',h('button',{type:'button',class:'tb','data-fs':true,'aria-label':'Full screen'},'⛶')))}}
+ stepwise()}
+function lessonBar(art){const b=art&&$('.lbar',art);if(!b)return;const a=$$('[data-part]',art),n=a.filter(x=>x.checked).length;$('progress',b).max=a.length;$('progress',b).value=n;$('span',b).textContent=n===a.length?`All ${n} done`:`${n} of ${a.length} done`;for(const l of $$('.focusbox .pg a',art))l.classList.toggle('seen',ticked().has(l.hash.slice(1)))}
+/** Solutions of questions open one step at a time, so you can try the next line yourself first. */
+function stepwise(){for(const d of $$('.work.q .sol')){const ol=$(':scope>div>ol',d);if(!ol||ol.children.length<2||ol.previousElementSibling)continue;const li=[...ol.children],rest=[];for(let e=ol.nextElementSibling;e;e=e.nextElementSibling)rest.push(e);let k=1;
+ const bar=h('div',{class:'row stp'},h('button',{type:'button',class:'big',onclick:()=>{k++;paint();li[k-1]?.scrollIntoView({block:'nearest'})}}),h('button',{type:'button',class:'tb',onclick:()=>{k=li.length;paint()}},'Show all')),paint=()=>{li.forEach((x,i)=>x.hidden=i>=k);for(const x of rest)x.hidden=k<li.length;bar.hidden=k>=li.length;bar.firstChild.textContent=`Next step (${k} of ${li.length})`};
+ ol.after(bar);paint();d.addEventListener('all',()=>{k=li.length;paint()})}}
+/** Questions from the parts you choose. The ticked ones are chosen already. */
+function partQuiz(art){const P=$$('h2[id]',art).map(x=>[x.id,x]),M=$$('.mcq',art),n0=ticked(),any=P.some(([i])=>n0.has(i));
+ const lab=P.map(([i,x])=>{const s=h('span',{});s.append(...[...x.childNodes].map(c=>c.cloneNode(true)));return h('label',{class:'pk'},h('input',{type:'checkbox',value:i,checked:any?n0.has(i):true}),s)});
+ const d=modal('askq '+COURSE,h('h2',{},'Questions about the parts you choose'),h('p',{},any?'The parts you ticked are chosen.':'You have not ticked a part yet, so all are chosen.'),h('div',{class:'plst'},lab),h('div',{class:'row'},h('button',{type:'button',class:'big',onclick:()=>run()},'Start'),h('button',{type:'button',class:'link',onclick:()=>d.close()},'Close')));
+ function run(){const on=$$('.plst input:checked',d).map(x=>x.value);if(P.length&&!on.length){toast('Choose at least one part.');return}
+  const ns=on.map(x=>x.split('.')[1]),mq=shuffle(M.filter(q=>!q.dataset.p||!P.length||ns.includes(q.dataset.p))),ty=window.SOLVE?shuffle(SOLVE.typesFor(on)).slice(0,3):[],Q=[...mq.slice(0,ty.length?6:10).map(q=>['m',q]),...ty.map(x=>['s',x])];if(!Q.length){toast('No questions for these parts yet. Try another part.');return}
+  let k=0,ok=0;const miss=new Map();
+  const next=()=>{if(k===Q.length){points(ok,COURSE,'',false);d.replaceChildren(h('h2',{},`${ok} of ${Q.length} right`),miss.size?h('div',{},h('p',{},'Read these parts again:'),h('ul',{},[...miss].map(([i,t])=>h('li',{},h('a',{href:'#'+i,onclick:()=>d.close()},t))))):h('p',{},'You know these parts. Tick the next one.'),h('div',{class:'row'},h('button',{type:'button',class:'big',onclick:()=>{d.close();partQuiz(art)}},'Ask me again'),h('button',{type:'button',class:'link',onclick:()=>d.close()},'Close')));math(d);return}
+   const[t,q]=Q[k],body=h('div',{}),nx=(good,part)=>{k++;if(good)ok++;else{const p=P.find(([i])=>i===part)??P[0];if(p)miss.set(p[0],p[1].querySelector('annotation')?SHORT[COURSE]+' part '+p[0].split('.')[1]:p[1].textContent)}const b=h('button',{type:'button',class:'big',onclick:next},k===Q.length?'See my result':'Next question');body.append(h('div',{class:'row'},b));b.focus()};
+   d.replaceChildren(h('p',{class:'gt'},`Question ${k+1} of ${Q.length}, ${ok} right`),body,h('button',{type:'button',class:'link',onclick:()=>d.close()},'Stop'));
+   if(t==='m'){const c=q.cloneNode(true);for(const b of $$('button',c)){b.disabled=false;b.classList.remove('good','wrong')}$('.why',c).hidden=true;$('.opts',c).append(...shuffle($$('.opts button',c)));body.append(c);math(c);c.addEventListener('answered',e=>nx(e.detail,art.id.slice(2)+'.'+(q.dataset.p||1)))}
+   else{const b=h('div',{});body.append(h('p',{class:'bt'},'Solve it on paper: '+q.n),b);SOLVE.solveBox(b,q.id,{quick:true,done:g=>nx(g,on.find(i=>q.p.includes(i)||q.pg===i))})}d.scrollTop=0};
+  next()}}
 // continue where you stopped
 {const l=store.get('last',null),a=$('[data-resume]');if(a&&l&&NAMES[l[0]]){a.hidden=false;a.href=l[0]+'.html#'+l[1];a.textContent='Continue: '+l[2]}}
 // course pages
@@ -192,7 +253,7 @@ if(COURSE){
   if(window.PRACTICE&&(id==='practice'||PRACTICE.has(id))){art=$('#v-practice');PRACTICE.render(id,art)}
   if(!art){id=$('.side a').hash.slice(1);art=document.getElementById('v-'+id);part=null}
   for(const a of $$('main>article'))a.hidden=a!==art;
-  math(art);
+  math(art);lessonBar(art);
   const g=art.dataset.g;for(const a of $$('.side a')){const on=a.hash==='#'+id;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on&&innerWidth>960)a.scrollIntoView({block:'nearest'})}
   for(const b of $$('.tabs button')){b.dataset.tab===g?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')}
   if(id!=='roadmap')store.set('last',[COURSE,id,$('h1',art).textContent.trim().slice(0,48)]);
@@ -207,10 +268,13 @@ if(COURSE){
  $('.db').onclick=e=>{const a=e.target.closest('a');if(a&&a.hash===location.hash)drawer.close()};
  document.addEventListener('click',answer);
  document.addEventListener('click',e=>{
-  const s=e.target.closest('[data-sols]');if(s){const on=s.getAttribute('aria-pressed')!=='true';s.setAttribute('aria-pressed',on);s.textContent=on?'Close all solutions':'Open all solutions';for(const d of $$('.sol',s.closest('article')))d.open=on}
+  const s=e.target.closest('[data-sols]');if(s){const on=s.getAttribute('aria-pressed')!=='true';s.setAttribute('aria-pressed',on);s.textContent=on?'Close all solutions':'Open all solutions';for(const d of $$('.sol',s.closest('article'))){d.open=on;if(on)d.dispatchEvent(new Event('all'))}}
  });
  addEventListener('hashchange',route);
  addEventListener('DOMContentLoaded',()=>{for(const m of $$('.side .m'))math(m.parentNode);
+  lessonParts();
   for(const a of $$('main>article')){const nx=$('.pn a.next',a),cb=$('input[data-done]',a);if(nx&&cb)$('.pn',a).before(h('p',{class:'dnx'},h('button',{type:'button',class:'big',onclick:()=>{if(!cb.checked){cb.checked=true;cb.dispatchEvent(new Event('change'))}location.hash=nx.hash}},'Done, next page')))}
   paint();route()});
 }
+// a copy of the site stays on the device, so it opens without internet
+if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

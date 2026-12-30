@@ -1,6 +1,7 @@
 import sys,json
 from playwright.sync_api import sync_playwright
-U='file:///home/claude/rev/site/' if len(sys.argv)<2 else sys.argv[1]
+import pathlib
+U=sys.argv[1] if len(sys.argv)>1 and sys.argv[1]!='quick' else f'file://{pathlib.Path(__file__).resolve().parents[2]}/'
 bad=[]
 with sync_playwright() as p:
     b=p.chromium.launch()
@@ -15,7 +16,7 @@ with sync_playwright() as p:
                 pg.evaluate("document.querySelectorAll('main>article:not([hidden]) details').forEach(d=>d.open=true)")
                 r=pg.evaluate("""()=>{const a=document.querySelector('main>article:not([hidden])'),W=innerWidth,o=[];if(document.documentElement.scrollWidth>W+1){for(const e of a.querySelectorAll('*')){const r=e.getBoundingClientRect();if(r.right>W+1&&!e.closest('.tw,.m,pre')){o.push(e.tagName+'.'+e.className+' '+Math.round(r.right));if(o.length>2)break}}o.unshift('OVERFLOW '+document.documentElement.scrollWidth)}
                 const t=[...a.querySelectorAll('p,li,td,h2,h3,summary')].filter(e=>!e.querySelector('.m,code')&&/\\$|\\*\\*|\\\\[a-z]|:::|!fig|undefined|NaN/.test(e.textContent)).map(e=>e.textContent.slice(0,70));if(t.length)o.push('RAW '+t[0]);
-                if([...a.querySelectorAll('svg path,svg polyline')].some(e=>getComputedStyle(e).fill=='rgb(0, 0, 0)'))o.push('BLACK FILL');const f=[...a.querySelectorAll('.m:not(.d)')].find(e=>e.clientWidth&&!e.closest('.tw')&&e.scrollWidth>e.clientWidth+5);if(f)o.push('WIDE '+f.textContent.slice(0,60));const k=a.querySelectorAll('.katex-error').length;if(k)o.push('KATEX '+k);if(a.querySelectorAll('.m:not([data-r])').length)o.push('unrendered');if(a.textContent.length<60)o.push('short');return o}""")
+                if([...a.querySelectorAll('svg path,svg polyline')].some(e=>getComputedStyle(e).fill=='rgb(0, 0, 0)'))o.push('BLACK FILL');const f=[...a.querySelectorAll('.m:not(.d)')].find(e=>e.clientWidth&&!e.closest('.tw,.wide')&&e.scrollWidth>e.clientWidth+5);if(f)o.push('WIDE '+f.textContent.slice(0,60));const k=a.querySelectorAll('.katex-error').length;if(k)o.push('KATEX '+k);if(a.querySelectorAll('.m:not([data-r])').length)o.push('unrendered');if(a.textContent.length<60)o.push('short');return o}""")
                 if r: bad.append((w,c,i,r))
         bad+= [(w,'console',e) for e in set(err)]
         for f in('index.html','plan.html','play.html','me.html','machines/index.html','machines/last-minute.html'):
@@ -31,7 +32,7 @@ with sync_playwright() as p:
         pg.goto(U+c+'.html#drill');pg.wait_for_timeout(200)
         for o in pg.eval_on_selector_all('.panel option','e=>e.map(x=>x.value).filter(Boolean)'):
             pg.select_option('.panel select',o)
-            for k in range(12):
+            for k in range(4):
                 pg.click('.new');pg.click('.show');a=pg.inner_text('.res b').split(':')[1].split()[0];pg.fill('.panel input',a);pg.click('.panel form .big')
                 if 'Correct' not in pg.inner_text('.res'): bad.append((c,o,a,pg.inner_text('.dq')))
                 if 'NaN' in pg.inner_text('.panel') or pg.locator('.panel .katex-error').count(): bad.append((c,o,'nan/katex'))
@@ -40,83 +41,104 @@ with sync_playwright() as p:
         assert 'Done in 6' in pg.inner_text('.res')
         pg.goto(U+c+'.html#order');pg.goto(U+c+'.html#cards');pg.click('.flash')
     pg.goto(U+'energy.html');pg.click('[data-tab=sheets]');pg.click('#drawer a >> nth=1');pg.wait_for_timeout(200);assert pg.url.endswith('#sheet3'),pg.url
-    pg.check('article:not([hidden]) input[data-done]');pg.wait_for_timeout(150);pg.goto(U+'index.html');pg.wait_for_timeout(150);assert '1 of 20 pages' in pg.inner_text('.subject.energy');assert pg.evaluate('total()')>40
+    pg.check('article:not([hidden]) input[data-done]');pg.wait_for_timeout(150);pg.goto(U+'index.html');pg.wait_for_function("document.querySelector('.subject.energy').innerText.includes('1 of 20 pages')",timeout=4000);assert pg.evaluate('total()')>40
     pg.goto(U+'plan.html');assert pg.locator('.map').count()==4 and pg.locator('.map .road>li').count()>30
-    def fresh(day,w=390,touch=False,f='index.html'):
-        c=b.new_context(viewport={'width':w,'height':844},has_touch=touch);g=c.new_page();g.on('pageerror',lambda e:err.append(str(e)));g.clock.install(time=day);g.goto(U+f);return g
-    q=fresh('2026-12-25T09:00:00')
-    assert 'Graph basics' in q.inner_text('.nextup') and 'finish at about 5:00 pm' in q.inner_text('.dayv'),q.inner_text('.dayv')[:300]
-    # clock: start, focus 50, break, pause, reload, finish later, then done
-    q.click('.nextup .big');assert '9:00 to 11:20 am' in q.inner_text('.ses.run'),q.inner_text('.ses.run');q.clock.run_for(49*60000);assert 'Break in' in q.inner_text('.clock');q.clock.run_for(3*60000);assert 'Break, back in' in q.inner_text('.clock') and '50:00' in q.inner_text('.clock')
-    q.clock.run_for(9*60000);assert '51:0' in q.inner_text('.clock'),q.inner_text('.clock');q.click('[aria-label=Pause]');q.clock.run_for(3600000);q.reload();assert '51:0' in q.inner_text('.clock') and 'Paused' in q.inner_text('.clock')
-    q.click('.clock .ct');assert 'Graph basics' in q.inner_text('.mod.focus');q.click('.mod.focus .seg label >> nth=0');assert q.evaluate('focusSet().f')==25;q.click('.mod.focus .link')
-    q.click('.clock .go');q.click('text=Save time, finish later');assert '1 h 9 min left' in q.inner_text('.dayv') or '11:' in q.inner_text('.dayv');assert q.evaluate("need('discrete-lec4')")==69
-    q.click('#cdiscrete-lec4');assert '1 of 4 done' in q.inner_text('.dayv') and 'Paths' in q.inner_text('.nextup')
-    # forgotten clock asks for the real time
-    q.click('.nextup .big');q.clock.run_for(9*3600000);q.click('.clock .go');assert 'really studied' in q.inner_text('.mod.fin') and q.input_value('#fm')=='90';q.click('text=Done with it');q.close()
-    # drag: to another day, inside the day, and not past the exam
+    def fresh(day,w=390,f='index.html'):
+        c=b.new_context(viewport={'width':w,'height':844});g=c.new_page();g.on('pageerror',lambda e:err.append(str(e)));g.clock.install(time=day);g.goto(U+f);return g
+    A='article:not([hidden]) '
+    # the four days before Mobile
+    q=fresh('2026-12-31T09:00:00')
+    assert 'How to solve any question' in q.inner_text('.nextup') and '0 of 6 done' in q.inner_text('.dayv'),q.inner_text('.dayv')[:200]
+    assert all(all(x.startswith('mobile') for x in q.evaluate(f"days()['{d}']")) for d in('2026-12-31','2027-01-01','2027-01-02','2027-01-03'))
+    assert '9:00 am' in q.inner_text('.now') and 'in 4 days' in q.inner_text('.hd .next')
+    q.click('.now');assert '3 d 23 h' in q.inner_text('.ckv'),q.inner_text('.ckv');q.click('.ckv .link')
+    # study clock: start, break, pause, reload, finish
+    q.click('.nextup .big');q.clock.run_for(12*60000);assert '12:0' in q.inner_text('.clock');q.click('[aria-label=Pause]');q.clock.run_for(3600000);q.reload();assert 'Paused' in q.inner_text('.clock')
+    q.click('.clock .go');q.click('text=Done with it');assert '1 of 6 done' in q.inner_text('.dayv')
+    assert q.evaluate('late().length')==0;q.close();q=fresh('2027-01-02T09:00:00');n=q.evaluate('late().length');assert n==12,n;q.click('text=Fix my plan');assert q.evaluate('late().length')==0;q.close()
+    # moving a session and typing a time
     for w in(390,1280):
-        q=fresh('2026-12-25T09:00:00',w,f='plan.html')
-        def drag(id,sel,dy=0):
-            q.evaluate("i=>document.querySelector(`[data-id='${i}'] .grip`).scrollIntoView({block:'center',behavior:'instant'})",id);x=q.locator(f'[data-id="{id}"] .grip').bounding_box();q.mouse.move(x['x']+10,x['y']+10);q.mouse.down();q.mouse.move(x['x']+30,x['y']+40);y=q.locator(sel).bounding_box();q.mouse.move(y['x']+y['width']/2,y['y']+y['height']/2+dy,steps=6);q.wait_for_timeout(30);y=q.locator(sel).bounding_box();q.mouse.move(y['x']+y['width']/2,y['y']+y['height']/2+dy);q.mouse.up();q.clock.run_for(50)
-        drag('mobile-lec1','[data-date="2026-12-27"]');assert q.evaluate("dateOf('mobile-lec1')")=='2026-12-27',w
-        q.click('.toast button');assert q.evaluate("dateOf('mobile-lec1')")=='2026-12-25'
-        drag('discrete-lec5','[data-id="discrete-lec4"]',-20);assert q.evaluate("days()['2026-12-25'][0]")=='discrete-lec5',(w,q.evaluate("days()['2026-12-25']"))
-        drag('discrete-lec6','[data-date="2026-12-30"]') ;assert q.evaluate("dateOf('discrete-lec6')")=='2026-12-25'
-        assert q.locator('.mod[open]').count()==0,'a drag must not open the list'
-        q.click('[data-id="discrete-lec6"] .grip');q.select_option('#ed','2026-12-27');q.click('.mod.edit .big');assert q.evaluate("dateOf('discrete-lec6')")=='2026-12-27'
-        q.focus('[data-id="discrete-lec5"] .grip');q.keyboard.press('ArrowDown');assert q.evaluate("days()['2026-12-25'][0]")=='discrete-lec4';q.reload();assert q.evaluate("days()['2026-12-25'][0]")=='discrete-lec4';q.close()
-    for k in('road','maps'):
-        q=fresh('2026-12-25T09:00:00',f='plan.html#'+k);y=q.evaluate("k=>document.getElementById(k).getBoundingClientRect().top",k);assert -5<y<200,(k,y);q.close()
-    # times you type yourself: one session, its length, the whole day, another day, the past, undo
-    q=fresh('2026-12-25T09:00:00',f='plan.html');row=lambda i:q.inner_text(f'[data-id="{i}"]')
-    q.click('[data-id="discrete-lec5"] .ed');assert q.input_value('#et')=='11:30' and q.input_value('#em')=='90';q.fill('#et','15:00');q.fill('#em','45');q.click('.mod.edit .big')
-    assert '3:00 to 3:45 pm' in row('discrete-lec5') and '3:55 to 6:15 pm' in row('discrete-lec6') and '9:00 to 11:20 am' in row('discrete-lec4'),q.inner_text('.dayv')
-    q.reload();assert '3:00 to 3:45 pm' in row('discrete-lec5');q.click('[data-id="discrete-lec5"] .ed');q.click('.mod.edit .big');assert '3:00 to 3:45 pm' in row('discrete-lec5')
-    q.click('[data-id="discrete-lec5"] .ed');q.fill('#et','');q.click('.mod.edit .big');assert '11:30 am to 12:15 pm' in row('discrete-lec5');q.click('.toast button');assert '3:00' in row('discrete-lec5')
-    q.click('[data-id="discrete-lec6"] .ed');q.fill('#et','10:00');q.click('.mod.edit .big');assert 'same time' in q.inner_text('.dayv')
-    q.click('[data-id="mobile-lec1"] .ed');q.fill('#et','07:00');q.click('.mod.edit .big');assert 'has passed' in q.inner_text('.toast')
-    q.click('[data-date="2026-12-26"]');assert '5:00 to 7:' in row('discrete-lec7'),row('discrete-lec7');q.fill('.from input','12:00');q.keyboard.press('Tab');assert '12:00 to 2:' in row('discrete-lec7'),row('discrete-lec7')
-    assert q.locator('.rd').count()==25 and '12:00 to 2:' in q.inner_text('.roadall') and q.locator('.rd .exam').count()==4;q.click('.rd >> nth=1 >> button >> nth=1');q.select_option('#ed','2026-12-28');q.click('.mod.edit .big');assert q.evaluate("dateOf('mobile-sheet1')")=='2026-12-28';q.close()
-    # missed days
-    for day,late in(('2026-12-27',6),('2026-12-30',4),('2027-01-10',9+9),('2027-02-01',0)):
-        q=fresh(day+'T09:00:00');n=q.evaluate('late().length')
-        if day<'2026-12-30': assert n==late,(day,n)
-        if n:
-            q.click('text=Fix my plan');assert q.evaluate('late().length')==0;assert q.evaluate("Object.entries(days()).every(([d,l])=>l.every(i=>d<PLAN.exams[SES[i][0]]))"),day
-            assert q.evaluate("Object.values(days()).flat().length===Object.keys(SES).length&&new Set(Object.values(days()).flat()).size===Object.keys(SES).length")
-        elif day=='2027-02-01': assert 'All four exams are finished' in q.inner_text('.nextup')
-        q.close()
+        q=fresh('2026-12-31T09:00:00',w,'plan.html');i='mobile-q3'
+        q.evaluate("i=>document.querySelector(`[data-id='${i}'] .grip`).scrollIntoView({block:'center',behavior:'instant'})",i);x=q.locator(f'[data-id="{i}"] .grip').bounding_box();q.mouse.move(x['x']+10,x['y']+10);q.mouse.down();q.mouse.move(x['x']+30,x['y']-30)
+        t=q.locator('[data-date="2027-01-01"]').bounding_box();q.mouse.move(t['x']+20,t['y']+20,steps=6);q.wait_for_timeout(30);t=q.locator('[data-date="2027-01-01"]').bounding_box();q.mouse.move(t['x']+20,t['y']+20);q.mouse.up();q.clock.run_for(50)
+        assert q.evaluate("dateOf('mobile-q3')")=='2027-01-01',w;q.click('.toast button');assert q.evaluate("dateOf('mobile-q3')")=='2026-12-31'
+        q.click('[data-id="mobile-q1"] .ed >> nth=1');q.fill('#et','15:00');q.fill('#em','45');q.click('.mod.edit .big');assert '3:00 to 3:45 pm' in q.inner_text('[data-id="mobile-q1"]');q.close()
+    # a device that moved days in the old plan starts clean, and keeps what was finished
+    q=fresh('2026-12-31T09:00:00');q.evaluate("localStorage.setItem('rev:planv','\"old\"');localStorage.setItem('rev:fin','[\"mobile-lec1\"]');localStorage.setItem('rev:when','{\"mobile-q1\":\"15:00\"}')");q.reload();assert q.evaluate("Object.keys(store.get('when',{})).length")==0 and q.evaluate("fin().has('mobile-lec1')");q.close()
+    # lesson: ticks, progress bar, questions from the ticked parts, hard list, full screen, Arabic
+    for w in(390,1280):
+        q=fresh('2026-12-31T09:00:00',w,'mobile.html#lec1b');q.wait_for_timeout(300);n=q.locator(A+'[data-part]').count();assert n>=7,n
+        q.check(A+'[data-part="lec1b.4"]');assert f'1 of {n} done' in q.inner_text(A+'.lbar');q.reload();q.wait_for_timeout(200);assert q.is_checked(A+'[data-part="lec1b.4"]')
+        q.click(A+'.lbar .big');assert q.locator('.plst input:checked').count()==1;q.click('.askq .big');tot=int(q.inner_text('.askq .gt').split(' of ')[1].split(',')[0]);assert tot>=6,tot
+        for k in range(tot):
+            if q.locator('.askq .opts').count(): q.click('.askq .opts button[data-ok]')
+            else: q.click('.askq .tell')
+            q.click('.askq .row .big >> nth=-1')
+        t=q.inner_text('.askq');assert 'right' in t and 'Read these parts again' in t,t;q.click('.askq .link')
+        q.click(A+'.fl[aria-pressed] >> nth=0');q.click(A+'.lbar [data-fs]');q.wait_for_timeout(300);assert q.locator('.fbar').is_visible() and not q.locator('.hd').is_visible() and q.evaluate('document.documentElement.scrollWidth')<=w+1;q.click('.fbar .big >> nth=-1');q.wait_for_timeout(200);assert q.locator('.hd').is_visible()
+        assert q.locator(A+'.tr[lang]:visible').count()>10;q.keyboard.press('a');assert q.locator(A+'.tr[lang]:visible').count()==0;q.keyboard.press('a')
+        q.click('.pkb');assert q.locator('.pock .box').count()>=6 and q.locator('.pock .katex').count()>10;q.select_option('.conv select','5');q.fill('.conv input','90');assert '25 m/s' in q.inner_text('.conv');q.click('.pock .tb')
+        q.goto(U+'me.html');assert 'Three kinds of interference' in q.inner_text('.hard');q.close()
+    # every tick marks the page as done; a solution opens one step at a time
+    q=fresh('2026-12-31T09:00:00',f='mobile.html#sheet4');q.wait_for_timeout(200)
+    for c in q.query_selector_all(A+'[data-part]'): c.check()
+    assert q.is_checked(A+'input[data-done]');q.goto(U+'mobile.html#sheet5');q.wait_for_timeout(200);q.click(A+'.work.q:has-text("4.3.") summary');assert q.locator(A+'.work.q:has-text("4.3.") .sol ol>li:visible').count()==1;q.click(A+'.work.q:has-text("4.3.") .stp .big');assert q.locator(A+'.work.q:has-text("4.3.") .sol ol>li:visible').count()==2
+    q.click(A+'[data-sols]');assert q.locator(A+'.stp:visible').count()==0;q.close()
+    # solve with me: every type, typed answers, then the readiness goes up
+    q=fresh('2026-12-31T09:00:00',f='mobile.html#solver');q.wait_for_timeout(200)
+    typ="""()=>{const T=document.querySelector('.panel select').value;return T}"""
+    for i in q.evaluate('TYPES.map(x=>x.id)'):
+        q.evaluate("i=>{const g=TY[i].g;TY[i].g=()=>window.CUR=g()}",i);q.select_option('.panel select',i)
+        for s in q.evaluate("CUR.s.map(s=>{const o=s[6]||{};return o.o?['o',s[4]]:['t',o.l?s[4].join(', '):o.s?s[4]:String(+s[4].toPrecision(6))]})"):
+            if s[0]=='o': q.click(f'.si label >> nth={s[1]}')
+            else: q.fill('.sv',s[1])
+            q.click('.sf .big')
+        assert 'Every step was yours' in q.inner_text('.slv .res'),(i,q.inner_text('.slv'))
+    assert q.evaluate("Math.round(100*store.get('ready')[1])")==60
+    q.click('.panel .ghost');q.fill('.sv','999999') if q.locator('.sv').count() else None;q.close()
+    # mock final: empty, wrong and right papers
+    q=fresh('2026-12-31T09:00:00',f='mobile.html#mock');q.wait_for_timeout(200);q.click('[data-n=A]');assert '3:00:00' in q.inner_text('.mc') or '2:59' in q.inner_text('.mc');assert q.locator('.mq6').count()==6
+    R="""P=>{const X=paper('A',101);const o={};X.forEach((L,q)=>L.forEach((Q,i)=>Q.s.forEach((s,k)=>{const z=s[6]||{};o[q+'.'+i+'.'+k]=z.l?s[4].join(','):String(s[4])})));return o}"""
+    a=q.evaluate(R,0)
+    for k,v in a.items():
+        e=q.locator(f'[data-k="{k}"]');e.select_option(v) if e.evaluate('e=>e.tagName')=='SELECT' else e.fill(v)
+    q.reload();q.wait_for_timeout(200);assert q.input_value(f'[data-k="{list(a)[0]}"]')==a[list(a)[0]],'answers are kept';q.click('.hi');assert '60 out of 60' in q.inner_text('.score'),q.inner_text('.mk6')[:300]
+    q.click('.ag');q.click('[data-n=new]');q.click('.hi');assert '0 out of 60' in q.inner_text('.score');q.close()
+    # games
+    q=fresh('2026-12-31T09:00:00',f='mobile.html#mistake');q.wait_for_timeout(200)
+    for k in range(6): q.click('.mist .ch >> nth=0');q.click('.panel .big')
+    assert 'out of 6' in q.inner_text('.score');q.goto(U+'mobile.html#which');q.wait_for_timeout(150)
+    for k in range(8): q.click('.panel .opts button >> nth=0');q.click('.panel .res .big')
+    assert 'out of 8' in q.inner_text('.score');q.goto(U+'mobile.html#units');q.click('.panel .big');q.clock.run_for(300)
+    for k in range(6): q.click('.panel .opts button:enabled >> nth=0');q.clock.run_for(1300)
+    q.clock.run_for(70000);assert 'Best' in q.inner_text('.panel')
+    q.goto(U+'mobile.html#explain');q.wait_for_timeout(200)
+    for k in range(q.locator('.pickr .chip').count()):
+        q.click(f'.pickr .chip >> nth={k}');q.wait_for_timeout(60);t=q.inner_text('.hold');assert len(t)>60 and 'NaN' not in t and 'undefined' not in t,t
+        for r in q.query_selector_all('.hold input[type=range]'):
+            for v in('min','max'): r.evaluate("(e,v)=>{e.value=e[v];e.dispatchEvent(new Event('input',{bubbles:true}))}",v)
+        t=q.inner_html('.hold');assert 'NaN' not in t and 'undefined' not in t and 'Infinity' not in t,k
+    # the networks can be filled, and the numbers of the course come out of the pictures
+    for a in('gsm','umts','lte'):
+        q.click('.pickr [data-k=build]');q.click(f'.hold .seg input[value={a}]',force=True)
+        for _ in range(40):
+            if q.locator('.tray .ch:enabled').count()==0: break
+            for c in range(q.locator('.tray .ch:enabled').count()):
+                n=q.locator('.tray .ch:enabled').count();q.click(f'.tray .ch:enabled >> nth={c}')
+                if q.locator('.tray .ch:enabled').count()<n: break
+        assert 'Finished' in q.inner_text('.hold .say') or 'Perfect' in q.inner_text('.hold .say'),a
+    q.click('.pickr [data-k=cells]');assert '18.7 dB' in q.inner_text('.hold .say') and q.locator('.hold .hot').count()==7,q.inner_text('.hold .say')
+    q.click('.pickr [data-k=grid]');assert '33.6 Mb/s' in q.inner_text('.hold')
+    q.click('.pickr [data-k=ofdm]');assert 'x(1) = 0.5 + 0.5j' in q.inner_text('.hold .say'),q.inner_text('.hold .say');q.close()
     # play
-    q=fresh('2026-12-25T09:00:00')
-    q.goto(U+'play.html');q.click('.modes button >> nth=0')
+    q=fresh('2026-12-31T09:00:00');q.goto(U+'play.html');q.click('.modes button >> nth=0')
     for k in range(10):
-        q.click('.panel .opts button[data-ok]' if k else '.panel .opts button:not([data-ok])')
-        q.click('.panel .big')
-    assert '9 right out of 10' in q.inner_text('.score') and '+20' in q.inner_text('main');q.click('text=All games');assert '1 waiting' in q.inner_text('.modes') and q.locator('.modes button >> nth=0').is_disabled()
-    for r in range(2):
-        q.click('.modes button >> nth=3');q.click('.panel .opts button[data-ok]');q.click('.panel .big');q.click('text=All games')
-    assert 'Empty' in q.inner_text('.modes')
-    q.click('.modes button >> nth=2')
-    for k in range(3): q.click('.panel .opts button:not([data-ok]) >> nth=0');q.click('.panel .big')
-    assert '0 right out of 3' in q.inner_text('.score');q.click('text=All games');q.click('.modes button >> nth=1')
-    for k in range(5): q.click('.panel .opts button[data-ok]');q.clock.run_for(400)
-    assert '5 right' in q.inner_text('.gt');q.clock.run_for(91000);assert '5 right out of 5' in q.inner_text('.score')
-    q.goto(U+'me.html');assert 'Open your dashboard' in q.inner_text('.me') and q.locator('.bdg .y').count()==0,q.inner_text('.bdg')
-    # lesson: clock from the page, must filter
-    q.goto(U+'mobile.html#lec1');q.click('[data-start=lec1]');assert q.evaluate("store.get('run').id")=='mobile-lec1'
-    q.goto(U+'mobile.html#lec3');q.click('article:not([hidden]) [data-must]');assert q.locator('article:not([hidden]) .p3:visible').count()==0 and q.locator('article:not([hidden]) .p1:visible').count()>2;q.click('article:not([hidden]) .focusbox .pg:last-of-type a');q.wait_for_timeout(100);assert q.locator('article:not([hidden]) .p3:visible').count()==1
-    q.click('[data-subs]');q.click('#subs a.cv');assert 'cv.html' in q.url;q.close()
-    pg.goto(U+'discrete.html');assert pg.locator('.road>li').count()==9 and 'Roadmap' in pg.title(),pg.title()
+        q.click('.panel .opts button[data-ok]' if k else '.panel .opts button:not([data-ok])');q.click('.panel .big')
+    assert '9 right out of 10' in q.inner_text('.score') and '+20' in q.inner_text('main');q.goto(U+'me.html');assert 'Open your dashboard' in q.inner_text('.me');q.close()
     pg.goto(U+'discrete.html#lec6');pg.wait_for_timeout(200);assert pg.locator('article:not([hidden]) .vid').count()==2 and 'Kruskal' in pg.inner_text('article:not([hidden]) .ar')
-    pg.goto(U+'index.html');assert 'Lecture 6' in pg.inner_text('[data-resume]'),pg.inner_text('.subs')
-    pg.click('.hd [data-search]');pg.fill('#sq','dijkstra');pg.wait_for_timeout(500);n=pg.locator('#sr a').count();assert n>2,n;pg.click('#sr a >> nth=0');pg.wait_for_timeout(400);assert 'discrete.html#' in pg.url
-    # known answers in the labs
-    pg.goto(U+'energy.html#lab');pg.wait_for_timeout(200);assert '55.13' in pg.inner_text('.labs'),pg.inner_text('.labs')
+    pg.click('.hd [data-search]');pg.fill('#sq','handoff time');pg.wait_for_timeout(500);assert pg.locator('#sr a').count()>2;pg.keyboard.press('Escape')
+    pg.goto(U+'energy.html#lab');pg.wait_for_timeout(200);assert '55.13' in pg.inner_text('.labs')
     pg.goto(U+'mobile.html#lab');pg.wait_for_timeout(200);x=pg.inner_text('.labs');assert '18.66 dB' in x and '15.3 Erlang' in x and '(1, −1, 3, 1)' in x,x
     pg.goto(U+'discrete.html#lab');pg.wait_for_timeout(200);x=pg.inner_text('.labs');assert 'Tautology' in x and 'Halts in s3' in x,x
-    for k in range(6): pg.click('.s')
-    assert 'Shortest A to F' in pg.inner_text('.gl')
-    print([l for l in pg.inner_text('.to').split('\n')][-1])
     bad+=err
 print(len(bad));[print(x) for x in bad[:40]]

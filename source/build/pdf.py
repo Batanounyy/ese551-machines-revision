@@ -1,7 +1,7 @@
 """Prints the four revision sheets to PDF. Run after build.py."""
 import pathlib
 from playwright.sync_api import sync_playwright
-S=pathlib.Path(__file__).parent.parent/'site'
+S=pathlib.Path(__file__).resolve().parents[2]
 with sync_playwright() as p:
     b=p.chromium.launch()
     for c in('cv','discrete','energy','mobile'):
