@@ -328,7 +328,7 @@ html{scroll-padding-top:76px;scroll-padding-bottom:140px}
 main{padding-bottom:110px}.running main{padding-bottom:180px}.clock{bottom:calc(66px + env(safe-area-inset-bottom))}
 .board{grid-template-columns:minmax(0,1fr);gap:16px}.calw{position:sticky;top:0;z-index:4;margin:0 calc(-1*var(--gut));padding:8px 0;background:var(--bg);border-bottom:1px solid var(--line)}
 .cal{display:flex;overflow-x:auto;padding:3px var(--gut);scrollbar-width:none}.cal li{flex:0 0 56px}
-.pkb{bottom:calc(70px + env(safe-area-inset-bottom));right:12px}.totop{bottom:calc(122px + env(safe-area-inset-bottom));right:12px}.running .pkb{bottom:142px}.running .totop{bottom:194px}.fs .pkb{bottom:18px}
+.pkb{bottom:calc(70px + env(safe-area-inset-bottom));right:12px}.totop{bottom:calc(122px + env(safe-area-inset-bottom));right:12px}.running .pkb{bottom:142px}.running .totop{bottom:194px}.fs .pkb{bottom:18px}.course .totop{display:none}.pkb{min-height:40px;padding:0 14px;font-size:.94rem}
 }
 @media(max-width:620px){
 .vh{padding-top:24px}th,td{padding:8px}.work{padding-left:13px}.box,.app,.sol,.panel{padding-left:14px;padding-right:14px}.app{margin-inline:-6px}
