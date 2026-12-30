@@ -2,7 +2,7 @@
 EXAMS={'discrete':'2026-12-30','mobile':'2027-01-04','energy':'2027-01-09','cv':'2027-01-18'}
 # subjects that get the most hours, marked Focus on the site
 FOCUS={'mobile','cv'}
-SKIP={'energy':{'lec3','sheet3'},'cv':{'oldai'},'discrete':{'method'},'mobile':set()}
+SKIP={'energy':{'lec3','sheet3'},'cv':{'oldai'},'discrete':{'method','proofs'},'mobile':set()}
 # step: title, Arabic, priority 1 must / 2 important / 3 last, hours, pages, why
 ROAD={
 'discrete':('Lectures in order, 1 to 7, each with its sheet on the same day. Graphs and machines (Lectures 4 to 7) were more than half of the last final, so they get the most time.','المحاضرات بالترتيب من 1 لـ 7، وكل محاضرة معاها الشيت بتاعها في نفس اليوم. الـ graphs والـ machines (محاضرات 4 لـ 7) كانوا أكتر من نص الفاينال اللي فات، فواخدين أكبر وقت.',[
@@ -14,7 +14,7 @@ ROAD={
  ('Kruskal, Prim, Dijkstra','أهم 6 درجات سهلين: جدول وخطوات ثابتة',1,2,['lec6','sheet6'],'One weighted graph gave 6 marks. Same steps every time.'),
  ('Machines and Turing','10 درجات في سؤال واحد',1,2.5,['lec7','sheet7'],'State table, trace and tape: 10 marks in the last final.'),
  ('Past exams','حل الفاينال القديم بالوقت كأنك في اللجنة',1,5,['final25','mids','quizzes','suggest'],'Solve the final in 3 hours without looking, then correct it.'),
- ('Last night','ورقة المراجعة بس، ونام بدري',1,1.75,['method','ideas','rules'],'How to solve any question, the revision sheet and one quiz.')]),
+ ('Last night','ورقة المراجعة بس، ونام بدري',1,1.75,['proofs','method','ideas','rules'],'Every proof, how to solve any question, the revision sheet and one quiz.')]),
 'mobile':('Chapters in order, each with its sheet right after it. Mobile has more hours than any other subject before its exam, and every chapter gets a second round.','الشباتر بالترتيب، وكل شابتر بعده الشيت بتاعه على طول. الموبايل واخد ساعات أكتر من أي مادة قبل امتحانها، وكل شابتر ليه مراجعة تانية.',[
  ('Cells and capacity','الخلايا والـ cluster والسعة',1,2.5,['lec1','sheet1'],'Quiz 2 used a Chapter 1 example with the same numbers.'),
  ('Interference, handoff, trunking','التداخل والـ handoff وجدول Erlang',1,2.75,['lec1b','sheet2'],'Always calculations, always the same steps.'),

@@ -5669,6 +5669,1754 @@ The earlier version listed the states as $s_0,s_1,s_2,s_2$ and skipped the first
 No conclusion line in the induction · no "assume" sentence in a contradiction · an incidence matrix without edge labels · Kruskal without the rejected edges and the reason · Dijkstra without the paths · an MST without its total weight.
 :::
 
+=== proofs | exam | Every proof, explained | All 77 proofs from the course plus 40 practice proofs | Lectures, Sheets 1 to 7, quizzes, midterms and the Fall 2025 final
+
+## 1. Mathematical induction: sums
+::: rule How to spot it and what to write
+**Spot it:** "prove ... for every positive (or nonnegative) integer $n$", "for all $n\ge b$", "use mathematical induction", and a sum $1+\dots$ or $\sum$ on the left.
+
+**Write these lines** (Lecture 2, slide 32 template):
+
+1. Let $P(n)$ be: (the formula). Say the start value $b$ ($b=1$ for positive, $b=0$ for nonnegative).
+2. **Basis step:** compute the left side and the right side at $n=b$. Show they are equal.
+3. **Inductive hypothesis:** assume $P(k)$ is true for an arbitrary integer $k\ge b$. Write $P(k)$ out.
+4. **To show $P(k+1)$:** write the formula with $k+1$ in place of $n$ on both sides.
+5. **Inductive step:** left side of $P(k+1)$ = (sum up to $k$) + (last term). Replace the sum up to $k$ by the hypothesis. Take out the common factor and reach the right side of $P(k+1)$. Write "this completes the inductive step".
+6. **Conclusion:** by mathematical induction, $P(n)$ is true for all integers $n\ge b$.
+
+The last term is the general term with $n=k+1$. Never forget the conclusion line: it carries marks.
+:::
+::: q $1+2+\dots+n=\frac{n(n+1)}2$ {Lecture 2, slide 28}
+Prove $\displaystyle\sum_{i=1}^{n}i=\frac{n(n+1)}2$ for all positive integers $n$.
+---
+1. Let $P(n)$ be $1+2+\dots+n=\frac{n(n+1)}2$, for $n\ge1$.
+2. **Basis step** ($n=1$): left side $=1$. Right side $=\frac{1\cdot2}2=1$. Equal, so $P(1)$ is true.
+3. **Inductive hypothesis:** assume $1+2+\dots+k=\frac{k(k+1)}2$ for an arbitrary integer $k\ge1$.
+4. **To show** $P(k+1)$: $1+2+\dots+k+(k+1)=\frac{(k+1)(k+2)}2$.
+5. **Inductive step:** $1+2+\dots+k+(k+1)=\frac{k(k+1)}2+(k+1)$ (inductive hypothesis)
+6. $=\frac{k(k+1)+2(k+1)}2$ (common denominator 2)
+7. $=\frac{(k+1)(k+2)}2$ (take out the common factor $k+1$). This is the right side of $P(k+1)$. This completes the inductive step.
+
+**Therefore**, by mathematical induction, $1+2+\dots+n=\frac{n(n+1)}2$ for all positive integers $n$. ∎
+:::
+::: q $1+3+5+\dots+(2n-1)=n^2$ {Quiz 1 Fall 2026, version A}
+Prove it for all positive integers $n$.
+---
+1. Let $P(n)$ be $1+3+\dots+(2n-1)=n^2$, for $n\ge1$.
+2. **Basis step** ($n=1$): left side $=1$. Right side $=1^2=1$. Equal, so $P(1)$ is true.
+3. **Inductive hypothesis:** assume $1+3+\dots+(2k-1)=k^2$ for an arbitrary integer $k\ge1$.
+4. **To show** $P(k+1)$: $1+3+\dots+(2k-1)+(2k+1)=(k+1)^2$. (Last term: $2(k+1)-1=2k+1$.)
+5. **Inductive step:** left side $=k^2+(2k+1)$ (inductive hypothesis)
+6. $=k^2+2k+1=(k+1)^2$ (perfect square). This is the right side of $P(k+1)$. This completes the inductive step.
+
+**Therefore**, by mathematical induction, $1+3+\dots+(2n-1)=n^2$ for all positive integers $n$. ∎
+:::
+::: q $2+4+6+\dots+2n=n(n+1)$ {Quiz 1 Fall 2026, version B}
+Prove it for all positive integers $n$.
+---
+1. Let $P(n)$ be $2+4+\dots+2n=n(n+1)$, for $n\ge1$.
+2. **Basis step** ($n=1$): left side $=2$. Right side $=1\cdot2=2$. Equal, so $P(1)$ is true.
+3. **Inductive hypothesis:** assume $2+4+\dots+2k=k(k+1)$ for an arbitrary integer $k\ge1$.
+4. **To show** $P(k+1)$: $2+4+\dots+2k+2(k+1)=(k+1)(k+2)$.
+5. **Inductive step:** left side $=k(k+1)+2(k+1)$ (inductive hypothesis)
+6. $=(k+1)(k+2)$ (take out the common factor $k+1$). This is the right side of $P(k+1)$. This completes the inductive step.
+
+**Therefore**, by mathematical induction, $2+4+\dots+2n=n(n+1)$ for all positive integers $n$. ∎
+:::
+::: q $1^2+2^2+\dots+n^2=\frac{n(n+1)(2n+1)}6$ {Sheet 2, 5.1 Q1}
+Prove it for all $n\ge1$.
+---
+1. Let $P(n)$ be $1^2+2^2+\dots+n^2=\frac{n(n+1)(2n+1)}6$, for $n\ge1$.
+2. **Basis step** ($n=1$): left side $=1^2=1$. Right side $=\frac{1\cdot2\cdot3}6=1$. Equal, so $P(1)$ is true.
+3. **Inductive hypothesis:** assume $1^2+\dots+k^2=\frac{k(k+1)(2k+1)}6$ for an arbitrary integer $k\ge1$.
+4. **To show** $P(k+1)$: $1^2+\dots+k^2+(k+1)^2=\frac{(k+1)(k+2)(2k+3)}6$.
+5. **Inductive step:** left side $=\frac{k(k+1)(2k+1)}6+(k+1)^2$ (inductive hypothesis)
+6. $=\frac{(k+1)\big[k(2k+1)+6(k+1)\big]}6$ (common factor $k+1$, common denominator 6)
+7. $=\frac{(k+1)(2k^2+7k+6)}6$ (expand the bracket)
+8. $=\frac{(k+1)(k+2)(2k+3)}6$ (factor: $(k+2)(2k+3)=2k^2+7k+6$). This is the right side of $P(k+1)$. This completes the inductive step.
+
+**Therefore**, by mathematical induction, $1^2+2^2+\dots+n^2=\frac{n(n+1)(2n+1)}6$ for all $n\ge1$. ∎
+:::
+::: q $\sum_{i=0}^n(2i+1)^2=\frac{(n+1)(2n+1)(2n+3)}3$ {Fall 2025 final, Q3 (I); Fall 2026 midterm, Q2 (II); Sheet 2, 5.1 Q2}
+Prove it for every nonnegative integer $n$. (Asked twice in exams: learn it by heart.)
+---
+1. Let $P(n)$ be $\sum_{i=0}^n(2i+1)^2=\frac{(n+1)(2n+1)(2n+3)}3$, for $n\ge0$. The start is $b=0$ because $n$ is nonnegative.
+2. **Basis step** ($n=0$): left side $=(2\cdot0+1)^2=1$. Right side $=\frac{1\cdot1\cdot3}3=1$. Equal, so $P(0)$ is true.
+3. **Inductive hypothesis:** assume $\sum_{i=0}^k(2i+1)^2=\frac{(k+1)(2k+1)(2k+3)}3$ for an arbitrary integer $k\ge0$.
+4. **To show** $P(k+1)$: $\sum_{i=0}^{k+1}(2i+1)^2=\frac{(k+2)(2k+3)(2k+5)}3$. (Put $n=k+1$: $n+1=k+2$, $2n+1=2k+3$, $2n+3=2k+5$.)
+5. **Inductive step:** the term for $i=k+1$ is $(2(k+1)+1)^2=(2k+3)^2$. So $\sum_{i=0}^{k+1}(2i+1)^2=\frac{(k+1)(2k+1)(2k+3)}3+(2k+3)^2$ (inductive hypothesis)
+6. $=\frac{(2k+3)\big[(k+1)(2k+1)+3(2k+3)\big]}3$ (take out the common factor $2k+3$, common denominator 3)
+7. $=\frac{(2k+3)\big[2k^2+3k+1+6k+9\big]}3=\frac{(2k+3)(2k^2+9k+10)}3$ (expand and collect)
+8. $=\frac{(2k+3)(k+2)(2k+5)}3$ (factor: $(k+2)(2k+5)=2k^2+9k+10$). This is the right side of $P(k+1)$. This completes the inductive step.
+
+**Therefore**, by mathematical induction, the formula is true for every nonnegative integer $n$. ∎
+
+Marks in the final: basis 1, hypothesis 1, inductive step 3.5, conclusion 0.5.
+:::
+::: q $\sum_{i=1}^ni^3=\left(\frac{n(n+1)}2\right)^2$ {Spring 2026 midterm (6 marks)}
+Prove it for every positive integer $n$.
+---
+1. Let $P(n)$ be $\sum_{i=1}^ni^3=\frac{n^2(n+1)^2}4$, for $n\ge1$.
+2. **Basis step** ($n=1$): left side $=1^3=1$. Right side $=\left(\frac{1\cdot2}2\right)^2=1$. Equal, so $P(1)$ is true.
+3. **Inductive hypothesis:** assume $\sum_{i=1}^ki^3=\frac{k^2(k+1)^2}4$ for an arbitrary integer $k\ge1$.
+4. **To show** $P(k+1)$: $\sum_{i=1}^{k+1}i^3=\frac{(k+1)^2(k+2)^2}4$.
+5. **Inductive step:** $\sum_{i=1}^{k+1}i^3=\frac{k^2(k+1)^2}4+(k+1)^3$ (inductive hypothesis)
+6. $=\frac{(k+1)^2\big[k^2+4(k+1)\big]}4$ (take out the common factor $(k+1)^2$, common denominator 4)
+7. $=\frac{(k+1)^2(k^2+4k+4)}4=\frac{(k+1)^2(k+2)^2}4$ (perfect square). This is the right side of $P(k+1)$. This completes the inductive step.
+
+**Therefore**, by mathematical induction, $\sum_{i=1}^ni^3=\left(\frac{n(n+1)}2\right)^2$ for every positive integer $n$. ∎
+:::
+
+## 2. Induction: inequalities
+::: rule How to spot it and what to write
+**Spot it:** "prove $<$, $\le$, $>$ or $\ge$ for all $n\ge b$" with powers or factorials.
+
+**Write these lines:** the same template as for sums (Basis step, Inductive hypothesis, To show $P(k+1)$, Inductive step, Conclusion). In the inductive step:
+
+1. Start from the **left** side of $P(k+1)$ and split off the part that is in $P(k)$ (for example $2^{k+1}=2\cdot2^k$, or $(k+1)$ as $k+1$).
+2. Use the hypothesis once (it changes $=$ into $<$ or $\le$).
+3. Finish with a simple fact that is true for $k\ge b$ (like $1\le2^k$ or $2<k+1$). Write the reason beside it.
+4. Check the start value $b$: the statement may be false below it (for $2^n<n!$ it starts at 4).
+:::
+::: q $n<2^n$ {Lecture 2, slide 29}
+Prove $n<2^n$ for all positive integers $n$.
+---
+1. Let $P(n)$ be $n<2^n$, for $n\ge1$.
+2. **Basis step** ($n=1$): $1<2^1=2$. True.
+3. **Inductive hypothesis:** assume $k<2^k$ for an arbitrary integer $k\ge1$.
+4. **To show** $P(k+1)$: $k+1<2^{k+1}$.
+5. **Inductive step:** $k+1<2^k+1$ (inductive hypothesis)
+6. $\le2^k+2^k$ (because $1\le2^k$)
+7. $=2\cdot2^k=2^{k+1}$. So $k+1<2^{k+1}$. This completes the inductive step.
+
+**Therefore**, by mathematical induction, $n<2^n$ for all positive integers $n$. ∎
+:::
+::: q $2^n<n!$ for $n\ge4$ {Lecture 2, slide 30}
+Prove $2^n<n!$ for every integer $n\ge4$.
+---
+1. Let $P(n)$ be $2^n<n!$, for $n\ge4$. (It is false for $n=1,2,3$, so the basis is $n=4$.)
+2. **Basis step** ($n=4$): $2^4=16<4!=24$. True.
+3. **Inductive hypothesis:** assume $2^k<k!$ for an arbitrary integer $k\ge4$.
+4. **To show** $P(k+1)$: $2^{k+1}<(k+1)!$.
+5. **Inductive step:** $2^{k+1}=2\cdot2^k$ (law of exponents)
+6. $<2\cdot k!$ (inductive hypothesis)
+7. $<(k+1)\cdot k!$ (because $2<k+1$ when $k\ge4$)
+8. $=(k+1)!$. So $2^{k+1}<(k+1)!$. This completes the inductive step.
+
+**Therefore**, by mathematical induction, $2^n<n!$ for every integer $n\ge4$. ∎
+:::
+::: q $3^n\ge2n+1$ {Quiz 1 Fall 2026, version C}
+Prove it for all positive integers $n$.
+---
+1. Let $P(n)$ be $3^n\ge2n+1$, for $n\ge1$.
+2. **Basis step** ($n=1$): $3^1=3$ and $2(1)+1=3$. $3\ge3$ is true.
+3. **Inductive hypothesis:** assume $3^k\ge2k+1$ for an arbitrary integer $k\ge1$.
+4. **To show** $P(k+1)$: $3^{k+1}\ge2(k+1)+1=2k+3$.
+5. **Inductive step:** $3^{k+1}=3\cdot3^k$ (law of exponents)
+6. $\ge3(2k+1)=6k+3$ (inductive hypothesis, multiplied by 3)
+7. $\ge2k+3$ (because $6k+3-(2k+3)=4k\ge0$). So $3^{k+1}\ge2k+3$. This completes the inductive step.
+
+**Therefore**, by mathematical induction, $3^n\ge2n+1$ for all positive integers $n$. ∎
+:::
+
+## 3. Induction: divisibility
+::: rule How to spot it and what to write
+**Spot it:** "divisible by $d$", "$d$ divides", "$d\mid$", "is a multiple of $d$", for all $n\ge b$.
+
+**Write these lines:** the same template (Basis step, Inductive hypothesis, To show $P(k+1)$, Inductive step, Conclusion). In the inductive step:
+
+1. Expand $(k+1)^m$ with the binomial expansion.
+2. Regroup as (the old expression $P(k)$ talks about) + $d\times$(an integer).
+3. Say: the first part is divisible by $d$ by the hypothesis, the second is $d$ times an integer, and a sum of two multiples of $d$ is a multiple of $d$.
+:::
+::: q $3$ divides $n^3-n$ {Lecture 2, slide 31}
+Prove $n^3-n$ is divisible by 3 for every positive integer $n$.
+---
+1. Let $P(n)$ be "$3$ divides $n^3-n$", for $n\ge1$.
+2. **Basis step** ($n=1$): $1^3-1=0=3\cdot0$, divisible by 3. True.
+3. **Inductive hypothesis:** assume 3 divides $k^3-k$ for an arbitrary integer $k\ge1$.
+4. **To show** $P(k+1)$: 3 divides $(k+1)^3-(k+1)$.
+5. **Inductive step:** $(k+1)^3-(k+1)=(k^3+3k^2+3k+1)-(k+1)$ (binomial expansion)
+6. $=(k^3-k)+3(k^2+k)$ (regroup)
+7. $k^3-k$ is divisible by 3 (inductive hypothesis). $3(k^2+k)$ is 3 times an integer. The sum of two multiples of 3 is a multiple of 3. This completes the inductive step.
+
+**Therefore**, by mathematical induction, $n^3-n$ is divisible by 3 for every positive integer $n$. ∎
+:::
+::: q $5$ divides $n^5-n$ {Sheet 2, 5.1 Q3}
+Prove it for all $n\ge0$.
+---
+1. Let $P(n)$ be "$5$ divides $n^5-n$", for $n\ge0$.
+2. **Basis step** ($n=0$): $0^5-0=0=5\cdot0$, divisible by 5. True.
+3. **Inductive hypothesis:** assume 5 divides $k^5-k$ for an arbitrary integer $k\ge0$.
+4. **To show** $P(k+1)$: 5 divides $(k+1)^5-(k+1)$.
+5. **Inductive step:** $(k+1)^5=k^5+5k^4+10k^3+10k^2+5k+1$ (binomial expansion, coefficients 1, 5, 10, 10, 5, 1)
+6. $(k+1)^5-(k+1)=k^5+5k^4+10k^3+10k^2+4k$ (subtract $k+1$)
+7. $=(k^5-k)+5(k^4+2k^3+2k^2+k)$ (regroup)
+8. $k^5-k$ is divisible by 5 (inductive hypothesis). $5(k^4+2k^3+2k^2+k)$ is 5 times an integer. Their sum is divisible by 5. This completes the inductive step.
+
+**Therefore**, by mathematical induction, 5 divides $n^5-n$ for all $n\ge0$. ∎
+:::
+
+## 4. Direct proof
+::: rule How to spot it and what to write
+**Spot it:** "prove: if $p$ then $q$" where $p$ gives you something easy to write down (like $n=2k$, $x=10k$), and nothing in the question asks for another method.
+
+**Write these lines:**
+
+1. "Direct proof. Assume $p$."
+2. Translate $p$ with a definition: even $n=2k$, odd $n=2k+1$, multiple of $d$: $n=dk$, rational $\frac ab$ with $b\ne0$.
+3. Do algebra, one step per line, until you reach the form of $q$ (for example $2(\dots)$ for even, $2(\dots)+1$ for odd).
+4. "So $q$ is true. Therefore $p\to q$." ∎
+:::
+::: q The converse in the practice slide {Lecture 2, slide 33 (c)}
+For integers $x,y$: prove "if $x$ is a multiple of 10 or $y$ is a multiple of 10, then $xy$ is a multiple of 10".
+---
+1. Direct proof. Assume $x$ is a multiple of 10 or $y$ is a multiple of 10. There are two cases.
+2. Case 1: $x=10k$ for an integer $k$ (definition of multiple). Then $xy=10ky=10(ky)$, and $ky$ is an integer. So $xy$ is a multiple of 10.
+3. Case 2: $y=10k$ for an integer $k$. Then $xy=10(xk)$, and $xk$ is an integer. So $xy$ is a multiple of 10.
+4. In both cases $xy$ is a multiple of 10.
+
+**Therefore** the converse is **true**. ∎ (Parts (a) and (b) of this slide are false: see section 8.)
+:::
+::: tip More direct proofs in this file
+The two direct steps $p_1\to p_2$ and $p_2\to p_3$ of Lecture 2, slides 20 and 21, and the forward direction of "$n$ odd iff $5n+6$ odd" (Sheet 2, 1.4 Q4) are written out in section 7. The proper-subset proof of the Fall 2025 final Q3 (II)(a) is in section 8.
+:::
+
+## 5. Proof by contraposition
+::: rule How to spot it and what to write
+**Spot it:** "by contraposition", or "if $p$ then $q$" where $q$ is short and easy to deny ("$n$ is even", "$n$ is odd", "5 divides $n$", an "or" in the conclusion).
+
+**Write these lines:**
+
+1. "Proof by contraposition. $p$: ... $q$: ... We prove $\neg q\to\neg p$, which is equivalent to $p\to q$."
+2. Write the contrapositive in words: "If (not $q$), then (not $p$)." Deny "or" with "and" (De Morgan).
+3. "Assume $\neg q$." Translate it: not even means $n=2k+1$, not odd means $n=2k$, 5 does not divide $n$ means $n=5k+r$ with $r=1,2,3,4$.
+4. Algebra, one step per line, until you reach $\neg p$.
+5. "So $\neg q\to\neg p$ is true. Therefore $p\to q$ is true." ∎
+:::
+::: q If $x+y\ge2$ then $x\ge1$ or $y\ge1$ {Sheet 2, 1.4 Q1; Lecture 2, end-of-lecture quiz (its contrapositive)}
+$x,y$ are real numbers. Prove it.
+---
+1. Proof by contraposition. $p$: $x+y\ge2$. $q$: $x\ge1$ or $y\ge1$.
+2. $\neg q=\neg(x\ge1\lor y\ge1)\equiv(x<1)\land(y<1)$ (De Morgan). $\neg p$: $x+y<2$.
+3. Contrapositive: if $x<1$ and $y<1$, then $x+y<2$.
+4. Assume $x<1$ and $y<1$.
+5. Add the two inequalities: $x+y<1+1=2$. So $\neg p$ holds.
+
+**Therefore** the contrapositive is true, so if $x+y\ge2$ then $x\ge1$ or $y\ge1$. ∎
+:::
+::: q If $n^3+5$ is odd then $n$ is even, by contraposition {Sheet 2, 1.4 Q2 (a)}
+---
+1. Proof by contraposition. $p$: $n^3+5$ is odd. $q$: $n$ is even.
+2. Contrapositive: if $n$ is odd, then $n^3+5$ is even.
+3. Assume $n$ is odd: $n=2k+1$ for an integer $k$.
+4. $n^3=(2k+1)^3=8k^3+12k^2+6k+1$ (binomial expansion)
+5. $n^3+5=8k^3+12k^2+6k+6=2(4k^3+6k^2+3k+3)$ (take out 2)
+6. $4k^3+6k^2+3k+3$ is an integer, so $n^3+5$ is even.
+
+**Therefore** the contrapositive is true, so if $n^3+5$ is odd then $n$ is even. ∎
+:::
+::: q If $3n+2$ is even then $n$ is even, by contraposition {Sheet 2, 1.4 Q3 (a)}
+---
+1. Proof by contraposition. $p$: $3n+2$ is even. $q$: $n$ is even.
+2. Contrapositive: if $n$ is odd, then $3n+2$ is odd.
+3. Assume $n=2k+1$ for an integer $k$.
+4. $3n+2=3(2k+1)+2=6k+5=2(3k+2)+1$ (expand, then write as $2(\dots)+1$)
+5. $3k+2$ is an integer, so $3n+2$ is odd.
+
+**Therefore** if $3n+2$ is even then $n$ is even. ∎
+:::
+::: q If $5n+1$ is even then $n$ is odd {Quiz 1 Fall 2026, version A}
+Prove it by contraposition.
+---
+1. Proof by contraposition. $p$: $5n+1$ is even. $q$: $n$ is odd.
+2. Contrapositive: if $n$ is even, then $5n+1$ is odd.
+3. Assume $n$ is even: $n=2k$ for an integer $k$.
+4. $5n+1=10k+1=2(5k)+1$ (write as $2(\dots)+1$)
+5. $5k$ is an integer, so $5n+1$ is odd.
+
+**Therefore** $\neg q\to\neg p$ is true, so if $5n+1$ is even then $n$ is odd. ∎
+:::
+::: q If $3n+1$ is even then $n$ is odd {Quiz 1 Fall 2026, version B}
+Prove it by contraposition.
+---
+1. Proof by contraposition. $p$: $3n+1$ is even. $q$: $n$ is odd.
+2. Contrapositive: if $n$ is even, then $3n+1$ is odd.
+3. Assume $n=2k$ for an integer $k$.
+4. $3n+1=6k+1=2(3k)+1$.
+5. $3k$ is an integer, so $3n+1$ is odd.
+
+**Therefore** if $3n+1$ is even then $n$ is odd. ∎
+:::
+::: q If 5 divides $n^2$ then 5 divides $n$ {Quiz 1 Fall 2026, version C}
+Prove it by contraposition.
+---
+1. Proof by contraposition. $p$: 5 divides $n^2$. $q$: 5 divides $n$.
+2. Contrapositive: if 5 does not divide $n$, then 5 does not divide $n^2$.
+3. Assume 5 does not divide $n$. Then $n=5k+r$ with $k$ an integer and $r\in\{1,2,3,4\}$ (division by 5 leaves a remainder that is not 0).
+4. $n^2=(5k+r)^2=25k^2+10kr+r^2=5(5k^2+2kr)+r^2$ (expand)
+5. $r^2$ is $1,4,9,16$, which leave remainders $1,4,4,1$ when divided by 5.
+6. So $n^2$ leaves remainder 1 or 4 when divided by 5, never 0. 5 does not divide $n^2$.
+
+**Therefore** if 5 divides $n^2$ then 5 divides $n$. ∎
+:::
+::: q If $5n+2$ is even then $n$ is even, by contraposition {Spring 2026 Quiz 1, (III); Fall 2025 midterm (CSE), proof part}
+---
+1. Proof by contraposition. $p$: $5n+2$ is even. $q$: $n$ is even.
+2. Contrapositive: if $n$ is odd, then $5n+2$ is odd.
+3. Assume $n$ is odd: $n=2k+1$ for an integer $k$.
+4. $5n+2=5(2k+1)+2=10k+7=2(5k+3)+1$.
+5. $5k+3$ is an integer, so $5n+2$ is odd.
+
+**Therefore** the contrapositive is true, so if $5n+2$ is even then $n$ is even. ∎
+:::
+::: q If $n^2+2n$ is divisible by 4 then $n$ is even, by contraposition {Fall 2025 final, Q4 (II)(a)}
+---
+1. Proof by contraposition. $p$: $n^2+2n$ is divisible by 4. $q$: $n$ is even.
+2. Contrapositive: if $n$ is odd, then $n^2+2n$ is not divisible by 4.
+3. Assume $n$ is odd: $n=2k+1$ for an integer $k$.
+4. $n^2+2n=(2k+1)^2+2(2k+1)=4k^2+4k+1+4k+2$ (expand)
+5. $=4k^2+8k+3=4(k^2+2k)+3$ (write as $4(\dots)+$ remainder)
+6. $k^2+2k$ is an integer, so $n^2+2n$ leaves remainder 3 when divided by 4. It is not divisible by 4.
+
+**Therefore** the contrapositive is true, so if $n^2+2n$ is divisible by 4 then $n$ is even. ∎
+:::
+
+## 6. Proof by contradiction
+::: rule How to spot it and what to write
+**Spot it:** "by contradiction", "irrational", "there is no largest ...", "is not ...", or a question that asks for both methods.
+
+**Write these lines** (Lecture 2, slides 18 and 19):
+
+1. "Proof by contradiction. Suppose $p$ **and** $\neg q$." (For a single statement $p$: "Suppose $\neg p$.")
+2. Translate both with the definitions (even, odd, rational $=\frac ab$ with integers and $b\ne0$).
+3. Algebra, one step per line, until you get a statement and its negation (for example "$n$ is even and odd", or "$x$ is irrational and rational").
+4. "This is a contradiction. So the assumption $\neg q$ is false, and $q$ is true." ∎
+
+Difference from contraposition: here you assume $p$ too, and the end is an impossible statement, not $\neg p$ by itself.
+:::
+::: q If $3n+2$ is odd, then $n$ is odd {Lecture 2, slide 19}
+---
+1. Proof by contradiction. $p$: $3n+2$ is odd. $q$: $n$ is odd. Suppose $p$ and $\neg q$: $3n+2$ is odd and $n$ is not odd.
+2. $n$ is not odd, so $n$ is even: $n=2k$ for an integer $k$.
+3. $3n+2=3(2k)+2=6k+2=2(3k+1)$ (substitute, take out 2)
+4. $3k+1$ is an integer, so $3n+2$ is even, that is $\neg p$.
+5. Now $p$ and $\neg p$ are both true: a contradiction.
+
+**Therefore** the assumption is false, and if $3n+2$ is odd then $n$ is odd. ∎
+:::
+::: q If $n^3+5$ is odd then $n$ is even, by contradiction {Sheet 2, 1.4 Q2 (b)}
+---
+1. Proof by contradiction. Suppose $n^3+5$ is odd **and** $n$ is odd: $n=2k+1$.
+2. $n^3+5=(2k+1)^3+5=8k^3+12k^2+6k+6=2(4k^3+6k^2+3k+3)$ (expand, take out 2)
+3. So $n^3+5$ is even.
+4. $n^3+5$ is both odd and even: a contradiction.
+
+**Therefore** the assumption "$n$ is odd" is false, and $n$ is even. ∎
+:::
+::: q If $3n+2$ is even then $n$ is even, by contradiction {Sheet 2, 1.4 Q3 (b)}
+---
+1. Proof by contradiction. Suppose $3n+2$ is even **and** $n$ is odd: $n=2k+1$.
+2. $3n+2=6k+5=2(3k+2)+1$, so $3n+2$ is odd.
+3. $3n+2$ is both even and odd: a contradiction.
+
+**Therefore** $n$ is even. ∎
+:::
+::: q If 4 divides $n^2$ then $n$ is even {Quiz 1 Fall 2026, version A}
+Prove it by contradiction.
+---
+1. Proof by contradiction. Suppose 4 divides $n^2$ **and** $n$ is odd: $n=2k+1$.
+2. $n^2=4k^2+4k+1=4(k^2+k)+1$ (expand, take out 4)
+3. So $n^2$ leaves remainder 1 when divided by 4: 4 does not divide $n^2$.
+4. This contradicts "4 divides $n^2$".
+
+**Therefore** $n$ is even. ∎
+:::
+::: q If 3 divides $n^2$ then 3 divides $n$ {Quiz 1 Fall 2026, version B}
+Prove it by contradiction.
+---
+1. Proof by contradiction. Suppose 3 divides $n^2$ **and** 3 does not divide $n$. Then $n=3k+1$ or $n=3k+2$ for an integer $k$.
+2. Case $n=3k+1$: $n^2=9k^2+6k+1=3(3k^2+2k)+1$.
+3. Case $n=3k+2$: $n^2=9k^2+12k+4=3(3k^2+4k+1)+1$.
+4. In both cases $n^2$ leaves remainder 1 when divided by 3, so 3 does not divide $n^2$.
+5. This contradicts "3 divides $n^2$".
+
+**Therefore** 3 divides $n$. ∎
+:::
+::: q If $n$ is even then $n^2+1$ is odd {Quiz 1 Fall 2026, version C}
+Prove it by contradiction.
+---
+1. Proof by contradiction. Suppose $n$ is even **and** $n^2+1$ is even (not odd). Let $n=2k$.
+2. $n^2+1=4k^2+1=2(2k^2)+1$, so $n^2+1$ is odd.
+3. $n^2+1$ is both even and odd: a contradiction.
+
+**Therefore** $n^2+1$ is odd. ∎
+:::
+::: q If $x$ is irrational, then $5x-4$ is irrational {Fall 2026 midterm, Q1 (I) (3 marks)}
+Prove it by contradiction.
+---
+1. Proof by contradiction. Suppose $x$ is irrational **and** $5x-4$ is rational.
+2. Then $5x-4=\frac pq$ for some integers $p,q$ with $q\ne0$ (definition of rational).
+3. $5x=\frac pq+4=\frac{p+4q}q$ (add 4 to both sides)
+4. $x=\frac{p+4q}{5q}$ (divide by 5)
+5. $p+4q$ and $5q$ are integers and $5q\ne0$, so $x$ is rational.
+6. This contradicts "$x$ is irrational".
+
+**Therefore** $5x-4$ is irrational. ∎
+
+Marks: "by contradiction" 0.5, assumption 0.5, algebra 0.5, contradiction 1, conclusion 0.5.
+:::
+::: q The product of a nonzero rational and an irrational is irrational {Spring 2026 midterm (2 marks)}
+---
+1. Proof by contradiction. Let $r$ be rational with $r\ne0$, and $s$ irrational. Suppose $rs$ is rational.
+2. $r=\frac ab$ with integers $a\ne0,b\ne0$, and $rs=\frac pq$ with integers $p,q$, $q\ne0$ (definition of rational).
+3. $s=\frac pq\div\frac ab=\frac{pb}{qa}$ (divide by $r$, allowed because $r\ne0$)
+4. $pb$ and $qa$ are integers and $qa\ne0$, so $s$ is rational.
+5. This contradicts "$s$ is irrational".
+
+**Therefore** $rs$ is irrational. ∎
+:::
+::: q If $5n+2$ is even then $n$ is even, by contradiction {Fall 2025 midterm (CSE), proof part}
+---
+1. Proof by contradiction. Suppose $5n+2$ is even **and** $n$ is odd: $n=2k+1$.
+2. $5n+2=10k+7=2(5k+3)+1$, so $5n+2$ is odd.
+3. $5n+2$ is both even and odd: a contradiction.
+
+**Therefore** $n$ is even. ∎
+:::
+::: q If $n^2+2n$ is divisible by 4 then $n$ is even, by contradiction {Fall 2025 final, Q4 (II)(b)}
+---
+1. Proof by contradiction. Suppose $n^2+2n$ is divisible by 4 **and** $n$ is odd: $n=2k+1$.
+2. $n^2+2n=4k^2+8k+3=4(k^2+2k)+3$ (same algebra as the contraposition proof)
+3. So $n^2+2n$ leaves remainder 3 when divided by 4: it is not divisible by 4.
+4. $n^2+2n$ is divisible by 4 and not divisible by 4: a contradiction.
+
+**Therefore** the assumption "$n$ is odd" is false, and $n$ is even. ∎
+:::
+::: q There is no largest integer {Lecture 2, end-of-lecture quiz}
+Prove it by contradiction.
+---
+1. Proof by contradiction. Suppose there is a largest integer $N$: $m\le N$ for every integer $m$.
+2. $N+1$ is an integer (a sum of integers).
+3. $N+1>N$, so $N+1$ is an integer larger than the largest integer.
+4. This contradicts the choice of $N$.
+
+**Therefore** there is no largest integer. ∎
+:::
+
+## 7. Equivalent statements and if-and-only-if
+::: rule How to spot it and what to write
+**Spot it:** "if and only if", "iff", "show these statements are equivalent".
+
+**Write these lines:**
+
+1. For $p\leftrightarrow q$: "We prove $p\to q$ and $q\to p$" (Table 8: $p\leftrightarrow q\equiv(p\to q)\land(q\to p)$).
+2. Prove each direction with its own method (direct, contraposition or contradiction), and label it ($\Rightarrow$) and ($\Leftarrow$).
+3. For three statements $p_1,p_2,p_3$: prove the circle $p_1\to p_2$, $p_2\to p_3$, $p_3\to p_1$.
+4. "Both directions hold, so $p\leftrightarrow q$." ∎ One direction alone gets only half the marks.
+:::
+::: q Three equivalent statements about $n$ {Lecture 2, slides 20 and 21}
+For an integer $n$: $p_1$: $n$ is even. $p_2$: $n-1$ is odd. $p_3$: $n^2$ is even. Show they are equivalent.
+---
+1. Plan: prove $p_1\to p_2$, $p_2\to p_3$ and $p_3\to p_1$.
+2. $p_1\to p_2$ (direct). Suppose $n$ is even: $n=2k$. Then $n-1=2k-1=2(k-1)+1$. $k-1$ is an integer, so $n-1$ is odd.
+3. $p_2\to p_3$ (direct). Suppose $n-1$ is odd: $n-1=2k+1$. Then $n=2k+2$ and $n^2=(2k+2)^2=4k^2+8k+4=2(2k^2+4k+2)$. So $n^2$ is even.
+4. $p_3\to p_1$ (contraposition). Prove "if $n$ is odd, then $n^2$ is odd". Let $n=2k+1$: $n^2=4k^2+4k+1=2(2k^2+2k)+1$, odd.
+5. All three conditionals in the circle hold.
+
+**Therefore** $p_1$, $p_2$ and $p_3$ are equivalent. ∎
+:::
+::: q $n$ is odd if and only if $5n+6$ is odd {Sheet 2, 1.4 Q4}
+Prove both directions.
+---
+1. We prove ($\Rightarrow$) "if $n$ is odd then $5n+6$ is odd" and ($\Leftarrow$) "if $5n+6$ is odd then $n$ is odd".
+2. ($\Rightarrow$) Direct proof. Assume $n=2k+1$. Then $5n+6=10k+5+6=10k+11=2(5k+5)+1$, which is odd.
+3. ($\Leftarrow$) Contraposition: prove "if $n$ is even, then $5n+6$ is even". Assume $n=2k$. Then $5n+6=10k+6=2(5k+3)$, which is even.
+4. Both directions are proved.
+
+**Therefore** $n$ is odd if and only if $5n+6$ is odd. ∎
+:::
+::: watch The sheet's model answer proves only one direction
+It shows only ($\Rightarrow$). "If and only if" needs both directions, so write ($\Leftarrow$) too.
+:::
+
+## 8. Counterexample and true or false with a reason
+::: rule How to spot it and what to write
+**Spot it:** "disprove", "show it is false", "prove or disprove", "true or false, give a reason", and words like "every", "for all", "always".
+
+**Write these lines:**
+
+1. Write the verdict first: **True** or **False**.
+2. **False** for a "for all" claim: one concrete counterexample is enough. Write the values, put them in, and show the claim fails there (Lecture 2, slide 22). Try small values first ($0,1,2,3$, $\{1\}$, $\{1,2\}$).
+3. **True**: a short general reason from the definition that works for every case. An example is not a proof.
+4. End with one sentence: "So the statement is false (true)."
+:::
+::: q Every positive integer is the sum of the squares of two integers {Lecture 2, slide 22}
+Show that this statement is false.
+---
+1. The claim is a "for all" statement, so one counterexample disproves it.
+2. Try $3$. The only squares not larger than 3 are $0^2=0$ and $1^2=1$ (since $2^2=4>3$).
+3. A sum of two of them can only be $0+0=0$, $0+1=1$ or $1+1=2$. None is 3.
+4. So 3 is not the sum of two squares.
+
+**Therefore** 3 is a counterexample and the statement is false. ∎
+:::
+::: q Prove or disprove: (a) and (b) {Lecture 2, slide 33 (a), (b)}
+For integers $x,y$: (a) if $xy$ is a multiple of 10, then $x$ is a multiple of 10 or $y$ is a multiple of 10. (b) The contrapositive of (a).
+---
+1. (a) **False.** Counterexample $x=2$, $y=5$: $xy=10$ is a multiple of 10, but neither 2 nor 5 is a multiple of 10.
+2. (b) The contrapositive is "if $x$ is not a multiple of 10 **and** $y$ is not a multiple of 10, then $xy$ is not a multiple of 10" (De Morgan turns "or" into "and").
+3. A statement and its contrapositive are equivalent, so (b) is **false** too. The same pair $x=2$, $y=5$ shows it: neither is a multiple of 10, but $xy=10$ is.
+
+**Therefore** (a) and (b) are both false. (Part (c), the converse, is true: section 4.)
+:::
+::: q Three "for all" claims to disprove {Quiz 1 Fall 2026, versions A, B and C}
+(A) $n^2\ge n+1$ for all positive integers $n$. (B) Every positive integer is a perfect square. (C) Every positive integer is prime.
+---
+1. (A) **False.** Take $n=1$: $n^2=1$ and $n+1=2$, and $1\ge2$ is false.
+2. (B) **False.** Take $n=2$: $1^2=1<2<4=2^2$, so no integer squares to 2. 2 is not a perfect square.
+3. (C) **False.** Take $n=4=2\cdot2$: it has the divisor 2, so it is not prime. ($n=1$ also works: a prime must be greater than 1.)
+
+**Therefore** each claim is false, shown by one counterexample.
+:::
+::: q $x^2>x$ for every real $x$ {Lecture 2, end-of-lecture quiz}
+Disprove it.
+---
+1. One counterexample is enough. Take $x=\frac12$.
+2. $x^2=\frac14$ and $x=\frac12$. $\frac14>\frac12$ is false.
+
+**Therefore** the statement is false. ($x=0$ and $x=1$ also work, since $x^2=x$ there.)
+:::
+::: q True or false (2 marks) {Fall 2026 midterm, Q1 (IV)}
+(1) "$p$ only if $q$" means $q\to p$. (2) $a_n=a_{n-1}+2a_{n-2}$ with $a_0=1,a_1=2$ gives 1, 2, 4, 10. (3) $A\times B=B\times A$. (4) Every tree is bipartite.
+---
+1. (1) **False.** "$p$ only if $q$" means $p\to q$ (Lecture 1, slide 26). $q\to p$ is its converse, and the two differ when $p=F,q=T$.
+2. (2) **False.** $a_2=a_1+2a_0=2+2=4$, $a_3=a_2+2a_1=4+4=8$. The terms are 1, 2, 4, 8, not 10.
+3. (3) **False.** Counterexample $A=\{1\}$, $B=\{2\}$: $A\times B=\{(1,2)\}$ and $B\times A=\{(2,1)\}$, and $(1,2)\ne(2,1)$ because pairs are ordered.
+4. (4) **True.** A tree has no circuits, so it has no odd cycle. Pick any vertex as the root and colour the levels red, blue, red, ... Every edge joins a vertex at level $j$ to one at level $j+1$, so it joins two different colours. So every tree is bipartite.
+
+**Therefore** F, F, F, T.
+:::
+::: q True or false, with a reason (4 marks) {Fall 2025 final, Q3 (II); Sheet 3, practice sheet true or false}
+(a) If $A\subset B$ and $B\subset C$, then $A\subset C$ and $A\ne C$. (b) $R=\{(a,b)\mid a^2=b^2\}$ on the integers is reflexive and symmetric but not transitive. (c) If $|A\times B|=|B\times A|$ then $|A|=|B|$. (d) The empty relation on a non-empty set is symmetric and transitive.
+---
+1. (a) With $\subset$ meaning **proper** subset (Lecture 3, slide 16): **True.** Take $x\in A$. Then $x\in B$ (since $A\subseteq B$), so $x\in C$ (since $B\subseteq C$). So $A\subseteq C$. Also $B\ne C$ gives an element $z\in C$ with $z\notin B$; then $z\notin A$ (because $A\subseteq B$). So $A\ne C$, and $A\subset C$.
+2. (a) With $\subset$ allowing equality (the model answer): **False**, because $A=B=C=\{1\}$ gives $A\subseteq B$, $B\subseteq C$ but $A=C$. In the exam, write which meaning you use and give that line.
+3. (b) **False.** Reflexive: $a^2=a^2$ for every $a$. Symmetric: $a^2=b^2$ gives $b^2=a^2$. Transitive: $a^2=b^2$ and $b^2=c^2$ give $a^2=c^2$, so $(a,c)\in R$. It **is** transitive, so "not transitive" is false.
+4. (c) **False.** $|A\times B|=|A|\cdot|B|=|B|\cdot|A|=|B\times A|$ for all sets. Counterexample $A=\{1\}$, $B=\{1,2\}$: both products have 2 elements, but $|A|=1\ne2=|B|$.
+5. (d) **True.** $R=\varnothing$ has no pairs. Symmetric: "if $(a,b)\in R$ then $(b,a)\in R$" never has a true "if", so it is vacuously true. Transitive: the same reason. (It is **not** reflexive: the set has some element $a$, and $(a,a)\notin\varnothing$.)
+
+**Therefore** (a) true for proper subsets (false if $\subset$ allows equality), (b) false, (c) false, (d) true.
+:::
+::: watch Part (a) in the model answer
+The model answer says (a) is false with $A=B=C$. That only works if $\subset$ allows equality. The lecture uses $\subset$ for a proper subset, and then (a) is true. Write both lines in the exam.
+:::
+
+## 9. Find the mistake in a proof
+::: rule How to spot it and what to write
+**Spot it:** "find the mistake", "what is wrong", "is this solution right", a list of numbered steps.
+
+**Write these lines:**
+
+1. Check each step and its reason. Say "steps 1 to ... are valid" for the good ones.
+2. Look for: division by something that may be 0, squaring (a one-way step that adds roots), using what you want to prove, a "for all" proved by one example.
+3. Name the wrong step, and say exactly why it is wrong.
+4. If it is an equation, put every answer back into the **original** equation and keep only those that work.
+:::
+::: q "1 = 2" {Lecture 2, slide 23}
+$a=b$ are equal positive integers. Steps: (1) $a=b$ (2) $a^2=ab$ (3) $a^2-b^2=ab-b^2$ (4) $(a-b)(a+b)=b(a-b)$ (5) $a+b=b$ (6) $2b=b$ (7) $2=1$. Find the mistake.
+---
+1. Step 2: multiply both sides of (1) by $a$. Valid.
+2. Step 3: subtract $b^2$ from both sides. Valid.
+3. Step 4: factor both sides ($a^2-b^2=(a-b)(a+b)$). Valid.
+4. Step 5 divides both sides by $a-b$. But $a=b$, so $a-b=0$. Division by zero is not allowed.
+5. Steps 6 and 7 are valid algebra, but they start from the false line 5.
+
+**Therefore** the mistake is **step 5**: it divides by $a-b=0$. ∎
+:::
+::: q Is this solution right? {Sheet 2, 1.4 Q5}
+$\sqrt{x+3}=3-x$. Square: $x+3=x^2-6x+9$, so $0=x^2-7x+6=(x-1)(x-6)$, so $x=1$ or $x=6$.
+---
+1. The algebra after squaring is right: $x+3=x^2-6x+9$ gives $x^2-7x+6=(x-1)(x-6)=0$.
+2. Squaring is a one-way step: $a=b\to a^2=b^2$, but $a^2=b^2$ does not give $a=b$. It can add false roots, so test each root in the original equation.
+3. $x=1$: $\sqrt{1+3}=2$ and $3-1=2$. Equal ✓
+4. $x=6$: $\sqrt{6+3}=3$ but $3-6=-3$. $3\ne-3$ ✗
+
+**Therefore** the solution is **not** right: only $x=1$ solves the equation. $x=6$ is a false root added by the squaring step. ∎
+:::
+
+## 10. Equivalence and tautology by the laws of logic
+::: rule How to spot it and what to write
+**Spot it:** "show ... is logically equivalent to ... using the laws", "show it is a tautology without a truth table", "simplify".
+
+**Write these lines** (Lecture 2, slides 9 and 10): one law per line, with the law's name on the right.
+
+1. Remove every arrow: $a\to b\equiv\neg a\lor b$ and $a\leftrightarrow b\equiv(a\land b)\lor(\neg a\land\neg b)$.
+2. Push $\neg$ inside with De Morgan, and remove $\neg\neg$ (double negation).
+3. Use commutative and associative laws to put $x$ next to $\neg x$, then negation law ($x\lor\neg x\equiv T$, $x\land\neg x\equiv F$).
+4. Finish with domination ($x\lor T\equiv T$) or identity ($x\lor F\equiv x$).
+5. Tautology: the chain must end in **T**. Equivalence: transform one side into the other, or both sides into the same formula.
+:::
+::: q $\neg(p\lor(\neg p\land q))\equiv\neg p\land\neg q$ {Lecture 2, slide 9}
+---
+1. $\neg(p\lor(\neg p\land q))\equiv\neg p\land\neg(\neg p\land q)$ (second De Morgan law)
+2. $\equiv\neg p\land[\neg(\neg p)\lor\neg q]$ (first De Morgan law)
+3. $\equiv\neg p\land(p\lor\neg q)$ (double negation law)
+4. $\equiv(\neg p\land p)\lor(\neg p\land\neg q)$ (second distributive law)
+5. $\equiv F\lor(\neg p\land\neg q)$ (negation law: $\neg p\land p\equiv F$)
+6. $\equiv(\neg p\land\neg q)\lor F$ (commutative law for disjunction)
+7. $\equiv\neg p\land\neg q$ (identity law for F)
+
+**Therefore** $\neg(p\lor(\neg p\land q))\equiv\neg p\land\neg q$. ∎
+:::
+::: q $(p\land q)\to(p\lor q)$ is a tautology {Lecture 2, slide 10}
+---
+1. $(p\land q)\to(p\lor q)\equiv\neg(p\land q)\lor(p\lor q)$ (conditional law $a\to b\equiv\neg a\lor b$)
+2. $\equiv(\neg p\lor\neg q)\lor(p\lor q)$ (first De Morgan law)
+3. $\equiv(\neg p\lor p)\lor(\neg q\lor q)$ (associative and commutative laws for disjunction)
+4. $\equiv T\lor T$ (negation law)
+5. $\equiv T$ (domination law)
+
+**Therefore** $(p\land q)\to(p\lor q)$ is a tautology. ∎
+:::
+::: q Six tautologies by the laws {Sheet 2, 1.3 Q3}
+Show each is a tautology: (a) $[\neg p\land(p\lor q)]\to q$ (b) $p\to(p\lor q)$ (c) $\neg p\to(p\to q)$ (d) $(p\land q)\to(p\to q)$ (e) $\neg(p\to q)\to p$ (f) $\neg(p\to q)\to\neg q$
+---
+**(a)**
+
+1. $[\neg p\land(p\lor q)]\to q\equiv\neg[\neg p\land(p\lor q)]\lor q$ (conditional law)
+2. $\equiv[p\lor\neg(p\lor q)]\lor q$ (first De Morgan law, double negation)
+3. $\equiv[p\lor(\neg p\land\neg q)]\lor q$ (second De Morgan law)
+4. $\equiv[(p\lor\neg p)\land(p\lor\neg q)]\lor q$ (distributive law)
+5. $\equiv[T\land(p\lor\neg q)]\lor q\equiv(p\lor\neg q)\lor q$ (negation law, identity law)
+6. $\equiv p\lor(\neg q\lor q)\equiv p\lor T\equiv T$ (associative, negation, domination laws)
+
+**(b)**
+
+1. $p\to(p\lor q)\equiv\neg p\lor(p\lor q)$ (conditional law)
+2. $\equiv(\neg p\lor p)\lor q\equiv T\lor q\equiv T$ (associative, negation, domination laws)
+
+**(c)**
+
+1. $\neg p\to(p\to q)\equiv\neg\neg p\lor(\neg p\lor q)$ (conditional law, twice)
+2. $\equiv p\lor(\neg p\lor q)$ (double negation)
+3. $\equiv(p\lor\neg p)\lor q\equiv T\lor q\equiv T$ (associative, negation, domination laws)
+
+**(d)**
+
+1. $(p\land q)\to(p\to q)\equiv\neg(p\land q)\lor(\neg p\lor q)$ (conditional law, twice)
+2. $\equiv(\neg p\lor\neg q)\lor(\neg p\lor q)$ (first De Morgan law)
+3. $\equiv(\neg p\lor\neg p)\lor(\neg q\lor q)$ (associative and commutative laws)
+4. $\equiv\neg p\lor T\equiv T$ (idempotent, negation, domination laws)
+
+**(e)**
+
+1. $\neg(p\to q)\to p\equiv\neg\neg(p\to q)\lor p$ (conditional law)
+2. $\equiv(\neg p\lor q)\lor p$ (double negation, conditional law)
+3. $\equiv(\neg p\lor p)\lor q\equiv T\lor q\equiv T$ (commutative and associative, negation, domination laws)
+
+**(f)**
+
+1. $\neg(p\to q)\to\neg q\equiv\neg\neg(p\to q)\lor\neg q$ (conditional law)
+2. $\equiv(\neg p\lor q)\lor\neg q$ (double negation, conditional law)
+3. $\equiv\neg p\lor(q\lor\neg q)\equiv\neg p\lor T\equiv T$ (associative, negation, domination laws)
+
+**Therefore** all six are tautologies. ∎ (The same six by truth table are in section 11.)
+:::
+::: q $\neg(p\leftrightarrow q)\equiv p\leftrightarrow\neg q$ by laws {Sheet 2, 1.3 Q4}
+---
+Left side:
+
+1. $\neg(p\leftrightarrow q)\equiv\neg[(p\land q)\lor(\neg p\land\neg q)]$ (Table 8)
+2. $\equiv\neg(p\land q)\land\neg(\neg p\land\neg q)$ (second De Morgan law)
+3. $\equiv(\neg p\lor\neg q)\land(p\lor q)$ (first De Morgan law twice, double negation)
+
+Right side:
+
+4. $p\leftrightarrow\neg q\equiv(p\land\neg q)\lor(\neg p\land q)$ (Table 8 with $\neg q$ for $q$, double negation)
+5. $\equiv[(p\land\neg q)\lor\neg p]\land[(p\land\neg q)\lor q]$ (distributive law)
+6. $\equiv[(p\lor\neg p)\land(\neg q\lor\neg p)]\land[(p\lor q)\land(\neg q\lor q)]$ (distributive and commutative laws)
+7. $\equiv[T\land(\neg q\lor\neg p)]\land[(p\lor q)\land T]$ (negation law)
+8. $\equiv(\neg p\lor\neg q)\land(p\lor q)$ (identity and commutative laws)
+
+**Therefore** both sides equal $(\neg p\lor\neg q)\land(p\lor q)$, so $\neg(p\leftrightarrow q)\equiv p\leftrightarrow\neg q$. ∎
+:::
+
+## 11. Equivalence by truth table
+::: rule How to spot it and what to write
+**Spot it:** "show using a truth table", "construct a truth table to show", "not equivalent", "tautology" (when laws are not asked for).
+
+**Write these lines:**
+
+1. $n$ letters give $2^n$ rows, in the lecture order (TT, TF, FT, FF).
+2. One column per piece, inside brackets first. $\to$ is F only for T→F; $\leftrightarrow$ is T when both sides match.
+3. **Equivalent:** "The columns of $A$ and $B$ agree in every row, so $A\equiv B$."
+4. **Not equivalent:** one row where they differ is enough: "In row ..., $A$ is T and $B$ is F, so $A\not\equiv B$."
+5. **Tautology:** "The last column is T in every row, so it is a tautology."
+:::
+::: q $p\to q\equiv\neg q\to\neg p$ {Lecture 1, slides 34 and 35}
+Show with a truth table that a conditional and its contrapositive are equivalent.
+---
+| $p$ | $q$ | $\neg p$ | $\neg q$ | $p\to q$ | $\neg q\to\neg p$ |
+|---|---|---|---|---|---|
+| T | T | F | F | **T** | **T** |
+| T | F | F | T | **F** | **F** |
+| F | T | T | F | **T** | **T** |
+| F | F | T | T | **T** | **T** |
+
+1. Two letters, so 4 rows. Columns $\neg p$, $\neg q$, then the two conditionals (F only for T→F).
+2. The last two columns agree in every row.
+
+**Therefore** $p\to q\equiv\neg q\to\neg p$. ∎
+:::
+::: q Converse and inverse are not equivalent to $p\to q$ {Lecture 1, slide 36}
+---
+| $p$ | $q$ | $p\to q$ | $\neg p\to\neg q$ (inverse) | $q\to p$ (converse) |
+|---|---|---|---|---|
+| T | T | T | T | T |
+| T | F | **F** | **T** | **T** |
+| F | T | **T** | **F** | **F** |
+| F | F | T | T | T |
+
+1. In row 2 ($p=T,q=F$), $p\to q$ is F but the inverse and the converse are T.
+2. One different row is enough.
+
+**Therefore** neither the converse nor the inverse is equivalent to $p\to q$. (The converse and the inverse agree in every row, so they are equivalent to each other.) ∎
+:::
+::: q $\neg p\lor q\equiv p\to q$ {Lecture 2, slide 4}
+---
+| $p$ | $q$ | $\neg p$ | $\neg p\lor q$ | $p\to q$ |
+|---|---|---|---|---|
+| T | T | F | **T** | **T** |
+| T | F | F | **F** | **F** |
+| F | T | T | **T** | **T** |
+| F | F | T | **T** | **T** |
+
+**Therefore** the last two columns agree in every row, so $\neg p\lor q\equiv p\to q$. ∎
+:::
+::: q De Morgan's second law $\neg(p\lor q)\equiv\neg p\land\neg q$ {Lecture 2, slide 5}
+---
+| $p$ | $q$ | $\neg p$ | $\neg q$ | $p\lor q$ | $\neg(p\lor q)$ | $\neg p\land\neg q$ |
+|---|---|---|---|---|---|---|
+| T | T | F | F | T | **F** | **F** |
+| T | F | F | T | T | **F** | **F** |
+| F | T | T | F | T | **F** | **F** |
+| F | F | T | T | F | **T** | **T** |
+
+**Therefore** the last two columns agree in every row, so the law holds. ∎
+:::
+::: q Six tautologies by truth table {Sheet 2, 1.3 Q3}
+(a) $[\neg p\land(p\lor q)]\to q$ (b) $p\to(p\lor q)$ (c) $\neg p\to(p\to q)$ (d) $(p\land q)\to(p\to q)$ (e) $\neg(p\to q)\to p$ (f) $\neg(p\to q)\to\neg q$
+---
+| $p$ | $q$ | $\neg p\land(p\lor q)$ | $p\to q$ | $\neg(p\to q)$ | (a) | (b) | (c) | (d) | (e) | (f) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| T | T | F | T | F | **T** | **T** | **T** | **T** | **T** | **T** |
+| T | F | F | F | T | **T** | **T** | **T** | **T** | **T** | **T** |
+| F | T | T | T | F | **T** | **T** | **T** | **T** | **T** | **T** |
+| F | F | F | T | F | **T** | **T** | **T** | **T** | **T** | **T** |
+
+1. Each final column uses: a conditional is F only when the left is T and the right is F. That never happens here. For example (f) in row 2: $\neg(p\to q)=T$ and $\neg q=T$, so $T\to T=T$.
+
+**Therefore** all six columns are T in every row: all six are tautologies. ∎
+:::
+::: q $\neg(p\leftrightarrow q)\equiv p\leftrightarrow\neg q$ by truth table {Sheet 2, 1.3 Q4}
+---
+| $p$ | $q$ | $p\leftrightarrow q$ | $\neg(p\leftrightarrow q)$ | $\neg q$ | $p\leftrightarrow\neg q$ |
+|---|---|---|---|---|---|
+| T | T | T | **F** | F | **F** |
+| T | F | F | **T** | T | **T** |
+| F | T | F | **T** | F | **T** |
+| F | F | T | **F** | T | **F** |
+
+**Therefore** the bold columns agree in every row, so $\neg(p\leftrightarrow q)\equiv p\leftrightarrow\neg q$. ∎
+:::
+::: q $(p\to q)\to r$ and $p\to(q\to r)$ are not equivalent {Sheet 2, 1.3 Q5}
+---
+1. One row where they differ is enough. Take $p=F$, $q=F$, $r=F$.
+2. $(p\to q)\to r=(F\to F)\to F=T\to F=$ **F**.
+3. $p\to(q\to r)=F\to(F\to F)=F\to T=$ **T**.
+4. The values differ in this row. (They also differ at $p=F$, $q=T$, $r=F$.)
+
+**Therefore** $(p\to q)\to r\not\equiv p\to(q\to r)$. ∎
+:::
+::: q $(p\leftrightarrow q)\oplus(\neg p\leftrightarrow q)$ is a tautology {Sheet 1, 1.1 Q11 (d)}
+---
+| $p$ | $q$ | $\neg p$ | $p\leftrightarrow q$ | $\neg p\leftrightarrow q$ | (d) |
+|---|---|---|---|---|---|
+| T | T | F | T | F | **T** |
+| T | F | F | F | T | **T** |
+| F | T | T | F | T | **T** |
+| F | F | T | T | F | **T** |
+
+1. $\oplus$ is T when the two sides differ. $\neg p\leftrightarrow q$ is always the opposite of $p\leftrightarrow q$, so they always differ.
+
+**Therefore** the last column is T in every row: it is a tautology. ∎
+:::
+
+## 12. Set identities (laws, membership table, element argument)
+::: rule How to spot it and what to write
+**Spot it:** "prove the set identity", "show $X=Y$", "membership table", "prove or disprove" with $\cup,\cap,-,\overline{\ },\oplus$.
+
+**Three ways** (Lecture 3, slide 34). Write the one the question asks for:
+
+1. **Laws:** rewrite $A-B=A\cap\overline B$, then one set law per line with its name (distributive, De Morgan, complement $A\cup\overline A=U$, identity $X\cap U=X$, ...), until you reach the other side.
+2. **Membership table:** $2^n$ rows of 1 and 0, a column per piece, and "the two final columns are identical, so the identity holds".
+3. **Element argument (each side is a subset of the other):** "Let $x\in$ left side. Then ... so $x\in$ right side. So left $\subseteq$ right." Then the other direction. "So the two sets are equal."
+
+To **disprove**, give small sets (like $A=\{1\}$, $B=\{2\}$) and compute both sides.
+:::
+::: q Distributive law by membership table {Lecture 3, slide 35}
+Show $A\cup(B\cap C)=(A\cup B)\cap(A\cup C)$ with a membership table.
+---
+| $A$ | $B$ | $C$ | $B\cap C$ | $A\cup(B\cap C)$ | $A\cup B$ | $A\cup C$ | $(A\cup B)\cap(A\cup C)$ |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 | 1 | 1 | **1** | 1 | 1 | **1** |
+| 1 | 1 | 0 | 0 | **1** | 1 | 1 | **1** |
+| 1 | 0 | 1 | 0 | **1** | 1 | 1 | **1** |
+| 1 | 0 | 0 | 0 | **1** | 1 | 1 | **1** |
+| 0 | 1 | 1 | 1 | **1** | 1 | 1 | **1** |
+| 0 | 1 | 0 | 0 | **0** | 1 | 0 | **0** |
+| 0 | 0 | 1 | 0 | **0** | 0 | 1 | **0** |
+| 0 | 0 | 0 | 0 | **0** | 0 | 0 | **0** |
+
+1. Three sets give $2^3=8$ rows. 1 means "in the set", 0 means "not in it".
+2. $\cap$ is 1 only when both are 1. $\cup$ is 1 when at least one is 1.
+
+**Therefore** columns 5 and 8 are identical in every row, so the identity holds. ∎
+:::
+::: q Prove or disprove four set statements {Lecture 3, slide 60}
+(a) $A\cap(B-A)=A$. (b) $A\cup(B-A)=A\cup B$. (c) $A-B=B-A$. (d) $A\cup B=A\cap B$.
+---
+1. (a) **False.** $B-A$ has no element of $A$, so $A\cap(B-A)=\varnothing$. Counterexample $A=\{1\}$, $B=\{2\}$: $A\cap(B-A)=\{1\}\cap\{2\}=\varnothing\ne\{1\}=A$.
+2. (b) **True.** $A\cup(B-A)=A\cup(B\cap\overline A)$ (definition of difference)
+3. $=(A\cup B)\cap(A\cup\overline A)$ (distributive law)
+4. $=(A\cup B)\cap U$ (complement law)
+5. $=A\cup B$ (identity law)
+6. (c) **False.** $A=\{1\}$, $B=\{2\}$: $A-B=\{1\}\ne\{2\}=B-A$.
+7. (d) **False.** $A=\{1\}$, $B=\{2\}$: $A\cup B=\{1,2\}\ne\varnothing=A\cap B$.
+
+**Therefore** only (b) is true.
+:::
+::: q If $A-B=\varnothing$ then $A\subseteq B$ {Sheet 3, practice sheet true or false}
+---
+1. **True.** Element argument. Let $x\in A$.
+2. Suppose $x\notin B$. Then $x\in A-B$ (definition of difference). But $A-B=\varnothing$ has no elements: a contradiction.
+3. So $x\in B$. Every element of $A$ is in $B$.
+
+**Therefore** $A\subseteq B$. ∎
+:::
+::: q $A\oplus B=(A\cup B)-(A\cap B)$ {Sheet 3, practice sheet true or false}
+---
+| $A$ | $B$ | $A-B$ | $B-A$ | $A\oplus B=(A-B)\cup(B-A)$ | $A\cup B$ | $A\cap B$ | $(A\cup B)-(A\cap B)$ |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 | 0 | 0 | **0** | 1 | 1 | **0** |
+| 1 | 0 | 1 | 0 | **1** | 1 | 0 | **1** |
+| 0 | 1 | 0 | 1 | **1** | 1 | 0 | **1** |
+| 0 | 0 | 0 | 0 | **0** | 0 | 0 | **0** |
+
+**Therefore** the two bold columns agree in every row, so the statement is **true**. ∎
+:::
+::: tip Set statements in the true or false questions
+$A\times B\ne B\times A$ and the proper-subset chain are in section 8 (Fall 2026 midterm Q1 (IV), Fall 2025 final Q3 (II)).
+:::
+
+## 13. Relation properties
+::: rule How to spot it and what to write
+**Spot it:** "reflexive", "symmetric", "transitive", "is $R$ ...? justify".
+
+**Write these lines** (Lecture 3, slides 55 to 58):
+
+1. Reflexive: $(a,a)\in R$ for **every** $a$. Yes: "put $b=a$: ... is true for every $a$". No: name one missing $(a,a)$.
+2. Symmetric: $(a,b)\in R\Rightarrow(b,a)\in R$. Yes: "swap $a$ and $b$: the rule says the same". No: one pair $(a,b)\in R$ with $(b,a)\notin R$, with numbers.
+3. Transitive: $(a,b),(b,c)\in R\Rightarrow(a,c)\in R$. Yes: a general reason. No: one chain $(a,b),(b,c)\in R$ with $(a,c)\notin R$.
+4. An "if" that never starts (no pairs) is vacuously true.
+:::
+::: q The six relations on the integers {Lecture 3, slides 55 to 57}
+$R_1$: $a\le b$. $R_2$: $a>b$. $R_3$: $a=b$ or $a=-b$. $R_4$: $a=b$. $R_5$: $a=b+1$. $R_6$: $a+b\le3$. Which are reflexive? Symmetric? (Transitive is added here because the final asks it.)
+---
+1. $R_1$: reflexive, since $a\le a$ for every $a$. Not symmetric: $3\le4$ but $4\not\le3$. Transitive: $a\le b$ and $b\le c$ give $a\le c$.
+2. $R_2$: not reflexive: $3>3$ is false. Not symmetric: $4>3$ but $3\not>4$. Transitive: $a>b>c$ gives $a>c$.
+3. $R_3$: reflexive, $a=a$. Symmetric: $a=\pm b$ gives $b=\pm a$. Transitive: $a=\pm b$ and $b=\pm c$ give $a=\pm c$.
+4. $R_4$: reflexive, symmetric and transitive (equality).
+5. $R_5$: not reflexive: $3\ne3+1$. Not symmetric: $(4,3)\in R_5$ since $4=3+1$, but $3\ne4+1$. Not transitive: $(3,2)$ and $(2,1)$ are in $R_5$, but $3\ne1+1$.
+6. $R_6$: not reflexive: $(4,4)$ gives $8\not\le3$. Symmetric: $a+b=b+a$. Not transitive: $(2,1)$ and $(1,2)$ are in $R_6$ ($3\le3$), but $(2,2)$ gives $4\not\le3$.
+
+**Therefore** reflexive: $R_1,R_3,R_4$. Symmetric: $R_3,R_4,R_6$. Transitive: $R_1,R_2,R_3,R_4$.
+:::
+::: q Equality, subset and "greater than" {Lecture 3, slides 56 and 58}
+Are $=$, $\subseteq$ and $>$ reflexive? Symmetric?
+---
+1. $=$: reflexive, every $x$ has $x=x$. Symmetric: $x=y$ gives $y=x$.
+2. $\subseteq$ on sets: reflexive, $A\subseteq A$ for every set $A$ (every element of $A$ is in $A$). Not symmetric: $\{1\}\subseteq\{1,2\}$ but $\{1,2\}\not\subseteq\{1\}$.
+3. $>$: not reflexive, $x>x$ is never true (for example $5>5$ is false). Not symmetric: $5>3$ but $3>5$ is false.
+
+**Therefore** $=$ is reflexive and symmetric, $\subseteq$ is reflexive only, $>$ is neither.
+:::
+::: q Relations given as lists of pairs {Sheet 3, Q6}
+On $\{1,2,3,4\}$: (a) $\{(1,1),(1,2),(2,1),(2,2),(3,3),(4,4)\}$ (b) $\{(2,4),(4,2)\}$ (c) $\{(1,1),(2,2),(3,3),(4,4)\}$ (d) $\{(1,3),(1,4),(2,3),(2,4),(3,1),(3,4)\}$. Reflexive? Symmetric?
+---
+1. (a) $(1,1),(2,2),(3,3),(4,4)$ are all in: reflexive. $(1,2)$ and $(2,1)$ are both in, loops are their own reverse: symmetric.
+2. (b) $(1,1)\notin R$: not reflexive. $(2,4)$ and $(4,2)$ are both in: symmetric.
+3. (c) all four loops are in: reflexive. Every pair is a loop: symmetric.
+4. (d) $(1,1)\notin R$: not reflexive. $(1,4)\in R$ but $(4,1)\notin R$: not symmetric.
+
+**Therefore** (a) R, S. (b) S only. (c) R, S. (d) neither.
+:::
+::: q Relations given by a rule on the integers {Sheet 3, Q7}
+(a) $x\ne y$ (b) $xy\ge1$ (c) $x=y+1$ or $x=y-1$ (d) $x\equiv y\pmod7$ (e) $x$ is a multiple of $y$ (f) $x,y$ both negative or both nonnegative. Reflexive? Symmetric?
+---
+1. (a) Not reflexive: $(1,1)$ fails since $1\ne1$ is false. Symmetric: $x\ne y$ gives $y\ne x$.
+2. (b) Not reflexive: $(0,0)$ gives $0\ge1$, false. Symmetric: $yx=xy\ge1$.
+3. (c) Not reflexive: $(1,1)$ fails since $1=2$ and $1=0$ are false. Symmetric: $x=y+1$ means $y=x-1$, and $x=y-1$ means $y=x+1$, so $(y,x)\in R$.
+4. (d) Reflexive: $x-x=0=7\cdot0$. Symmetric: $x-y=7k$ gives $y-x=7(-k)$.
+5. (e) Reflexive: $x=1\cdot x$ (also $0=1\cdot0$). Not symmetric: $(6,3)\in R$ since $6=2\cdot3$, but 3 is not a multiple of 6.
+6. (f) Reflexive: $x$ is on the same side of 0 as itself. Symmetric: the sentence does not change when $x,y$ swap.
+
+**Therefore** reflexive: (d), (e), (f). Symmetric: (a), (b), (c), (d), (f).
+:::
+::: q If $R_1$ and $R_2$ are reflexive, so is $R_1\cap R_2$ {Sheet 3, practice sheet true or false}
+Both are relations on a set $A$.
+---
+1. **True.** Let $a\in A$.
+2. $R_1$ is reflexive, so $(a,a)\in R_1$. $R_2$ is reflexive, so $(a,a)\in R_2$.
+3. So $(a,a)\in R_1\cap R_2$ (definition of intersection). This holds for every $a\in A$.
+
+**Therefore** $R_1\cap R_2$ is reflexive. ∎
+:::
+::: tip Relation statements in the final
+$a^2=b^2$ (it is transitive) and the empty relation (symmetric and transitive, not reflexive) are proved in section 8, Fall 2025 final Q3 (II)(b) and (d).
+:::
+
+## 14. Graph and tree facts
+::: rule How to spot it and what to write
+**Spot it:** "can a graph have ...", "is it bipartite? justify", "are they isomorphic? justify", "is it a tree", "show that ...".
+
+**Write these lines:**
+
+1. **Degree question:** add the degrees. Handshake: $\sum\deg(v)=2|E|$ must be even. Odd sum: "no such graph". In a simple graph each degree is at most $n-1$.
+2. **Bipartite yes:** give $V_1$ and $V_2$, and say every edge goes from $V_1$ to $V_2$ (check each edge). **Bipartite no:** colour $v$ red, its neighbours blue, ...; name the edge whose ends get the same colour, and the odd cycle (a triangle). A tree is always bipartite.
+3. **Not isomorphic:** name **one** invariant that differs: number of vertices, number of edges, sorted degree list, a triangle, or how the special vertices are joined.
+4. **Isomorphic:** same counts and degrees, then write $f$ (one-to-one and onto) and check **every** edge: $uv$ edge $\Rightarrow f(u)f(v)$ edge. Same number of edges, so $f$ keeps non-edges too. Same degrees alone is not a proof.
+5. **Tree:** connected and no simple circuit. Check: $n$ vertices and $n-1$ edges.
+:::
+::: q Handshake theorem {Lecture 4, degree theorems (proof added here, the slide states it)}
+Show that $\sum_v\deg(v)=2|E|$ in an undirected graph, and that the number of vertices of odd degree is even.
+---
+1. Every edge has two ends. An edge $uv$ with $u\ne v$ adds 1 to $\deg(u)$ and 1 to $\deg(v)$. A loop at $v$ adds 2 to $\deg(v)$.
+2. So every edge adds exactly 2 to the sum of all degrees: $\sum_v\deg(v)=2|E|$.
+3. Split the sum: (sum of the even degrees) + (sum of the odd degrees) $=2|E|$, which is even.
+4. The sum of the even degrees is even, so the sum of the odd degrees is even (even minus even).
+5. A sum of odd numbers is even only when there is an even number of them.
+
+**Therefore** $\sum\deg(v)=2|E|$, and the number of odd-degree vertices is even. (Directed version: each edge has one start and one end, so $\sum\deg^-(v)=\sum\deg^+(v)=|E|$.) ∎
+:::
+::: q Can a simple graph have 15 vertices, each of degree 5? {Sheet 4, Q3; Lecture 4, end-of-lecture quiz}
+---
+1. The sum of the degrees would be $15\cdot5=75$.
+2. By the handshake theorem the sum of the degrees is $2|E|$, which is always even.
+3. 75 is odd, so it cannot equal $2|E|$. (Same fact: 15 vertices of odd degree is an odd number of odd vertices.)
+
+**Therefore** no such graph exists. ∎
+:::
+::: q A tree with $n$ vertices has $n-1$ edges {Lecture 5, slide 21, Theorem 2 (proof added here, the slide states it)}
+---
+1. Induction on $n$. Let $P(n)$: every tree with $n$ vertices has $n-1$ edges, for $n\ge1$.
+2. **Basis step** ($n=1$): a tree with one vertex has no edge (a loop would be a circuit), and $1-1=0$. True.
+3. **Inductive hypothesis:** assume every tree with $k$ vertices has $k-1$ edges, for an arbitrary $k\ge1$.
+4. **To show:** a tree $T$ with $k+1$ vertices has $k$ edges.
+5. $T$ has a leaf: take a longest simple path in $T$. Its last vertex $v$ has no other neighbour (another neighbour on the path would make a circuit, one off the path would make a longer path). So $\deg(v)=1$.
+6. Remove $v$ and its one edge. What is left is still connected (no path between two other vertices passes through a vertex of degree 1) and has no circuit. So it is a tree with $k$ vertices, and has $k-1$ edges (inductive hypothesis).
+7. Put $v$ back: $T$ has $(k-1)+1=k=(k+1)-1$ edges. This completes the inductive step.
+
+**Therefore**, by mathematical induction, every tree with $n$ vertices has $n-1$ edges. ∎
+:::
+::: q Which graphs are trees? {Lecture 5, slide 14}
+On vertices $a,\dots,f$: $G_1$: $ac, bc, cd, cf, ef$. $G_2$: $ac, af, be, df, ef$. $G_3$: $ab, ac, ad, be, cf, de$. $G_4$: $af, be, bd, ce$.
+---
+1. $G_4$ is not connected: $\{a,f\}$ has no edge to $\{b,c,d,e\}$. **Not a tree.**
+2. $G_3$ has the simple circuit $e,b,a,d,e$ (edges $eb, ba, ad, de$). **Not a tree.**
+3. $G_1$ and $G_2$ are connected, have no simple circuit, and have $5=6-1$ edges. **Trees.**
+
+**Therefore** $G_1$ and $G_2$ are trees, $G_3$ and $G_4$ are not. (Edge count check: $G_3$ has 6 edges, one too many; $G_4$ has 4, too few.)
+:::
+::: q $C_6$ is bipartite and $C_3$ is not {Lecture 4, slide 26}
+---
+1. (a) $C_6$ has edges $v_1v_2, v_2v_3, v_3v_4, v_4v_5, v_5v_6, v_6v_1$. Take $V_1=\{v_1,v_3,v_5\}$, $V_2=\{v_2,v_4,v_6\}$.
+2. Every edge joins an odd-numbered and an even-numbered vertex, so it goes from $V_1$ to $V_2$. $C_6$ is bipartite.
+3. (b) Suppose $C_3$ splits into $V_1$ and $V_2$. Three vertices in two sets: one set holds two vertices.
+4. In $C_3$ every two vertices are joined, so those two are joined by an edge inside one set. That is not allowed.
+
+**Therefore** $C_6$ is bipartite and $C_3$ is not. ∎
+:::
+::: q Is $G$ bipartite? Is $H$? {Lecture 4, slide 25}
+$G$: edges $ag, af, ae, ac, bf, be, bc, dg, df, de, dc$. $H$: edges $ab, af, ae, bf, be, bc, bd, fc, fe, fd, cd, ed$.
+---
+1. $G$: let $V_1=\{a,b,d\}$, $V_2=\{c,e,f,g\}$. Each of the 11 edges has one end in $\{a,b,d\}$ and the other in $\{c,e,f,g\}$. So $G$ **is bipartite**.
+2. $H$: colour $a$ red. Its neighbours $b$ and $f$ must be blue. But $bf$ is an edge with both ends blue.
+3. $a,b,f$ is a triangle (odd cycle), which cannot be coloured with two colours.
+
+**Therefore** $G$ is bipartite and $H$ is not. ∎
+:::
+::: q Bipartite or not (show how) {Sheet 4, Q5}
+(a) star with centre $e$ and leaves $a,b,c,d$ (b) edges $ab, bc, cd, da, ae, ec$ (c) edges $ab, bc, ad, ae, bf, cf, cd, ce$ (d) $f$ and $c$ each joined to $a,b,d,e$ (e) edges $ab, af, fe, eb, ed, bd, dc, cf$
+---
+1. (a) $V_1=\{e\}$, $V_2=\{a,b,c,d\}$: every edge joins $e$ to a leaf. **Bipartite.**
+2. (b) $a$ red; $b,d,e$ blue; $c$ red. Edges $ab, bc, cd, da, ae, ec$ all join red and blue. **Bipartite**, $V_1=\{a,c\}$, $V_2=\{b,d,e\}$.
+3. (c) $a$ red; $b,d,e$ blue; neighbours of $b$: $c,f$ red. But $cf$ is an edge with both ends red: triangle $b,c,f$. **Not bipartite.**
+4. (d) $V_1=\{c,f\}$, $V_2=\{a,b,d,e\}$: all 8 edges go across. **Bipartite** ($K_{2,4}$).
+5. (e) $a$ red; $b,f$ blue; neighbours of $b$: $e,d$ red. But $ed$ is an edge with both ends red: triangle $b,d,e$. **Not bipartite.**
+
+**Therefore** (a), (b), (d) are bipartite; (c) and (e) are not. ∎
+:::
+::: q Build the mapping {Lecture 4, slide 39}
+$G$: edges $u_1u_2, u_1u_3, u_2u_4, u_3u_4$. $H$: edges $v_1v_3, v_2v_4, v_1v_4, v_2v_3$. Show they are isomorphic.
+---
+1. Both have 4 vertices, 4 edges, all degrees 2.
+2. $f(u_1)=v_1,\ f(u_2)=v_4,\ f(u_3)=v_3,\ f(u_4)=v_2$: one-to-one and onto.
+3. $u_1u_2\to v_1v_4$ ✓, $u_1u_3\to v_1v_3$ ✓, $u_2u_4\to v_4v_2$ ✓, $u_3u_4\to v_3v_2$ ✓.
+4. Every edge of $G$ goes to an edge of $H$, and both have 4 edges, so non-edges go to non-edges too.
+
+**Therefore** $f$ is an isomorphism and $G\cong H$. ∎
+:::
+::: q Isomorphic? Bipartite? {Lecture 4, slide 42}
+Figure 1: edges $ZY, ZX, YW, YU, XW, XU$. Figure 2: edges $DA, DB, AE, AC, EB, BC$.
+---
+1. Both have 5 vertices and 6 edges. Degrees: Figure 1 $Y=X=3$, $Z=W=U=2$. Figure 2 $A=B=3$, $D=E=C=2$. Same list 3, 3, 2, 2, 2.
+2. $f(Y)=A,\ f(X)=B,\ f(Z)=D,\ f(W)=E,\ f(U)=C$.
+3. $ZY\to DA$ ✓, $ZX\to DB$ ✓, $YW\to AE$ ✓, $YU\to AC$ ✓, $XW\to EB$ ✓, $XU\to CB$ ✓. All 6 edges map to edges.
+4. Bipartite: Figure 1 with $V_1=\{Y,X\}$, $V_2=\{Z,W,U\}$, Figure 2 with $V_1=\{A,B\}$, $V_2=\{D,E,C\}$: every edge goes across. Both are $K_{2,3}$.
+
+**Therefore** they are isomorphic, and both are bipartite. ∎
+:::
+::: q Pentagon and star, heptagon and star {Sheet 4, Q10}
+(a) pentagon $u_1\dots u_5$ and five-pointed star $v_1\dots v_5$ (b) heptagon and seven-pointed star.
+---
+1. (a) Both: 5 vertices, 5 edges, all degrees 2. Star edges: $v_1v_3, v_3v_5, v_5v_2, v_2v_4, v_4v_1$, one 5-cycle $v_1,v_3,v_5,v_2,v_4$.
+2. $f(u_1)=v_1,\ f(u_2)=v_3,\ f(u_3)=v_5,\ f(u_4)=v_2,\ f(u_5)=v_4$.
+3. $u_1u_2\to v_1v_3$ ✓, $u_2u_3\to v_3v_5$ ✓, $u_3u_4\to v_5v_2$ ✓, $u_4u_5\to v_2v_4$ ✓, $u_5u_1\to v_4v_1$ ✓. **Isomorphic.**
+4. (b) Both: 7 vertices, 7 edges, all degrees 2. The star walk $v_1,v_3,v_5,v_7,v_2,v_4,v_6,v_1$ is one 7-cycle.
+5. $u_1\to v_1,\ u_2\to v_3,\ u_3\to v_5,\ u_4\to v_7,\ u_5\to v_2,\ u_6\to v_4,\ u_7\to v_6$. Each heptagon edge $u_iu_{i+1}$ (and $u_7u_1$) goes to two consecutive vertices of the star walk, which is a star edge ✓. **Isomorphic.**
+
+**Therefore** both pairs are isomorphic. ∎
+:::
+::: q Two triangles joined by three edges {Spring 2026 Quiz 1, (II)}
+Figure 2: $u_1u_6, u_1u_2, u_6u_2, u_5u_4, u_4u_3, u_5u_3, u_1u_4, u_6u_5, u_2u_3$. Figure 3: $v_1v_2, v_1v_5, v_2v_5, v_5v_6, v_4v_6, v_3v_6, v_4v_3, v_1v_4, v_2v_3$. Isomorphic? Bipartite?
+---
+1. Both: 6 vertices, 9 edges, every degree 3.
+2. Figure 2: triangles $u_1u_6u_2$ and $u_5u_4u_3$, joined by $u_1u_4, u_6u_5, u_2u_3$. Figure 3: triangles $v_1v_2v_5$ and $v_4v_6v_3$, joined by $v_5v_6, v_1v_4, v_2v_3$.
+3. $f(u_1)=v_5,\ f(u_6)=v_1,\ f(u_2)=v_2,\ f(u_4)=v_6,\ f(u_5)=v_4,\ f(u_3)=v_3$.
+4. $u_1u_6\to v_5v_1$ ✓, $u_1u_2\to v_5v_2$ ✓, $u_6u_2\to v_1v_2$ ✓, $u_5u_4\to v_4v_6$ ✓, $u_4u_3\to v_6v_3$ ✓, $u_5u_3\to v_4v_3$ ✓, $u_1u_4\to v_5v_6$ ✓, $u_6u_5\to v_1v_4$ ✓, $u_2u_3\to v_2v_3$ ✓. All 9 edges map to edges.
+5. Bipartite: Figure 2 has the triangle $u_1u_6u_2$ and Figure 3 the triangle $v_1v_2v_5$. A triangle needs three colours.
+
+**Therefore** the graphs are isomorphic, and neither is bipartite. ∎
+:::
+::: q Two pairs of graphs (5 marks) {Fall 2026 midterm, Q2 (I)}
+2(a): $u_1u_2, u_2u_3, u_3u_4, u_3u_5, u_5u_6, u_6u_7, u_6u_8$. 2(b): $v_1v_2, v_2v_3, v_3v_4, v_3v_5, v_3v_6, v_6v_7, v_7v_8$. 3(c): $v_1v_2, v_1v_3, v_1v_5, v_2v_3, v_2v_4, v_3v_4, v_4v_5$. 3(d): $u_3u_4, u_4u_2, u_2u_1, u_1u_3, u_3u_5, u_5u_1, u_5u_2$. Isomorphic? Bipartite?
+---
+1. 2(a), 2(b): both have 8 vertices and 7 edges and are connected, so both are trees.
+2. Degrees 2(a): $u_3=u_6=3$, $u_2=u_5=2$, the other four 1. Degrees 2(b): $v_3=4$, $v_2=v_6=v_7=2$, the other four 1.
+3. 2(b) has a vertex of degree 4 and 2(a) has none. **Not isomorphic.**
+4. Both are trees, so both are **bipartite**: 2(a) $\{u_1,u_3,u_6\}$ and $\{u_2,u_4,u_5,u_7,u_8\}$; 2(b) $\{v_1,v_3,v_7\}$ and $\{v_2,v_4,v_5,v_6,v_8\}$.
+5. 3(c), 3(d): both have 5 vertices and 7 edges. Degrees: 3(c) $v_1=v_2=v_3=v_4=3$, $v_5=2$; 3(d) $u_1=u_2=u_3=u_5=3$, $u_4=2$.
+6. $f$: $v_1\to u_3,\ v_2\to u_1,\ v_3\to u_5,\ v_4\to u_2,\ v_5\to u_4$ (degree-2 vertex to degree-2 vertex).
+7. $v_1v_2\to u_3u_1$ ✓, $v_1v_3\to u_3u_5$ ✓, $v_1v_5\to u_3u_4$ ✓, $v_2v_3\to u_1u_5$ ✓, $v_2v_4\to u_1u_2$ ✓, $v_3v_4\to u_5u_2$ ✓, $v_4v_5\to u_2u_4$ ✓. **Isomorphic.**
+8. 3(c) has the triangle $v_1v_2v_3$ and 3(d) the triangle $u_1u_3u_5$: **not bipartite.**
+
+**Therefore** 2(a), 2(b) are not isomorphic and both bipartite; 3(c), 3(d) are isomorphic and neither is bipartite. ∎
+:::
+::: q Isomorphic? Bipartite? (4 marks) {Spring 2026 midterm}
+Figure 2: $u_1u_2, u_1u_6, u_1u_5, u_2u_6, u_2u_3, u_3u_4, u_4u_5, u_5u_6$. Figure 3: $v_1v_2, v_1v_6, v_2v_6, v_2v_3, v_6v_3, v_3v_4, v_6v_5, v_5v_4$.
+---
+1. Both have 6 vertices and 8 edges.
+2. Figure 2 degrees: $u_1=u_2=u_5=u_6=3$, $u_3=u_4=2$. Sorted 3, 3, 3, 3, 2, 2.
+3. Figure 3 degrees: $v_6=4$, $v_2=v_3=3$, $v_1=v_4=v_5=2$. Sorted 4, 3, 3, 2, 2, 2.
+4. The degree lists differ. **Not isomorphic.**
+5. Figure 2 has the triangle $u_1u_2u_6$, Figure 3 the triangle $v_1v_2v_6$. **Neither is bipartite.**
+
+**Therefore** not isomorphic, and neither is bipartite. ∎
+:::
+::: q Are these trees isomorphic? (6 marks) {Fall 2025 midterm (CSE)}
+Figure 2: $u_1u_2, u_2u_3, u_3u_4, u_4u_5, u_2u_6, u_2u_8, u_3u_7, u_3u_9, u_4u_{10}$. Figure 3: $v_1v_2, v_2v_3, v_3v_4, v_4v_5, v_2v_6, v_2v_8, v_4v_7, v_4v_{10}, v_3v_9$.
+---
+1. Both: 10 vertices, 9 edges, connected: both are trees.
+2. Figure 2: $\deg u_2=4$, $\deg u_3=4$, $\deg u_4=3$, the other 7 have degree 1. Figure 3: $\deg v_2=4$, $\deg v_4=4$, $\deg v_3=3$, the other 7 have degree 1. Same list 4, 4, 3, 1, ..., 1.
+3. An isomorphism keeps degrees, so it sends $\{u_2,u_3\}$ onto $\{v_2,v_4\}$.
+4. $u_2u_3$ is an edge, so $f(u_2)f(u_3)=v_2v_4$ (in some order) would have to be an edge. But $v_2$ and $v_4$ are not adjacent ($v_3$ is between them).
+5. So no mapping keeps every edge. **Not isomorphic.**
+6. Both are trees, so both are **bipartite**: $\{u_1,u_3,u_5,u_6,u_8,u_{10}\}$ and $\{u_2,u_4,u_7,u_9\}$; $\{v_1,v_3,v_5,v_6,v_7,v_8,v_{10}\}$ and $\{v_2,v_4,v_9\}$.
+
+**Therefore** the trees are not isomorphic, and both are bipartite. ∎
+:::
+::: watch The model answer says "isomorphic"
+It stops after the degree lists match. Its mapping sends $u_2,u_3$ to $v_2,v_4$, but $u_2u_3$ is an edge and $v_2v_4$ is not. Equal degree lists never prove isomorphism: always check the edges.
+:::
+
+## 15. Machines
+::: rule How to spot it and what to write
+**Spot it:** "can a finite-state machine (automaton) ...?", "why do we need a Turing machine", "explain".
+
+**Write these lines:** the answer (yes or no), then the two properties of the machine that decide it: **memory** (an FSM has only its current state, finitely many) and **read or write** (an FSM only reads its input once, left to right; a Turing machine reads and writes a tape and moves both ways).
+:::
+::: q Can a finite-state automaton add two numbers? {Lecture 7, slides 38 and 39}
+Explain why an FSA cannot add, while a Turing machine can.
+---
+1. **No.** Reason 1, limited memory: an FSM remembers nothing except its current state, and it has finitely many states. It cannot store numbers of any length or keep a running count, so it cannot remember the first number to combine it with the second. It can only accept or reject a string, not turn "11+1" into "111".
+2. Reason 2, read only: an FSA reads its input once from left to right and cannot change it. Adding in unary needs the machine to **write** (replace the separator 0 by 1, then erase one 1).
+3. A Turing machine has an unlimited tape that it can read **and write**, moving left or right, so it can do this. In binary addition the carry is kept in its states.
+
+**Therefore** an FSA cannot add two numbers of any length, but a Turing machine can. ∎
+:::
+
+## Extra practice proofs (not from the course material)
+::: watch These are practice questions
+The proofs below were written for practice. They are **not** taken from Moodle, the sheets, the quizzes or the past exams. They copy the style and level of the past final and midterms, so you can train on fresh questions. Each proof was checked: the algebra was expanded by a computer, each claim was tested for many values, and each logic or set identity was checked with a full truth table or membership table.
+:::
+
+## Practice: induction for sums
+::: q S1. $1+5+9+\dots+(4n-3)=n(2n-1)$ {Practice}
+Prove by mathematical induction that $1+5+9+\dots+(4n-3)=n(2n-1)$ for every positive integer $n$.
+---
+**Method:** induction from $n=1$ (Lecture 2, slide 32 template). Let $P(n)$: $1+5+\dots+(4n-3)=n(2n-1)$.
+
+1. **Basis step** ($n=1$): left side $=4(1)-3=1$. Right side $=1(2-1)=1$. Equal, so $P(1)$ is true.
+2. **Inductive hypothesis**: assume $P(k)$ is true for an arbitrary integer $k\ge1$: $1+5+\dots+(4k-3)=k(2k-1)$.
+3. **Show $P(k+1)$**: the next term is $4(k+1)-3=4k+1$. We must show $1+5+\dots+(4k-3)+(4k+1)=(k+1)(2k+1)$.
+4. **Inductive step**: $1+5+\dots+(4k-3)+(4k+1)=k(2k-1)+(4k+1)$ (by the hypothesis)
+5. $=2k^2-k+4k+1=2k^2+3k+1$ (expand)
+6. $=(k+1)(2k+1)$ (factor, since $(k+1)(2k+1)=2k^2+3k+1$). This is $P(k+1)$. This completes the inductive step.
+7. **Conclusion**: by mathematical induction, $P(n)$ is true for every positive integer $n$.
+
+**Therefore $1+5+9+\dots+(4n-3)=n(2n-1)$ for all $n\ge1$.** ∎
+:::
+::: q S2. Geometric sum $\sum_{i=0}^n3^i=\frac{3^{n+1}-1}2$ {Practice}
+Prove that $1+3+3^2+\dots+3^n=\dfrac{3^{n+1}-1}2$ for every nonnegative integer $n$.
+---
+**Method:** induction from $n=0$, because $n$ is nonnegative. Let $P(n)$: $\sum_{i=0}^n3^i=\frac{3^{n+1}-1}2$.
+
+1. **Basis step** ($n=0$): left side $=3^0=1$. Right side $=\frac{3^1-1}2=\frac22=1$. Equal, so $P(0)$ is true.
+2. **Inductive hypothesis**: assume $P(k)$ for an arbitrary integer $k\ge0$: $\sum_{i=0}^k3^i=\frac{3^{k+1}-1}2$.
+3. **Show $P(k+1)$**: $\sum_{i=0}^{k+1}3^i=\frac{3^{k+2}-1}2$.
+4. **Inductive step**: $\sum_{i=0}^{k+1}3^i=\sum_{i=0}^{k}3^i+3^{k+1}=\frac{3^{k+1}-1}2+3^{k+1}$ (take out the last term, then use the hypothesis)
+5. $=\frac{3^{k+1}-1+2\cdot3^{k+1}}2$ (common denominator 2)
+6. $=\frac{3\cdot3^{k+1}-1}2=\frac{3^{k+2}-1}2$ (since $3^{k+1}+2\cdot3^{k+1}=3\cdot3^{k+1}$). This is $P(k+1)$. This completes the inductive step.
+7. **Conclusion**: by mathematical induction, $P(n)$ is true for every integer $n\ge0$.
+
+**Therefore $1+3+\dots+3^n=\frac{3^{n+1}-1}2$ for all $n\ge0$.** ∎
+:::
+::: q S3. $\sum_{i=1}^ni(i+1)=\frac{n(n+1)(n+2)}3$ {Practice}
+Prove that $1\cdot2+2\cdot3+\dots+n(n+1)=\dfrac{n(n+1)(n+2)}3$ for every positive integer $n$.
+---
+**Method:** induction from $n=1$. Let $P(n)$: $\sum_{i=1}^ni(i+1)=\frac{n(n+1)(n+2)}3$.
+
+1. **Basis step** ($n=1$): left side $=1\cdot2=2$. Right side $=\frac{1\cdot2\cdot3}3=2$. Equal, so $P(1)$ is true.
+2. **Inductive hypothesis**: assume $P(k)$ for an arbitrary integer $k\ge1$: $\sum_{i=1}^ki(i+1)=\frac{k(k+1)(k+2)}3$.
+3. **Show $P(k+1)$**: $\sum_{i=1}^{k+1}i(i+1)=\frac{(k+1)(k+2)(k+3)}3$.
+4. **Inductive step**: the term for $i=k+1$ is $(k+1)(k+2)$. So $\sum_{i=1}^{k+1}i(i+1)=\frac{k(k+1)(k+2)}3+(k+1)(k+2)$ (by the hypothesis)
+5. $=\frac{k(k+1)(k+2)+3(k+1)(k+2)}3$ (common denominator 3)
+6. $=\frac{(k+1)(k+2)(k+3)}3$ (take out the common factor $(k+1)(k+2)$). This is $P(k+1)$. This completes the inductive step.
+7. **Conclusion**: by mathematical induction, $P(n)$ is true for every positive integer $n$.
+
+**Therefore $\sum_{i=1}^ni(i+1)=\frac{n(n+1)(n+2)}3$ for all $n\ge1$.** ∎
+:::
+::: q S4. $\sum_{i=1}^n\frac1{i(i+1)}=\frac n{n+1}$ {Practice}
+Prove that $\dfrac1{1\cdot2}+\dfrac1{2\cdot3}+\dots+\dfrac1{n(n+1)}=\dfrac n{n+1}$ for every positive integer $n$.
+---
+**Method:** induction from $n=1$. Let $P(n)$: $\sum_{i=1}^n\frac1{i(i+1)}=\frac n{n+1}$.
+
+1. **Basis step** ($n=1$): left side $=\frac1{1\cdot2}=\frac12$. Right side $=\frac1{1+1}=\frac12$. Equal, so $P(1)$ is true.
+2. **Inductive hypothesis**: assume $P(k)$ for an arbitrary integer $k\ge1$: $\sum_{i=1}^k\frac1{i(i+1)}=\frac k{k+1}$.
+3. **Show $P(k+1)$**: $\sum_{i=1}^{k+1}\frac1{i(i+1)}=\frac{k+1}{k+2}$.
+4. **Inductive step**: $\sum_{i=1}^{k+1}\frac1{i(i+1)}=\frac k{k+1}+\frac1{(k+1)(k+2)}$ (by the hypothesis, plus the term for $i=k+1$)
+5. $=\frac{k(k+2)+1}{(k+1)(k+2)}$ (common denominator $(k+1)(k+2)$)
+6. $=\frac{k^2+2k+1}{(k+1)(k+2)}=\frac{(k+1)^2}{(k+1)(k+2)}$ (expand, then $k^2+2k+1=(k+1)^2$)
+7. $=\frac{k+1}{k+2}$ (cancel $k+1$, which is not zero). This is $P(k+1)$. This completes the inductive step.
+8. **Conclusion**: by mathematical induction, $P(n)$ is true for every positive integer $n$.
+
+**Therefore $\sum_{i=1}^n\frac1{i(i+1)}=\frac n{n+1}$ for all $n\ge1$.** ∎
+:::
+
+## Practice: induction for inequalities
+::: q I1. $2^n>n^2$ for $n\ge5$ {Practice}
+Prove that $2^n>n^2$ for every integer $n\ge5$.
+---
+**Method:** induction from $n=5$. First check the start: $n=4$ gives $16>16$, which is false, so the base must be 5. Let $P(n)$: $2^n>n^2$.
+
+1. **Basis step** ($n=5$): $2^5=32$ and $5^2=25$. $32>25$, so $P(5)$ is true.
+2. **Inductive hypothesis**: assume $P(k)$ for an arbitrary integer $k\ge5$: $2^k>k^2$.
+3. **Show $P(k+1)$**: $2^{k+1}>(k+1)^2=k^2+2k+1$.
+4. **Inductive step**: $2^{k+1}=2\cdot2^k>2k^2$ (by the hypothesis, multiplied by 2)
+5. $2k^2=k^2+k\cdot k\ge k^2+5k$ (because $k\ge5$)
+6. $k^2+5k=k^2+2k+3k>k^2+2k+1$ (because $3k\ge15>1$)
+7. $k^2+2k+1=(k+1)^2$. Joining steps 4 to 7: $2^{k+1}>(k+1)^2$. This is $P(k+1)$. This completes the inductive step.
+8. **Conclusion**: by mathematical induction, $P(n)$ is true for every integer $n\ge5$.
+
+**Therefore $2^n>n^2$ for all $n\ge5$.** ∎
+:::
+::: q I2. $n!>3^n$ for $n\ge7$ {Practice}
+Find the smallest $n$ where $n!>3^n$ starts to hold, and prove it holds from there on.
+---
+**Method:** test small values to find the base, then induction.
+
+Test: $6!=720$ and $3^6=729$, so $720>729$ is false. $7!=5040$ and $3^7=2187$, so it holds. The base is $n=7$. Let $P(n)$: $n!>3^n$.
+
+1. **Basis step** ($n=7$): $7!=5040>2187=3^7$. So $P(7)$ is true.
+2. **Inductive hypothesis**: assume $P(k)$ for an arbitrary integer $k\ge7$: $k!>3^k$.
+3. **Show $P(k+1)$**: $(k+1)!>3^{k+1}$.
+4. **Inductive step**: $(k+1)!=(k+1)\cdot k!$ (definition of factorial)
+5. $(k+1)\cdot k!>(k+1)\cdot3^k$ (by the hypothesis, multiplied by the positive number $k+1$)
+6. $(k+1)\cdot3^k>3\cdot3^k$ (because $k+1\ge8>3$)
+7. $3\cdot3^k=3^{k+1}$. So $(k+1)!>3^{k+1}$. This is $P(k+1)$. This completes the inductive step.
+8. **Conclusion**: by mathematical induction, $P(n)$ is true for every integer $n\ge7$.
+
+**Therefore $n!>3^n$ for all $n\ge7$, and 7 is the smallest such $n$** (it fails for $n=1,\dots,6$). ∎
+:::
+::: q I3. $n^2>2n+1$ for $n\ge3$ {Practice}
+Prove that $n^2>2n+1$ for every integer $n\ge3$.
+---
+**Method:** induction from $n=3$. Check: $n=2$ gives $4>5$, false, so the base is 3. Let $P(n)$: $n^2>2n+1$.
+
+1. **Basis step** ($n=3$): $3^2=9$ and $2(3)+1=7$. $9>7$, so $P(3)$ is true.
+2. **Inductive hypothesis**: assume $P(k)$ for an arbitrary integer $k\ge3$: $k^2>2k+1$.
+3. **Show $P(k+1)$**: $(k+1)^2>2(k+1)+1=2k+3$.
+4. **Inductive step**: $(k+1)^2=k^2+2k+1$ (expand)
+5. $k^2+2k+1>(2k+1)+2k+1=4k+2$ (by the hypothesis, replace $k^2$ by the smaller $2k+1$)
+6. $4k+2\ge2k+3$ (because $2k\ge1$, true for $k\ge3$)
+7. So $(k+1)^2>2k+3$. This is $P(k+1)$. This completes the inductive step.
+8. **Conclusion**: by mathematical induction, $P(n)$ is true for every integer $n\ge3$.
+
+**Therefore $n^2>2n+1$ for all $n\ge3$.** ∎
+:::
+
+## Practice: induction for divisibility
+::: q D1. 3 divides $n^3+2n$ {Practice}
+Prove that $3\mid n^3+2n$ for every positive integer $n$.
+---
+**Method:** induction from $n=1$. Write $(k+1)^3+2(k+1)$ as (old expression) + 3(integer). Let $P(n)$: $3\mid n^3+2n$.
+
+1. **Basis step** ($n=1$): $1^3+2(1)=3=3\cdot1$. So $P(1)$ is true.
+2. **Inductive hypothesis**: assume $P(k)$ for an arbitrary integer $k\ge1$: $k^3+2k=3m$ for some integer $m$.
+3. **Show $P(k+1)$**: $3\mid(k+1)^3+2(k+1)$.
+4. **Inductive step**: $(k+1)^3+2(k+1)=k^3+3k^2+3k+1+2k+2$ (expand)
+5. $=(k^3+2k)+(3k^2+3k+3)$ (regroup to show the old expression)
+6. $=3m+3(k^2+k+1)$ (by the hypothesis, and take out 3)
+7. $=3(m+k^2+k+1)$. The bracket is an integer, so $3\mid(k+1)^3+2(k+1)$. This is $P(k+1)$. This completes the inductive step.
+8. **Conclusion**: by mathematical induction, $P(n)$ is true for every positive integer $n$.
+
+**Therefore 3 divides $n^3+2n$ for all $n\ge1$.** ∎
+:::
+::: q D2. 6 divides $n^3-n$ {Practice}
+Prove that $6\mid n^3-n$ for every positive integer $n$. (The lecture proves 3 divides it. This asks for 6.)
+---
+**Method:** induction from $n=1$. The extra term is $3k(k+1)$, and $k(k+1)$ is always even. Let $P(n)$: $6\mid n^3-n$.
+
+1. **Basis step** ($n=1$): $1^3-1=0=6\cdot0$. So $P(1)$ is true.
+2. **Inductive hypothesis**: assume $P(k)$ for an arbitrary integer $k\ge1$: $k^3-k=6m$ for some integer $m$.
+3. **Show $P(k+1)$**: $6\mid(k+1)^3-(k+1)$.
+4. **Inductive step**: $(k+1)^3-(k+1)=k^3+3k^2+3k+1-k-1$ (expand)
+5. $=(k^3-k)+3k^2+3k=(k^3-k)+3k(k+1)$ (regroup and factor)
+6. $k(k+1)$ is a product of two consecutive integers, so one of them is even, and $k(k+1)=2t$ for some integer $t$. So $3k(k+1)=6t$.
+7. $(k+1)^3-(k+1)=6m+6t=6(m+t)$ (by the hypothesis and step 6). So $6\mid(k+1)^3-(k+1)$. This is $P(k+1)$. This completes the inductive step.
+8. **Conclusion**: by mathematical induction, $P(n)$ is true for every positive integer $n$.
+
+**Therefore 6 divides $n^3-n$ for all $n\ge1$.** ∎
+:::
+::: q D3. 5 divides $6^n-1$ {Practice}
+Prove that $5\mid6^n-1$ for every positive integer $n$.
+---
+**Method:** induction from $n=1$. For a power, write $6^{k+1}=6\cdot6^k$ and make $6^k-1$ appear. Let $P(n)$: $5\mid6^n-1$.
+
+1. **Basis step** ($n=1$): $6^1-1=5=5\cdot1$. So $P(1)$ is true.
+2. **Inductive hypothesis**: assume $P(k)$ for an arbitrary integer $k\ge1$: $6^k-1=5m$ for some integer $m$.
+3. **Show $P(k+1)$**: $5\mid6^{k+1}-1$.
+4. **Inductive step**: $6^{k+1}-1=6\cdot6^k-1$ (laws of exponents)
+5. $=6\cdot6^k-6+5=6(6^k-1)+5$ (subtract and add 6)
+6. $=6\cdot5m+5=5(6m+1)$ (by the hypothesis)
+7. $6m+1$ is an integer, so $5\mid6^{k+1}-1$. This is $P(k+1)$. This completes the inductive step.
+8. **Conclusion**: by mathematical induction, $P(n)$ is true for every positive integer $n$.
+
+**Therefore 5 divides $6^n-1$ for all $n\ge1$.** ∎
+:::
+::: q D4. 9 divides $4^n+6n-1$ {Practice}
+Prove that $9\mid4^n+6n-1$ for every positive integer $n$.
+---
+**Method:** induction from $n=1$. From the hypothesis write $4^k$ in terms of $m$ and $k$, then put it into the $k+1$ expression. Let $P(n)$: $9\mid4^n+6n-1$.
+
+1. **Basis step** ($n=1$): $4^1+6(1)-1=9=9\cdot1$. So $P(1)$ is true.
+2. **Inductive hypothesis**: assume $P(k)$ for an arbitrary integer $k\ge1$: $4^k+6k-1=9m$ for some integer $m$. So $4^k=9m-6k+1$.
+3. **Show $P(k+1)$**: $9\mid4^{k+1}+6(k+1)-1$.
+4. **Inductive step**: $4^{k+1}+6(k+1)-1=4\cdot4^k+6k+5$ (laws of exponents, expand)
+5. $=4(9m-6k+1)+6k+5$ (by the hypothesis)
+6. $=36m-24k+4+6k+5=36m-18k+9$ (expand and collect)
+7. $=9(4m-2k+1)$. The bracket is an integer, so $9\mid4^{k+1}+6(k+1)-1$. This is $P(k+1)$. This completes the inductive step.
+8. **Conclusion**: by mathematical induction, $P(n)$ is true for every positive integer $n$.
+
+**Therefore 9 divides $4^n+6n-1$ for all $n\ge1$.** ∎
+:::
+
+## Practice: direct proofs
+::: q P1. Odd plus odd is even {Practice}
+Prove directly: if $m$ and $n$ are odd integers, then $m+n$ is even.
+---
+**Method:** direct proof. Assume the "if" part, use the definitions, reach the "then" part.
+
+1. Assume $m$ and $n$ are odd. (the hypothesis)
+2. $m=2a+1$ and $n=2b+1$ for some integers $a,b$. (definition of odd)
+3. $m+n=2a+1+2b+1=2a+2b+2$ (add)
+4. $=2(a+b+1)$ (take out 2)
+5. $a+b+1$ is an integer, so $m+n$ has the form $2t$. (definition of even)
+
+**Therefore the sum of two odd integers is even.** ∎
+:::
+::: q P2. Divisibility is transitive {Practice}
+Let $a,b,c$ be integers with $a\ne0$ and $b\ne0$. Prove directly: if $a\mid b$ and $b\mid c$, then $a\mid c$.
+---
+**Method:** direct proof with the definition $a\mid b$ means $b=ak$ for some integer $k$.
+
+1. Assume $a\mid b$ and $b\mid c$. (the hypothesis)
+2. $b=ak$ for some integer $k$. (definition of $a\mid b$)
+3. $c=bl$ for some integer $l$. (definition of $b\mid c$)
+4. $c=(ak)l=a(kl)$ (put step 2 into step 3, associative law of multiplication)
+5. $kl$ is an integer, so $a\mid c$. (definition of divides)
+
+**Therefore if $a\mid b$ and $b\mid c$, then $a\mid c$.** ∎
+:::
+::: q P3. If $n$ is odd, then 8 divides $n^2-1$ {Practice}
+Prove directly: if $n$ is an odd integer, then $8\mid n^2-1$.
+---
+**Method:** direct proof, then two cases to show $k(k+1)$ is even.
+
+1. Assume $n$ is odd, so $n=2k+1$ for some integer $k$. (definition of odd)
+2. $n^2-1=(2k+1)^2-1=4k^2+4k+1-1=4k^2+4k$ (expand)
+3. $=4k(k+1)$ (take out $4k$)
+4. Case $k$ even: $k=2t$, so $k(k+1)=2t(k+1)$, which is even.
+5. Case $k$ odd: $k+1=2t$ for some integer $t$, so $k(k+1)=2kt$, which is even.
+6. In both cases $k(k+1)=2s$ for some integer $s$. (the two cases cover every integer $k$)
+7. $n^2-1=4\cdot2s=8s$ (put step 6 into step 3)
+
+**Therefore $n^2-1$ is divisible by 8 for every odd integer $n$.** ∎ (Check: $3^2-1=8$, $5^2-1=24$, $7^2-1=48$.)
+:::
+
+## Practice: proof by contraposition
+::: q C1. If $n^2$ is odd, then $n$ is odd {Practice}
+Prove by contraposition: for an integer $n$, if $n^2$ is odd, then $n$ is odd.
+---
+**Method:** $p$: "$n^2$ is odd", $q$: "$n$ is odd". Prove $\neg q\to\neg p$: "if $n$ is even, then $n^2$ is even".
+
+1. Assume $\neg q$: $n$ is even, so $n=2k$ for some integer $k$. (definition of even)
+2. $n^2=(2k)^2=4k^2$ (square)
+3. $=2(2k^2)$ (take out 2)
+4. $2k^2$ is an integer, so $n^2$ is even. This is $\neg p$.
+5. So $\neg q\to\neg p$ is true. A conditional is equivalent to its contrapositive (Table 7: $p\to q\equiv\neg q\to\neg p$), so $p\to q$ is true.
+
+**Therefore if $n^2$ is odd, then $n$ is odd.** ∎
+:::
+::: q C2. If $7n+9$ is even, then $n$ is odd {Practice}
+Prove by contraposition: for an integer $n$, if $7n+9$ is even, then $n$ is odd.
+---
+**Method:** $p$: "$7n+9$ is even", $q$: "$n$ is odd". Contrapositive $\neg q\to\neg p$: "if $n$ is even, then $7n+9$ is odd".
+
+1. Assume $\neg q$: $n$ is even, so $n=2k$ for some integer $k$. (definition of even)
+2. $7n+9=14k+9$ (substitute)
+3. $=14k+8+1=2(7k+4)+1$ (write it as $2(\dots)+1$)
+4. $7k+4$ is an integer, so $7n+9$ is odd. This is $\neg p$.
+5. $\neg q\to\neg p$ is true, so $p\to q$ is true. (a conditional is equivalent to its contrapositive)
+
+**Therefore if $7n+9$ is even, then $n$ is odd.** ∎
+:::
+::: q C3. If $xy$ is even, then $x$ or $y$ is even {Practice}
+Prove by contraposition: for integers $x$ and $y$, if $xy$ is even, then $x$ is even or $y$ is even.
+---
+**Method:** $p$: "$xy$ is even", $q$: "$x$ is even or $y$ is even". By De Morgan, $\neg q$ is "$x$ is odd **and** $y$ is odd". Contrapositive: "if $x$ and $y$ are both odd, then $xy$ is odd".
+
+1. Assume $\neg q$: $x$ is odd and $y$ is odd. (De Morgan: $\neg(a\lor b)\equiv\neg a\land\neg b$)
+2. $x=2a+1$ and $y=2b+1$ for some integers $a,b$. (definition of odd)
+3. $xy=(2a+1)(2b+1)=4ab+2a+2b+1$ (expand)
+4. $=2(2ab+a+b)+1$ (take out 2 from the first three terms)
+5. $2ab+a+b$ is an integer, so $xy$ is odd. This is $\neg p$.
+6. $\neg q\to\neg p$ is true, so $p\to q$ is true.
+
+**Therefore if $xy$ is even, then $x$ is even or $y$ is even.** ∎
+:::
+
+## Practice: proof by contradiction
+::: q K1. $\sqrt2$ is irrational {Practice}
+Prove by contradiction that $\sqrt2$ is irrational.
+---
+**Method:** assume the opposite ($\sqrt2$ is rational), write it as a fraction in lowest terms, and reach a contradiction. We use the fact "if $a^2$ is even then $a$ is even" (the contrapositive of "if $a$ is odd then $a^2$ is odd", Lecture 2, slide 21).
+
+1. Suppose, for contradiction, that $\sqrt2$ is rational.
+2. Then $\sqrt2=\frac ab$ for integers $a,b$ with $b\ne0$, and we can take the fraction in **lowest terms**: $a$ and $b$ have no common factor greater than 1. (definition of rational, then cancel common factors)
+3. $2=\frac{a^2}{b^2}$, so $a^2=2b^2$. (square both sides, multiply by $b^2$)
+4. So $a^2$ is even, and therefore $a$ is even: $a=2c$ for some integer $c$. (the fact above)
+5. $(2c)^2=2b^2$, so $4c^2=2b^2$ and $b^2=2c^2$. (put $a=2c$ into step 3, divide by 2)
+6. So $b^2$ is even, and therefore $b$ is even. (the same fact)
+7. Now $a$ and $b$ are both even, so 2 is a common factor. This contradicts step 2 (lowest terms).
+
+**Therefore the assumption is false, and $\sqrt2$ is irrational.** ∎
+:::
+::: q K2. There is no largest integer {Practice}
+Prove by contradiction that there is no largest integer.
+---
+**Method:** assume a largest integer exists and build a bigger one.
+
+1. Suppose, for contradiction, that there is a largest integer $N$. So $n\le N$ for every integer $n$. (the assumption)
+2. Let $M=N+1$. $M$ is an integer, because the sum of two integers is an integer.
+3. $M=N+1>N$ (because $1>0$)
+4. So $M$ is an integer greater than $N$. This contradicts step 1, which says no integer is greater than $N$.
+
+**Therefore the assumption is false, and there is no largest integer.** ∎
+:::
+::: q K3. Rational plus irrational is irrational {Practice}
+Prove by contradiction: if $r$ is rational and $x$ is irrational, then $r+x$ is irrational.
+---
+**Method:** $p$: "$r$ is rational and $x$ is irrational", $q$: "$r+x$ is irrational". Assume $p$ and $\neg q$ (Lecture 2, slide 18).
+
+1. Suppose, for contradiction, that $r$ is rational, $x$ is irrational, **and** $r+x$ is rational.
+2. $r=\frac ab$ and $r+x=\frac cd$ for integers $a,b,c,d$ with $b\ne0$ and $d\ne0$. (definition of rational)
+3. $x=(r+x)-r=\frac cd-\frac ab$ (subtract $r$)
+4. $=\frac{bc-ad}{bd}$ (common denominator)
+5. $bc-ad$ and $bd$ are integers, and $bd\ne0$ because $b\ne0$ and $d\ne0$. So $x$ is rational. (definition of rational)
+6. This contradicts "$x$ is irrational" in step 1.
+
+**Therefore the assumption is false, and $r+x$ is irrational.** ∎
+:::
+
+## Practice: equivalent statements (if and only if)
+::: q E1. $n$ is even if and only if $7n+4$ is even {Practice}
+Prove that for every integer $n$: $n$ is even if and only if $7n+4$ is even.
+---
+**Method:** an "iff" is two conditionals: $p\to q$ and $q\to p$ (Table 8: $p\leftrightarrow q\equiv(p\to q)\land(q\to p)$). Prove each one.
+
+**Part 1 ($\to$, direct).** If $n$ is even, then $7n+4$ is even.
+
+1. Assume $n$ is even: $n=2k$ for some integer $k$. (definition of even)
+2. $7n+4=14k+4=2(7k+2)$ (substitute, take out 2)
+3. $7k+2$ is an integer, so $7n+4$ is even.
+
+**Part 2 ($\leftarrow$, contraposition).** If $7n+4$ is even, then $n$ is even. Contrapositive: if $n$ is odd, then $7n+4$ is odd.
+
+4. Assume $n$ is odd: $n=2k+1$ for some integer $k$. (definition of odd)
+5. $7n+4=14k+7+4=14k+11=2(7k+5)+1$ (substitute, write as $2(\dots)+1$)
+6. $7k+5$ is an integer, so $7n+4$ is odd. The contrapositive is true, so Part 2 is true.
+
+**Therefore both directions hold, and $n$ is even if and only if $7n+4$ is even.** ∎
+:::
+::: q E2. Three equivalent statements {Practice}
+Show that these are equivalent for an integer $n$: $p_1$: $n$ is odd. $p_2$: $n+5$ is even. $p_3$: $n^2$ is odd.
+---
+**Method:** prove the circle $p_1\to p_2$, $p_2\to p_3$, $p_3\to p_1$ (Lecture 2, slides 20 and 21). Then each statement implies every other one.
+
+1. **$p_1\to p_2$ (direct).** Assume $n$ is odd: $n=2k+1$. Then $n+5=2k+6=2(k+3)$, which is even.
+2. **$p_2\to p_3$ (direct).** Assume $n+5$ is even: $n+5=2k$. Then $n=2k-5=2(k-3)+1$. Let $m=k-3$, so $n=2m+1$.
+3. $n^2=(2m+1)^2=4m^2+4m+1=2(2m^2+2m)+1$, which is odd.
+4. **$p_3\to p_1$ (contraposition).** Prove "if $n$ is not odd, then $n^2$ is not odd", that is "if $n$ is even, then $n^2$ is even".
+5. Assume $n=2k$. Then $n^2=4k^2=2(2k^2)$, which is even. So the contrapositive holds, and $p_3\to p_1$ is true.
+
+**Therefore $p_1\to p_2\to p_3\to p_1$, so $p_1$, $p_2$ and $p_3$ are equivalent.** ∎
+:::
+
+## Practice: counterexample, true or false with a reason
+::: q T1. Is $n^2+n+41$ always prime? {Practice}
+True or false, with a reason: for every positive integer $n$, $n^2+n+41$ is prime.
+---
+**Method:** a "for every" claim needs only one counterexample to be false (Lecture 2, slide 22). Small values all give primes ($n=1$ gives 43, $n=2$ gives 47, $n=3$ gives 53, and so on up to $n=39$), so you must look further. Try a value that makes every term share a factor.
+
+1. Take $n=40$.
+2. $n^2+n+41=1600+40+41=1681$ (compute)
+3. $1681=41\cdot41=41^2$ (factor), so 1681 is not prime.
+
+**Therefore the statement is false, and $n=40$ is a counterexample.** (Also $n=41$: $41^2+41+41=41\cdot43$.)
+:::
+::: q T2. Is the sum of two irrational numbers irrational? {Practice}
+True or false, with a reason: the sum of two irrational numbers is always irrational.
+---
+**Method:** look for two irrational numbers whose irrational parts cancel.
+
+1. Take $x=\sqrt2$, which is irrational (proof K1 above).
+2. Take $y=-\sqrt2$. It is irrational: if $-\sqrt2=\frac ab$, then $\sqrt2=\frac{-a}b$ would be rational, which is false.
+3. $x+y=\sqrt2+(-\sqrt2)=0=\frac01$, which is rational.
+
+**Therefore the statement is false, with the counterexample $\sqrt2$ and $-\sqrt2$.**
+:::
+::: q T3. Is $x^2\ge x$ for every real $x$? {Practice}
+True or false, with a reason: for every real number $x$, $x^2\ge x$.
+---
+**Method:** integers all work, so try a number between 0 and 1.
+
+1. Take $x=\frac12$.
+2. $x^2=\frac14$ (compute)
+3. $\frac14\ge\frac12$ is false.
+
+**Therefore the statement is false, and $x=\frac12$ is a counterexample.** (It is true for every integer, which is why the trap works. Read the domain: "real number".)
+:::
+::: q T4. Is $n^2+n$ always even? {Practice}
+True or false, with a reason: for every integer $n$, $n^2+n$ is even.
+---
+**Method:** the claim is **true**, so a proof for all $n$ is needed, not examples. Use two cases.
+
+1. $n^2+n=n(n+1)$ (take out $n$)
+2. Case $n$ even: $n=2k$, so $n(n+1)=2k(n+1)=2\cdot[k(n+1)]$, which is even.
+3. Case $n$ odd: $n=2k+1$, so $n+1=2k+2=2(k+1)$ and $n(n+1)=2\cdot[n(k+1)]$, which is even.
+4. Every integer is even or odd, so the two cases cover all $n$.
+
+**Therefore the statement is true: $n^2+n$ is even for every integer $n$.** ∎
+:::
+
+## Practice: equivalences and tautologies by the laws of logic
+::: tip How these are written
+Each line uses **one** law from the tables of Lecture 2 (slides 6 to 8) and names it on the right, like slides 9 and 10. A law may be used from right to left.
+:::
+::: q L1. $(p\land q)\to p$ is a tautology {Practice}
+Show that $(p\land q)\to p$ is a tautology using the laws of logic, not a truth table.
+---
+1. $(p\land q)\to p\equiv\neg(p\land q)\lor p$ (Table 7: $p\to q\equiv\neg p\lor q$)
+2. $\equiv(\neg p\lor\neg q)\lor p$ (De Morgan: $\neg(p\land q)\equiv\neg p\lor\neg q$)
+3. $\equiv(\neg q\lor\neg p)\lor p$ (commutative law for $\lor$)
+4. $\equiv\neg q\lor(\neg p\lor p)$ (associative law for $\lor$)
+5. $\equiv\neg q\lor(p\lor\neg p)$ (commutative law for $\lor$)
+6. $\equiv\neg q\lor T$ (negation law: $p\lor\neg p\equiv T$)
+7. $\equiv T$ (domination law: $p\lor T\equiv T$)
+
+**Therefore $(p\land q)\to p$ is a tautology.** ∎
+:::
+::: q L2. $\neg(p\lor\neg q)\lor(\neg p\land\neg q)\equiv\neg p$ {Practice}
+Show the equivalence with the laws of logic.
+---
+1. $\neg(p\lor\neg q)\lor(\neg p\land\neg q)\equiv(\neg p\land\neg(\neg q))\lor(\neg p\land\neg q)$ (De Morgan: $\neg(p\lor q)\equiv\neg p\land\neg q$)
+2. $\equiv(\neg p\land q)\lor(\neg p\land\neg q)$ (double negation law)
+3. $\equiv\neg p\land(q\lor\neg q)$ (distributive law $p\land(q\lor r)\equiv(p\land q)\lor(p\land r)$, used from right to left)
+4. $\equiv\neg p\land T$ (negation law: $q\lor\neg q\equiv T$)
+5. $\equiv\neg p$ (identity law: $p\land T\equiv p$)
+
+**Therefore $\neg(p\lor\neg q)\lor(\neg p\land\neg q)\equiv\neg p$.** ∎
+:::
+::: q L3. $(p\to q)\land(p\to\neg q)\equiv\neg p$ {Practice}
+Show the equivalence with the laws of logic.
+---
+1. $(p\to q)\land(p\to\neg q)\equiv p\to(q\land\neg q)$ (Table 7: $(p\to q)\land(p\to r)\equiv p\to(q\land r)$, with $r=\neg q$)
+2. $\equiv p\to F$ (negation law: $q\land\neg q\equiv F$)
+3. $\equiv\neg p\lor F$ (Table 7: $p\to q\equiv\neg p\lor q$)
+4. $\equiv\neg p$ (identity law: $p\lor F\equiv p$)
+
+**Therefore $(p\to q)\land(p\to\neg q)\equiv\neg p$.** ∎ (In words: if $p$ gave both $q$ and not $q$, then $p$ must be false.)
+:::
+::: q L4. $p\to(q\to r)\equiv(p\land q)\to r$ {Practice}
+Show the equivalence with the laws of logic.
+---
+1. $p\to(q\to r)\equiv\neg p\lor(q\to r)$ (Table 7: $p\to q\equiv\neg p\lor q$)
+2. $\equiv\neg p\lor(\neg q\lor r)$ (Table 7 again, on $q\to r$)
+3. $\equiv(\neg p\lor\neg q)\lor r$ (associative law for $\lor$)
+4. $\equiv\neg(p\land q)\lor r$ (De Morgan: $\neg(p\land q)\equiv\neg p\lor\neg q$, from right to left)
+5. $\equiv(p\land q)\to r$ (Table 7: $p\to q\equiv\neg p\lor q$, from right to left)
+
+**Therefore $p\to(q\to r)\equiv(p\land q)\to r$.** ∎
+:::
+::: q L5. $[p\land(p\to q)]\to q$ is a tautology {Practice}
+Show that $[p\land(p\to q)]\to q$ is a tautology using the laws of logic.
+---
+1. $[p\land(p\to q)]\to q\equiv[p\land(\neg p\lor q)]\to q$ (Table 7: $p\to q\equiv\neg p\lor q$)
+2. $\equiv[(p\land\neg p)\lor(p\land q)]\to q$ (distributive law: $p\land(q\lor r)\equiv(p\land q)\lor(p\land r)$)
+3. $\equiv[F\lor(p\land q)]\to q$ (negation law: $p\land\neg p\equiv F$)
+4. $\equiv[(p\land q)\lor F]\to q$ (commutative law for $\lor$)
+5. $\equiv(p\land q)\to q$ (identity law: $p\lor F\equiv p$)
+6. $\equiv\neg(p\land q)\lor q$ (Table 7: $p\to q\equiv\neg p\lor q$)
+7. $\equiv(\neg p\lor\neg q)\lor q$ (De Morgan: $\neg(p\land q)\equiv\neg p\lor\neg q$)
+8. $\equiv\neg p\lor(\neg q\lor q)$ (associative law for $\lor$)
+9. $\equiv\neg p\lor(q\lor\neg q)$ (commutative law for $\lor$)
+10. $\equiv\neg p\lor T$ (negation law: $q\lor\neg q\equiv T$)
+11. $\equiv T$ (domination law: $p\lor T\equiv T$)
+
+**Therefore $[p\land(p\to q)]\to q$ is a tautology.** ∎
+:::
+
+## Practice: set identities
+::: q SI1. $A-(A-B)=A\cap B$ {Practice}
+Prove the identity (a) with the set identities and (b) with a membership table.
+---
+**(a) By the laws.** Use the definition $X-Y=X\cap\overline Y$.
+
+1. $A-(A-B)=A\cap\overline{(A\cap\overline B)}$ (definition of difference, used twice)
+2. $=A\cap(\overline A\cup\overline{\overline B})$ (De Morgan: $\overline{X\cap Y}=\overline X\cup\overline Y$)
+3. $=A\cap(\overline A\cup B)$ (complementation law: $\overline{\overline B}=B$)
+4. $=(A\cap\overline A)\cup(A\cap B)$ (distributive law)
+5. $=\varnothing\cup(A\cap B)$ (complement law: $A\cap\overline A=\varnothing$)
+6. $=(A\cap B)\cup\varnothing$ (commutative law)
+7. $=A\cap B$ (identity law: $X\cup\varnothing=X$)
+
+**(b) By a membership table.** Two sets give $2^2=4$ rows. 1 means the element is in the set.
+
+| $A$ | $B$ | $A-B$ | $A-(A-B)$ | $A\cap B$ |
+|---|---|---|---|---|
+| 1 | 1 | 0 | **1** | **1** |
+| 1 | 0 | 1 | **0** | **0** |
+| 0 | 1 | 0 | **0** | **0** |
+| 0 | 0 | 0 | **0** | **0** |
+
+The two bold columns agree in every row.
+
+**Therefore $A-(A-B)=A\cap B$.** ∎
+:::
+::: q SI2. $(A\cup B)\cap\overline A=B-A$ {Practice}
+Prove the identity (a) with the set identities and (b) with a membership table.
+---
+**(a) By the laws.**
+
+1. $(A\cup B)\cap\overline A=\overline A\cap(A\cup B)$ (commutative law)
+2. $=(\overline A\cap A)\cup(\overline A\cap B)$ (distributive law)
+3. $=(A\cap\overline A)\cup(\overline A\cap B)$ (commutative law)
+4. $=\varnothing\cup(\overline A\cap B)$ (complement law: $A\cap\overline A=\varnothing$)
+5. $=(\overline A\cap B)\cup\varnothing=\overline A\cap B$ (commutative law, then identity law)
+6. $=B\cap\overline A$ (commutative law)
+7. $=B-A$ (definition of difference)
+
+**(b) By a membership table.**
+
+| $A$ | $B$ | $A\cup B$ | $\overline A$ | $(A\cup B)\cap\overline A$ | $B-A$ |
+|---|---|---|---|---|---|
+| 1 | 1 | 1 | 0 | **0** | **0** |
+| 1 | 0 | 1 | 0 | **0** | **0** |
+| 0 | 1 | 1 | 1 | **1** | **1** |
+| 0 | 0 | 0 | 1 | **0** | **0** |
+
+The two bold columns agree in every row.
+
+**Therefore $(A\cup B)\cap\overline A=B-A$.** ∎
+:::
+::: q SI3. $\overline{A\cup(B\cap C)}=(\overline C\cup\overline B)\cap\overline A$ {Practice}
+Prove the identity (a) with the set identities and (b) with a membership table.
+---
+**(a) By the laws.**
+
+1. $\overline{A\cup(B\cap C)}=\overline A\cap\overline{(B\cap C)}$ (De Morgan: $\overline{X\cup Y}=\overline X\cap\overline Y$)
+2. $=\overline A\cap(\overline B\cup\overline C)$ (De Morgan: $\overline{X\cap Y}=\overline X\cup\overline Y$)
+3. $=(\overline B\cup\overline C)\cap\overline A$ (commutative law for $\cap$)
+4. $=(\overline C\cup\overline B)\cap\overline A$ (commutative law for $\cup$)
+
+**(b) By a membership table.** Three sets give $2^3=8$ rows.
+
+| $A$ | $B$ | $C$ | $B\cap C$ | $A\cup(B\cap C)$ | $\overline{A\cup(B\cap C)}$ | $\overline A$ | $\overline B$ | $\overline C$ | $\overline C\cup\overline B$ | $(\overline C\cup\overline B)\cap\overline A$ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | 1 | 1 | 1 | **0** | 0 | 0 | 0 | 0 | **0** |
+| 1 | 1 | 0 | 0 | 1 | **0** | 0 | 0 | 1 | 1 | **0** |
+| 1 | 0 | 1 | 0 | 1 | **0** | 0 | 1 | 0 | 1 | **0** |
+| 1 | 0 | 0 | 0 | 1 | **0** | 0 | 1 | 1 | 1 | **0** |
+| 0 | 1 | 1 | 1 | 1 | **0** | 1 | 0 | 0 | 0 | **0** |
+| 0 | 1 | 0 | 0 | 0 | **1** | 1 | 0 | 1 | 1 | **1** |
+| 0 | 0 | 1 | 0 | 0 | **1** | 1 | 1 | 0 | 1 | **1** |
+| 0 | 0 | 0 | 0 | 0 | **1** | 1 | 1 | 1 | 1 | **1** |
+
+The two bold columns agree in every row.
+
+**Therefore $\overline{A\cup(B\cap C)}=(\overline C\cup\overline B)\cap\overline A$.** ∎
+:::
+
+## Practice: properties of relations
+::: q R1. $a\,R\,b$ if $a-b$ is even {Practice}
+On the integers, $R=\{(a,b)\mid a-b\text{ is even}\}$. Is $R$ reflexive? Symmetric? Transitive? Prove each answer.
+---
+**Method:** to say **yes**, argue for all integers. To say **no**, give one pair with numbers.
+
+1. **Reflexive: yes.** For every integer $a$, $a-a=0=2\cdot0$, which is even. So $(a,a)\in R$.
+2. **Symmetric: yes.** Assume $(a,b)\in R$: $a-b=2k$ for some integer $k$. Then $b-a=-2k=2(-k)$, which is even. So $(b,a)\in R$.
+3. **Transitive: yes.** Assume $(a,b)\in R$ and $(b,c)\in R$: $a-b=2k$ and $b-c=2l$. Add them: $a-c=(a-b)+(b-c)=2(k+l)$, which is even. So $(a,c)\in R$.
+
+**Therefore $R$ is reflexive, symmetric and transitive.** ∎
+:::
+::: q R2. $a\,R\,b$ if $a$ divides $b$ {Practice}
+On the positive integers, $R=\{(a,b)\mid a\mid b\}$. Is $R$ reflexive? Symmetric? Transitive? Prove each answer.
+---
+1. **Reflexive: yes.** For every positive integer $a$, $a=a\cdot1$, so $a\mid a$ and $(a,a)\in R$.
+2. **Symmetric: no.** Counterexample: $(1,2)\in R$ because $2=1\cdot2$. But $(2,1)\notin R$, because $1=2k$ has no integer solution.
+3. **Transitive: yes.** Assume $a\mid b$ and $b\mid c$: $b=ak$ and $c=bl$ for integers $k,l$. Then $c=a(kl)$, so $a\mid c$ (practice proof P2).
+
+**Therefore $R$ is reflexive and transitive, but not symmetric.** ∎
+:::
+::: q R3. $a\,R\,b$ if $ab\ge0$ {Practice}
+On the integers, $R=\{(a,b)\mid ab\ge0\}$. Is $R$ reflexive? Symmetric? Transitive? Prove each answer.
+---
+1. **Reflexive: yes.** For every integer $a$, $a\cdot a=a^2\ge0$. So $(a,a)\in R$.
+2. **Symmetric: yes.** If $ab\ge0$ then $ba=ab\ge0$ (multiplication is commutative). So $(b,a)\in R$.
+3. **Transitive: no.** Counterexample with 0 in the middle: $(1,0)\in R$ because $1\cdot0=0\ge0$, and $(0,-1)\in R$ because $0\cdot(-1)=0\ge0$. But $(1,-1)\notin R$, because $1\cdot(-1)=-1<0$.
+
+**Therefore $R$ is reflexive and symmetric, but not transitive.** ∎ (Without 0, on the nonzero integers, it would be transitive: $a,b,c$ would all have the same sign.)
+:::
+
+## Practice: graph and tree facts
+::: q G1. The number of odd-degree vertices is even {Practice}
+Prove that every undirected graph has an even number of vertices of odd degree.
+---
+**Method:** start from the handshaking theorem $\sum_v\deg(v)=2|E|$ (Lecture 4) and split the vertices into even and odd degree.
+
+1. $\sum_{v\in V}\deg(v)=2|E|$, which is even. (handshaking theorem)
+2. Let $V_1$ be the vertices of even degree and $V_2$ the vertices of odd degree. Then $2|E|=\sum_{v\in V_1}\deg(v)+\sum_{v\in V_2}\deg(v)$. (every vertex is in exactly one group)
+3. $\sum_{v\in V_1}\deg(v)$ is even. (a sum of even numbers is even)
+4. $\sum_{v\in V_2}\deg(v)=2|E|-\sum_{v\in V_1}\deg(v)$ is even. (even minus even is even)
+5. Every term in $\sum_{v\in V_2}\deg(v)$ is odd. A sum of odd numbers is even only when the number of terms is even.
+6. So $|V_2|$ is even.
+
+**Therefore the number of odd-degree vertices is even.** ∎ (Use: no graph has degrees 3, 3, 3, 2, 2, because it would have three odd-degree vertices.)
+:::
+::: q G2. A tree with $n$ vertices has $n-1$ edges {Practice}
+Prove by induction on $n$ that every tree with $n$ vertices has $n-1$ edges.
+---
+**Method:** induction on the number of vertices. To go from $k+1$ vertices down to $k$, remove a leaf.
+
+**Fact used:** a tree with at least 2 vertices has a leaf (a vertex of degree 1). Reason: take a longest simple path $v_0,v_1,\dots,v_t$ in the tree ($t\ge1$ because the tree is connected and has 2 or more vertices). If $v_t$ had a neighbour other than $v_{t-1}$, either it is on the path, which makes a circuit, or it is not, which makes a longer path. Both are impossible, so $\deg(v_t)=1$.
+
+Let $P(n)$: every tree with $n$ vertices has $n-1$ edges.
+
+1. **Basis step** ($n=1$): a tree with 1 vertex has no edges (an edge would be a loop, which is a circuit). $0=1-1$, so $P(1)$ is true.
+2. **Inductive hypothesis**: assume $P(k)$ for an arbitrary integer $k\ge1$: every tree with $k$ vertices has $k-1$ edges.
+3. **Show $P(k+1)$**: every tree $T$ with $k+1$ vertices has $k$ edges.
+4. **Inductive step**: $T$ has $k+1\ge2$ vertices, so it has a leaf $v$. (the fact above)
+5. Remove $v$ and its one edge. Call the result $T'$. $T'$ has $k$ vertices.
+6. $T'$ is still connected (no path between two other vertices passes through $v$, because $v$ has degree 1), and it has no circuits (removing an edge cannot make a circuit). So $T'$ is a tree. (definition of tree)
+7. $T'$ has $k-1$ edges. (by the hypothesis)
+8. $T$ has one more edge than $T'$: $(k-1)+1=k$ edges. This is $P(k+1)$. This completes the inductive step.
+9. **Conclusion**: by mathematical induction, $P(n)$ is true for every positive integer $n$.
+
+**Therefore every tree with $n$ vertices has $n-1$ edges.** ∎
+:::
+::: q G3. Using the full $m$-ary tree formulas {Practice}
+(a) Prove that a full $m$-ary tree with $i$ internal vertices has $n=mi+1$ vertices and $l=(m-1)i+1$ leaves. (b) A full 3-ary tree has 13 leaves. How many internal vertices and vertices does it have? (c) Prove that no full binary tree has an even number of vertices.
+---
+**(a)**
+
+1. Every vertex except the root is the child of exactly one internal vertex. (definition of rooted tree)
+2. Each of the $i$ internal vertices has exactly $m$ children. (definition of full $m$-ary)
+3. So there are $mi$ children, that is $mi$ non-root vertices. Add the root: $n=mi+1$.
+4. Every vertex is internal or a leaf, so $n=i+l$. (definitions)
+5. $l=n-i=mi+1-i=(m-1)i+1$ (put step 3 into step 4)
+
+**(b)**
+
+6. $l=(m-1)i+1$ with $m=3$, $l=13$: $13=2i+1$, so $i=6$. (formula from step 5)
+7. $n=mi+1=3\cdot6+1=19$. Check: $n=i+l=6+13=19$ ✓
+
+**(c)**
+
+8. A full binary tree has $m=2$, so $n=2i+1$. (step 3)
+9. $2i+1$ is odd for every integer $i$. (definition of odd)
+
+**Therefore $n=mi+1$ and $l=(m-1)i+1$; the 3-ary tree in (b) has 6 internal vertices and 19 vertices; and every full binary tree has an odd number of vertices.** ∎
+:::
+
+## Practice: what to check before you hand in a proof
+| Type | Count | First line to write |
+|---|---|---|
+| Induction for sums | 4 | Let $P(n)$ ... Basis step ($n=b$) |
+| Induction for inequalities | 3 | test small $n$ to find the base |
+| Induction for divisibility | 4 | hypothesis as "$=dm$ for an integer $m$" |
+| Direct | 3 | "Assume $p$." |
+| Contraposition | 3 | write $\neg q\to\neg p$ in words |
+| Contradiction | 3 | "Suppose, for contradiction, ..." |
+| If and only if | 2 | two directions, or a circle |
+| Counterexample, true or false | 4 | one value for false, a proof for true |
+| Laws of logic | 5 | one law per line, named |
+| Set identities | 3 | laws, then a membership table |
+| Relations | 3 | yes: for all; no: one pair |
+| Graphs and trees | 3 | name the theorem you start from |
+
 === method | exam | How to solve any question | A step-by-step method for every question type | All lectures, sheets, quizzes, midterms and the Fall 2025 final
 ::: tip How to use this page
 1. Read the whole question and underline its key words.
