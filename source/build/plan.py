@@ -15,17 +15,17 @@ ROAD={
  ('Machines and Turing','10 درجات في سؤال واحد',1,2.5,['lec7','sheet7'],'State table, trace and tape: 10 marks in the last final.'),
  ('Past exams','حل الفاينال القديم بالوقت كأنك في اللجنة',1,5,['final25','mids','quizzes','suggest'],'Solve the final in 3 hours without looking, then correct it.'),
  ('Last night','ورقة المراجعة بس، ونام بدري',1,1.75,['proofs','method','ideas','rules'],'Every proof, how to solve any question, the revision sheet and one quiz.')]),
-'mobile':('Four days, solving first. Learn a chapter, tick its parts, then solve its question group on the same day. The last day is for mock finals.','4 أيام والحل أهم حاجة. ذاكر الشابتر وعلّم على أجزاءه، وبعدها على طول حل مجموعة الأسئلة بتاعته في نفس اليوم. وآخر يوم للامتحانات التجريبية.',[
- ('How to solve anything','الست خطوات بتوع أي مسألة، وجدول الكلمات',1,.5,['method','solve'],'The same six moves work in every question. Read this first.'),
- ('Question 1: cells and capacity','الخلايا والـ cluster والسعة',1,2.25,['lec1','q1','sheet1'],'Midterm question 1. Easy marks when the steps are fixed.'),
- ('Question 2: interference and handoff','التداخل والـ handoff',1,1.75,['lec1b','q2'],'Two of the five midterm questions came from here.'),
- ('Question 3: Erlang','الـ trunking وجدول Erlang',1,2,['q3','sheet2'],'It came in the midterm and in Quiz 2.'),
- ('Question 4: path loss','ضعف الإشارة: free space و Hata',1,2.75,['lec2','q4','sheet3'],'Mostly substitution. Watch the units.'),
- ('Question 6, first half: GSM','الرسمة والقنوات والأرقام',1,2,['lec3','sheet4'],'Not in the midterm, so expect it. The drawing came in Quiz 2.'),
- ('Question 5: UMTS','الأكواد وعدد المستخدمين، أكتر جزء فيه مسائل',1,3.75,['lec4','q5','sheet5'],'The chapter with the most calculation questions, and it was not in the midterm.'),
- ('Question 6, second half: LTE','الـ resource block والسرعات و IFFT',1,2.5,['lec5','q6'],'There is no sheet for it, so solve every type on the page.'),
- ('Real exams','الميدتيرم والكويزات والأسئلة المقترحة',1,2,['midterm','quiz1','quiz2','suggest'],'The lecturer repeats lecture examples with the same numbers.'),
- ('Last night and the morning','ورقة المراجعة والرسومات التلاتة',1,1.25,['ideas','rules','morning'],'Draw GSM, UMTS and LTE once from memory, then sleep.')]),
+'mobile':('Two days, solving first. Saturday: Chapters 1, 2 and 3 with Questions 1 to 4. Sunday: Chapters 4 and 5 with Questions 5 and 6, then a mock final.','يومين والحل أهم حاجة. السبت: Chapter 1 و 2 و 3 مع الأسئلة من 1 لـ 4. الأحد: Chapter 4 و 5 مع سؤال 5 و 6، وبعدهم امتحان تجريبي.',[
+ ('How to solve anything','الست خطوات بتوع أي مسألة، وجدول الكلمات',1,.25,['method','solve','ideas'],'The same six moves work in every question. Read this first.'),
+ ('Question 1: cells and capacity','الخلايا والـ cluster والسعة',1,1.75,['lec1','q1','sheet1'],'Midterm question 1. Easy marks when the steps are fixed.'),
+ ('Question 2: interference and handoff','التداخل والـ handoff',1,2,['lec1b','q2'],'Two of the five midterm questions came from here.'),
+ ('Question 3: Erlang','الـ trunking وجدول Erlang',1,1,['q3','sheet2'],'It came in the midterm and in Quiz 2.'),
+ ('Question 4: path loss','ضعف الإشارة: free space و Hata',1,2,['lec2','q4','sheet3'],'Mostly substitution. Watch the units.'),
+ ('Question 6, first half: GSM','الرسمة والقنوات والأرقام',1,1.75,['lec3','sheet4'],'Not in the midterm, so expect it. The drawing came in Quiz 2.'),
+ ('Question 5: UMTS','الأكواد وعدد المستخدمين، أكتر جزء فيه مسائل',1,3.25,['lec4','q5','sheet5'],'The chapter with the most calculation questions, and it was not in the midterm.'),
+ ('Question 6, second half: LTE','الـ resource block والسرعات و IFFT',1,2,['lec5','q6'],'There is no sheet for it, so solve every type on the page.'),
+ ('Mock final and real exams','امتحان تجريبي، وبعده الميدتيرم والكويزات',1,2.75,['midterm','quiz1','quiz2','suggest'],'Paper A first, under Practice. Then the real papers: the lecturer repeats lecture examples with the same numbers.'),
+ ('Last night and the morning','ورقة المراجعة والرسومات التلاتة',1,.75,['rules','morning'],'Draw GSM, UMTS and LTE once from memory, then sleep.')]),
 'energy':('Lectures in order, skipping transformers. Follow the published marks: induction 14, magnetism 10, synchronous 8, DC 8.','المحاضرات بالترتيب من غير الـ transformers. وامشي على توزيع الدرجات: induction 14، magnetism 10، synchronous 8، DC 8.',[
  ('Magnetic circuits','الدواير المغناطيسية: 10 درجات بخطوات ثابتة',1,2.5,['lec1','sheet1'],'10 marks with hysteresis and Faraday, and the same six steps.'),
  ('Hysteresis and Faraday only','من المحاضرة دي الجزئين دول بس',1,.5,['lec2'],'Stop when the ideal transformer starts.'),
@@ -57,10 +57,10 @@ DAYS=[
 ('2026-12-28','full',[S('discrete','Lecture 6: Kruskal, Prim, Dijkstra + Sheet 6',2,'lec6','sheet6'),S('discrete','Lecture 7: machines and Turing + Sheet 7',2.5,'lec7','sheet7'),S('mobile','Chapter 1b: interference, handoff, trunking',1.25,'lec1b'),S('discrete','Question ideas: keywords and steps',.75,'ideas')],'كده خلصت منهج Discrete كله. سؤال الـ machines عليه 10 درجات: اتمرن لحد ما تعمله من غير غلط.'),
 ('2026-12-29','full',[S('discrete','Fall 2025 final with a timer, then correct it',2.5,'final25'),S('discrete','Midterms and quizzes',1.75,'mids','quizzes'),S('discrete','Suggested questions',.75,'suggest'),S('discrete','Revision sheet, question ideas, one quiz',1,'rules','ideas','quiz')],'حل الفاينال بالوقت كأنك في اللجنة، والموبايل بعيد عنك النهارده. ونام بدري.'),
 ('2026-12-30','exam',[S('mobile','Sheet 2: handoff and Erlang',1.5,'sheet2')],'بعد الامتحان ارتاح كام ساعة، وبعدين كمل Mobile بهدوء.'),
-('2026-12-31','full',[S('mobile','How to solve any question: six moves and key words',.5,'method','solve'),S('mobile','Chapter 1a: cells and clusters, tick every part',1,'lec1'),S('mobile','Question 1: solve every type, then Sheet 1',1.25,'q1','sheet1'),S('mobile','Chapter 1b: interference, handoff, trunking',1.25,'lec1b'),S('mobile','Question 2: interference and handoff',1.25,'q2'),S('mobile','Question 3: Erlang, then Sheet 2',1.25,'q3','sheet2')],'النهارده Chapter 1 كله وأول 3 أسئلة. بعد كل جزء علّم عليه، ودوس Quiz me عشان تتسأل فيه.'),
-('2027-01-01','full',[S('mobile','Chapter 2: path loss',1.25,'lec2'),S('mobile','Question 4: solve every type, then Sheet 3',1.5,'q4','sheet3'),S('mobile','Midterm and Quiz 1 with a timer, without looking',1,'midterm','quiz1'),S('mobile','Chapter 3: GSM, the drawing and the numbers',1.5,'lec3'),S('mobile','Sheet 4, and draw GSM from memory',.5,'sheet4'),S('mobile','Solve with me: the types that came back',.5,'solver')],'كده خلصت كل اللي دخل الميدتيرم وبدأت GSM. ارسم الـ GSM مرتين من دماغك.'),
-('2027-01-02','full',[S('mobile','Chapter 4: UMTS and WCDMA',1.75,'lec4'),S('mobile','Question 5: solve every type, then Sheet 5',2,'q5','sheet5'),S('mobile','Chapter 5: LTE',1.25,'lec5'),S('mobile','Question 6: GSM and LTE numbers',1.25,'q6')],'أهم يوم: الجزء ده مدخلش الميدتيرم، فمتوقع ييجي في الفاينال. خد راحة بين كل جلسة والتانية.'),
-('2027-01-03','full',[S('mobile','Mock final, Paper A, with the timer',2,'mock'),S('mobile','Correct it and solve the types you missed',1,'solver'),S('mobile','Mock final, Paper B',1.5,'mock'),S('mobile','Quiz 2, suggested questions and key words',1,'quiz2','suggest','ideas'),S('mobile','Draw GSM, UMTS and LTE from memory',.5,'lec3','lec4','lec5'),S('mobile','Revision sheet and the morning page, then sleep',.75,'rules','morning')],'آخر يوم: امتحانين كاملين بالوقت. آخر الليل ورقة المراجعة والرسومات التلاتة بس، ونام بدري.'),
+('2026-12-31','light',[],'يوم راحة.'),
+('2027-01-01','light',[],'يوم راحة.'),
+('2027-01-02','full',[S('mobile','How to solve any question: six moves and key words',.25,'method','solve','ideas'),S('mobile','Chapter 1a: cells and clusters, the Must parts first',.75,'lec1'),S('mobile','Question 1, then Sheet 1: 1.1 and 1.3',1,'q1','sheet1'),S('mobile','Chapter 1b: interference, handoff, trunking',1,'lec1b'),S('mobile','Question 2, then Sheet 1: 1.7 and 1.9',1,'q2','sheet1'),S('mobile','Question 3: Erlang, then Sheet 2: 2.5 and 2.7',1,'q3','sheet2'),S('mobile','Chapter 2: free space, log-distance, Hata',.75,'lec2'),S('mobile','Question 4, then Sheet 3: 3.1, 3.3 and 3.5',1.25,'q4','sheet3'),S('mobile','Chapter 3: GSM, the drawing and the numbers',1.25,'lec3'),S('mobile','Sheet 4, then draw GSM from memory',.5,'sheet4')],'النهارده Chapter 1 و 2 و 3. ابدأ بالأجزاء اللي عليها Must، وحل على ورق. المواعيد مفيهاش وقت الأكل، فزود ساعة. لو اتأخرت سيب Sheet 4 لبكرة.'),
+('2027-01-03','full',[S('mobile','Chapter 4: UMTS and WCDMA',1.5,'lec4'),S('mobile','Question 5, then Sheet 5: 4.1, 4.3, 4.5, 4.9 and 4.13',1.75,'q5','sheet5'),S('mobile','Chapter 5: LTE',1,'lec5'),S('mobile','Question 6: GSM and LTE numbers',1,'q6'),S('mobile','Mock final, Paper A: 15 minutes for each question',1.5,'mock'),S('mobile','Correct it and solve the types you missed',.5,'solver'),S('mobile','Midterm, both quizzes and suggested questions',.75,'midterm','quiz1','quiz2','suggest'),S('mobile','Draw GSM, UMTS and LTE, read the revision sheet, then sleep',.75,'rules','morning')],'أهم يوم: Chapter 4 و 5 مدخلوش الميدتيرم، فمتوقع ييجوا في الفاينال. ابدأ 9 الصبح عشان تنام بدري. لو الوقت ضاق شيل الأسئلة المقترحة، بس متشيلش Question 5.'),
 ('2027-01-04','exam',[S('energy','Lecture 1: magnetic circuits',1.25,'lec1'),S('energy','Lecture 2: hysteresis and Faraday only',.5,'lec2')],'ارتاح بعد الامتحان، وبعدين ابدأ Energy بهدوء.'),
 ('2027-01-05','full',[S('energy','Sheets 1 and 2: magnetism',1.25,'sheet1'),S('energy','Lecture 4: induction machine',1.75,'lec4'),S('energy','Sheets 6, 7 and 8: induction machine',2.25,'sheet6')],'الـ induction عليه 14 درجة. اكتب خطوات السؤال على ورقة.'),
 ('2027-01-06','full',[S('energy','Lecture 5: IM tests and starting',1.5,'lec5'),S('energy','Lecture 6: synchronous machine',1.5,'lec6'),S('energy','Sheet 9: synchronous machine',1,'sheet9'),S('energy','Lecture 7: DC machine',2,'lec7')],'كده قفلت المنهج كله. بكرة الفاينالات.'),
@@ -108,7 +108,9 @@ PRIO={
 # which part of the lecture each question at its end asks about
 QPART={'cv':{'lec1':'1 6 6 5','lec2':'2 4 6 1 6','lec3':'2 3 5 7 5','lec4':'3 4 3 1 5 5','lec5':'2 4 3 5','lec6':'1 3 1 5 7 9 6','lec7':'2 9 9 11 11 11 13'},'energy':{'lec1':'1 2 1 3 2','lec2':'1 1 2 2','lec4':'1 1 3 1 1','lec5':'1 1 1 1','lec7':'1 1 1 1 1'}}
 # the plan of a subject was made again on this day: older sessions that were not done are not missed ones
-RENEWED={'mobile':'2026-12-31'}
+RENEWED={'mobile':'2027-01-02'}
+# days that do not start at the usual time of their kind (FROM in app.js)
+START={'2027-01-03':'09:00'}
 KIND={'full':'Full day','short':'Short day','light':'Light day','exam':'Exam day'}
 # lesson: [(lang, id, title, channel)...]. First Arabic and first English are the main pair
 A,E='ar','en';HG='Dr. Ahmed Hagag';MH='Mayada Hadhoud';SF='SawFin Mathematics';FP='First Principles of Computer Vision';MF='MAFarooqi';SR='Electricity And Energy, Mohamed Serry';PE='Electrical PE Review'
@@ -148,10 +150,10 @@ NOTE={
 '2026-12-28':'This finishes Discrete. The machines question has 10 marks, so practise it until it is easy.',
 '2026-12-29':'Solve the final with the timer as if you were in the hall, with the phone away. Sleep early.',
 '2026-12-30':'Rest for a few hours after the exam, then go on with Mobile calmly.',
-'2026-12-31':'All of Chapter 1 and the first three questions today. Tick each part when you finish it, then press Quiz me.',
-'2027-01-01':'This finishes everything that was in the midterm and starts GSM. Draw the GSM network twice from memory.',
-'2027-01-02':'The most important day: Chapters 4 and 5 were not in the midterm, so expect them in the final. Take a break between sessions.',
-'2027-01-03':'Last day: two full papers with the timer. At night only the revision sheet and the three drawings. Sleep early.',
+'2026-12-31':'A free day.',
+'2027-01-01':'A free day.',
+'2027-01-02':'Chapters 1, 2 and 3 today. Do the Must parts first and solve on paper. The times have no meals in them, so add about an hour. If you are late, leave Sheet 4 for tomorrow.',
+'2027-01-03':'The most important day: Chapters 4 and 5 were not in the midterm, so expect them in the final. Start at 9 so you can sleep early. If time is short, drop the suggested questions, never Question 5.',
 '2027-01-04':'Rest after the exam, then start Energy calmly.',
 '2027-01-05':'The induction machine has 14 marks. Write its steps on one sheet of paper.',
 '2027-01-06':'This finishes the Energy lectures. Tomorrow is for past finals.',

@@ -78,9 +78,11 @@ function repair(){const old=store.get('days',null),f=fin();let n=0;
 const late=()=>{const o=days(),f=fin(),t=DAY();return DATES.filter(d=>d<t).flatMap(d=>o[d]).filter(i=>!f.has(i)&&!OLDS.has(i)&&PLAN.exams[SES[i][0]]>t)};
 /** Keeps one thing you typed yourself, or forgets it: `when` a session starts, its `mins`, or when a day starts (`from`). */
 function own(k,id,v){const o=store.get(k,{});v===null||v===''?delete o[id]:o[id]=v;store.set(k,o)}
-const hhmm=t=>new Date(t).toTimeString().slice(0,5),clockOf=(d,t)=>+new Date(d+'T'+t),FROM={full:'10:00',short:'17:00',light:'11:00',exam:'17:00'};
+const hhmm=t=>new Date(t).toTimeString().slice(0,5),clockOf=(d,t)=>+new Date(d+'T'+t),FROM={full:'10:00',short:'17:00',light:'11:00',exam:'17:00'},startOf=d=>PLAN.start[d]??FROM[INFO[d][1]],
+// after midnight the day still starts in the morning, not at 1 am
+ night=d=>d===DAY()&&Date.now()<clockOf(d,'06:00');
 /** The times of a day's sessions. Today starts now, other days at their own time. A time you typed stays as it is. Breaks and 10 minutes between sessions are counted. */
-function times(ids,date=DAY()){const today=date===DAY(),mine=store.get('from',{})[date],when=store.get('when',{}),set=mine||!today?clockOf(date,mine??FROM[INFO[date][1]]):0;return plot(ids,today?Math.max(Date.now(),set):set,id=>{const w=when[id]&&clockOf(date,when[id]);return today&&w<Date.now()?0:w})}
+function times(ids,date=DAY()){const today=date===DAY(),mine=store.get('from',{})[date],when=store.get('when',{}),set=mine||!today||night(date)?clockOf(date,mine??startOf(date)):0;return plot(ids,today?Math.max(Date.now(),set):set,id=>{const w=when[id]&&clockOf(date,when[id]);return today&&w<Date.now()?0:w})}
 function plot(ids,from,fixed){const f=fin(),r=store.get('run',null),s=focusSet(),out={};let t=from;const wallFor=m=>wall(m,s);
  if(r){const e=endOf(r);if(r.id)out[r.id]=[r.s,e];t=e+6e5}
  for(const i of ids){if(f.has(i)||i===r?.id)continue;const w=fixed(i);if(w)t=w;const e=t+wallFor(need(i))*6e4;out[i]=[t,e];t=e+6e5}

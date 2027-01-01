@@ -308,7 +308,7 @@ def plandata(titles):
     # v changes when the days change, so each device drops days and times it moved in the old plan once
     v=hashlib.sha1(json.dumps(days).encode()).hexdigest()[:8]
     for d in days: d.append(plan.NOTE[d[0]])
-    return dict(exams=plan.EXAMS,days=days,s=S,v=v,old=old,focus=sorted(plan.FOCUS))
+    return dict(exams=plan.EXAMS,start=plan.START,days=days,s=S,v=v,old=old,focus=sorted(plan.FOCUS))
 def fold(x,cls='',chip=''):
     i,t,rest=re.match(r'<h2 id="([^"]+)" tabindex="-1">(.*?)</h2>(.*)',x,re.S).groups()
     return f'<details class="part{cls}" open><summary><h2 id="{i}" tabindex="-1">{t}</h2>{chip}</summary><div class="pb">{rest}</div></details>'

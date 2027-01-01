@@ -46,28 +46,30 @@ with sync_playwright() as p:
     def fresh(day,w=390,f='index.html'):
         c=b.new_context(viewport={'width':w,'height':844});g=c.new_page();g.on('pageerror',lambda e:err.append(str(e)));g.clock.install(time=day);g.goto(U+f);return g
     A='article:not([hidden]) '
-    # the four days before Mobile
-    q=fresh('2026-12-31T09:00:00')
-    assert 'How to solve any question' in q.inner_text('.nextup') and '0 of 6 done' in q.inner_text('.dayv'),q.inner_text('.dayv')[:200]
-    assert all(all(x.startswith('mobile') for x in q.evaluate(f"days()['{d}']")) for d in('2026-12-31','2027-01-01','2027-01-02','2027-01-03'))
-    assert '9:00 am' in q.inner_text('.now') and 'in 4 days' in q.inner_text('.hd .next')
-    q.click('.now');assert '3 d 23 h' in q.inner_text('.ckv'),q.inner_text('.ckv');q.click('.ckv .link')
+    # the two days before Mobile
+    q=fresh('2027-01-02T09:00:00')
+    assert 'How to solve any question' in q.inner_text('.nextup') and '0 of 10 done' in q.inner_text('.dayv'),q.inner_text('.dayv')[:200]
+    assert all(all(x.startswith('mobile') for x in q.evaluate(f"days()['{d}']")) for d in('2027-01-02','2027-01-03'));assert q.evaluate("['lec1','lec1b','lec2','lec3','lec4','lec5','q1','q2','q3','q4','q5','q6','sheet5','mock','rules'].every(p=>['2027-01-02','2027-01-03'].some(d=>days()[d].some(i=>SES[i][3].includes(p))))")
+    assert '9:00 am' in q.inner_text('.now') and 'in 2 days' in q.inner_text('.hd .next')
+    q.click('.now');assert '1 d 23 h' in q.inner_text('.ckv'),q.inner_text('.ckv');q.click('.ckv .link')
     # study clock: start, break, pause, reload, finish
     q.click('.nextup .big');q.clock.run_for(12*60000);assert '12:0' in q.inner_text('.clock');q.click('[aria-label=Pause]');q.clock.run_for(3600000);q.reload();assert 'Paused' in q.inner_text('.clock')
-    q.click('.clock .go');q.click('text=Done with it');assert '1 of 6 done' in q.inner_text('.dayv')
-    assert q.evaluate('late().length')==0;q.close();q=fresh('2027-01-02T09:00:00');n=q.evaluate('late().length');assert n==12,n;q.click('text=Fix my plan');assert q.evaluate('late().length')==0;q.close()
+    q.click('.clock .go');q.click('text=Done with it');assert '1 of 10 done' in q.inner_text('.dayv')
+    assert q.evaluate('late().length')==0;q.close();q=fresh('2027-01-03T09:00:00');n=q.evaluate('late().length');assert n==10,n;q.click('text=Fix my plan');assert q.evaluate('late().length')==0;q.close()
+    # at night the day is planned from the morning
+    q=fresh('2027-01-02T00:50:00');assert '10:00 am' in q.inner_text('[data-id="mobile-method"]') or '10:00 to' in q.inner_text('[data-id="mobile-method"]'),q.inner_text('.dayv')[:300];assert q.evaluate("hhmm(times(days()['2027-01-03'],'2027-01-03')['mobile-lec4'][0])")=='09:00';q.close()
     # moving a session and typing a time
     for w in(390,1280):
-        q=fresh('2026-12-31T09:00:00',w,'plan.html');i='mobile-q3'
+        q=fresh('2027-01-02T09:00:00',w,'plan.html');i='mobile-q3'
         q.evaluate("i=>document.querySelector(`[data-id='${i}'] .grip`).scrollIntoView({block:'center',behavior:'instant'})",i);x=q.locator(f'[data-id="{i}"] .grip').bounding_box();q.mouse.move(x['x']+10,x['y']+10);q.mouse.down();q.mouse.move(x['x']+30,x['y']-30)
-        t=q.locator('[data-date="2027-01-01"]').bounding_box();q.mouse.move(t['x']+20,t['y']+20,steps=6);q.wait_for_timeout(30);t=q.locator('[data-date="2027-01-01"]').bounding_box();q.mouse.move(t['x']+20,t['y']+20);q.mouse.up();q.clock.run_for(50)
-        assert q.evaluate("dateOf('mobile-q3')")=='2027-01-01',w;q.click('.toast button');assert q.evaluate("dateOf('mobile-q3')")=='2026-12-31'
+        t=q.locator('[data-date="2027-01-03"]').bounding_box();q.mouse.move(t['x']+20,t['y']+20,steps=6);q.wait_for_timeout(30);t=q.locator('[data-date="2027-01-03"]').bounding_box();q.mouse.move(t['x']+20,t['y']+20);q.mouse.up();q.clock.run_for(50)
+        assert q.evaluate("dateOf('mobile-q3')")=='2027-01-03',w;q.click('.toast button');assert q.evaluate("dateOf('mobile-q3')")=='2027-01-02'
         q.click('[data-id="mobile-q1"] .ed >> nth=1');q.fill('#et','15:00');q.fill('#em','45');q.click('.mod.edit .big');assert '3:00 to 3:45 pm' in q.inner_text('[data-id="mobile-q1"]');q.close()
     # a device that moved days in the old plan starts clean, and keeps what was finished
-    q=fresh('2026-12-31T09:00:00');q.evaluate("localStorage.setItem('rev:planv','\"old\"');localStorage.setItem('rev:fin','[\"mobile-lec1\"]');localStorage.setItem('rev:when','{\"mobile-q1\":\"15:00\"}')");q.reload();assert q.evaluate("Object.keys(store.get('when',{})).length")==0 and q.evaluate("fin().has('mobile-lec1')");q.close()
+    q=fresh('2027-01-02T09:00:00');q.evaluate("localStorage.setItem('rev:planv','\"old\"');localStorage.setItem('rev:fin','[\"mobile-lec1\"]');localStorage.setItem('rev:when','{\"mobile-q1\":\"15:00\"}')");q.reload();assert q.evaluate("Object.keys(store.get('when',{})).length")==0 and q.evaluate("fin().has('mobile-lec1')");q.close()
     # lesson: ticks, progress bar, questions from the ticked parts, hard list, full screen, Arabic
     for w in(390,1280):
-        q=fresh('2026-12-31T09:00:00',w,'mobile.html#lec1b');q.wait_for_timeout(300);n=q.locator(A+'[data-part]').count();assert n>=7,n
+        q=fresh('2027-01-02T09:00:00',w,'mobile.html#lec1b');q.wait_for_timeout(300);n=q.locator(A+'[data-part]').count();assert n>=7,n
         assert q.locator(A+'details.part[open]').count()==1;q.click(A+'details.part >> nth=3 >> summary >> nth=0')
         q.check(A+'[data-part="lec1b.4"]');assert q.evaluate("[...document.querySelectorAll('article:not([hidden]) details.part')].map(d=>d.open).join()")=='true,false,false,false',w
         assert f'1 of {n} done' in q.inner_text(A+'.lbar');q.reload();q.wait_for_timeout(200);assert q.is_checked(A+'[data-part="lec1b.4"]')
@@ -84,12 +86,12 @@ with sync_playwright() as p:
         q.click('.pkb');assert q.locator('.pock .box').count()>=6 and q.locator('.pock .katex').count()>10;q.select_option('.conv select','5');q.fill('.conv input','90');assert '25 m/s' in q.inner_text('.conv');q.click('.pock .tb')
         q.goto(U+'me.html');assert 'Three kinds of interference' in q.inner_text('.hard');q.close()
     # every tick marks the page as done; a solution opens one step at a time
-    q=fresh('2026-12-31T09:00:00',f='mobile.html#sheet4');q.wait_for_timeout(200)
+    q=fresh('2027-01-02T09:00:00',f='mobile.html#sheet4');q.wait_for_timeout(200)
     for c in q.query_selector_all(A+'[data-part]'): c.check()
     assert q.is_checked(A+'input[data-done]');q.goto(U+'mobile.html#sheet5');q.wait_for_timeout(200);q.click(A+'.work.q:has-text("4.3.") .sol>summary');assert q.locator(A+'.work.q:has-text("4.3.") .sol ol>li:visible').count()==1;q.click(A+'.work.q:has-text("4.3.") .stp .big');assert q.locator(A+'.work.q:has-text("4.3.") .sol ol>li:visible').count()==2
     q.click(A+'[data-sols]');assert q.locator(A+'.stp:visible').count()==0;q.close()
     # solve with me: every type, typed answers, then the readiness goes up
-    q=fresh('2026-12-31T09:00:00',f='mobile.html#solver');q.wait_for_timeout(200)
+    q=fresh('2027-01-02T09:00:00',f='mobile.html#solver');q.wait_for_timeout(200)
     typ="""()=>{const T=document.querySelector('.panel select').value;return T}"""
     for i in q.evaluate('TYPES.map(x=>x.id)'):
         q.evaluate("i=>{const g=TY[i].g;TY[i].g=()=>window.CUR=g()}",i);q.select_option('.panel select',i)
@@ -101,7 +103,7 @@ with sync_playwright() as p:
     assert q.evaluate("Math.round(100*store.get('ready')[1])")==60
     q.click('.panel .ghost');q.fill('.sv','999999') if q.locator('.sv').count() else None;q.close()
     # mock final: empty, wrong and right papers
-    q=fresh('2026-12-31T09:00:00',f='mobile.html#mock');q.wait_for_timeout(200);q.click('[data-n=A]');assert '3:00:00' in q.inner_text('.mc') or '2:59' in q.inner_text('.mc');assert q.locator('.mq6').count()==6
+    q=fresh('2027-01-02T09:00:00',f='mobile.html#mock');q.wait_for_timeout(200);q.click('[data-n=A]');assert '3:00:00' in q.inner_text('.mc') or '2:59' in q.inner_text('.mc');assert q.locator('.mq6').count()==6
     R="""P=>{const X=paper('A',101);const o={};X.forEach((L,q)=>L.forEach((Q,i)=>Q.s.forEach((s,k)=>{const z=s[6]||{};o[q+'.'+i+'.'+k]=z.l?s[4].join(','):String(s[4])})));return o}"""
     a=q.evaluate(R,0)
     for k,v in a.items():
@@ -109,7 +111,7 @@ with sync_playwright() as p:
     q.reload();q.wait_for_timeout(200);assert q.input_value(f'[data-k="{list(a)[0]}"]')==a[list(a)[0]],'answers are kept';q.click('.hi');assert '60 out of 60' in q.inner_text('.score'),q.inner_text('.mk6')[:300]
     q.click('.ag');q.click('[data-n=new]');q.click('.hi');assert '0 out of 60' in q.inner_text('.score');q.close()
     # games
-    q=fresh('2026-12-31T09:00:00',f='mobile.html#mistake');q.wait_for_timeout(200)
+    q=fresh('2027-01-02T09:00:00',f='mobile.html#mistake');q.wait_for_timeout(200)
     for k in range(6): q.click('.mist .ch >> nth=0');q.click('.panel .big')
     assert 'out of 6' in q.inner_text('.score');q.goto(U+'mobile.html#which');q.wait_for_timeout(150)
     for k in range(8): q.click('.panel .opts button >> nth=0');q.click('.panel .res .big')
@@ -135,7 +137,7 @@ with sync_playwright() as p:
     q.click('.pickr [data-k=grid]');assert '33.6 Mb/s' in q.inner_text('.hold')
     q.click('.pickr [data-k=ofdm]');assert 'x(1) = 0.5 + 0.5j' in q.inner_text('.hold .say'),q.inner_text('.hold .say');q.close()
     # play
-    q=fresh('2026-12-31T09:00:00');q.goto(U+'play.html');q.click('.modes button >> nth=0')
+    q=fresh('2027-01-02T09:00:00');q.goto(U+'play.html');q.click('.modes button >> nth=0')
     for k in range(10):
         q.click('.panel .opts button[data-ok]' if k else '.panel .opts button:not([data-ok])');q.click('.panel .big')
     assert '9 right out of 10' in q.inner_text('.score') and '+20' in q.inner_text('main');q.goto(U+'me.html');assert 'Open your dashboard' in q.inner_text('.me');q.close()
