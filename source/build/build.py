@@ -144,7 +144,8 @@ def qa(ls):
         elif l.startswith('A:'): qs[-1][1]=l[2:].strip()
         elif l.strip(): qs[-1][1]+='\n'+l
     return '<div class="qa">'+''.join(f'<details><summary>{inline(q)}</summary><div>{text(a)}</div></details>' for q,a in qs)+'</div>'
-def blocks(ls):
+TR=lambda x:f'<p class="tr" dir="rtl" lang="ar">{ltr(inline(ARR(x)))}</p>'
+def blocks(ls,part=0):
     out='';buf=[];i=0
     def flush():
         nonlocal out,buf
@@ -159,7 +160,11 @@ def blocks(ls):
         elif l.startswith('!fig '):
             flush();n,_,c=l[5:].partition('|');out+=figure(figs.get(n.strip()),c.strip())
         elif l.startswith('!graph'): flush();out+=graph(l)
-        elif l.startswith('!ar '): flush();out+=f'<p class="tr" dir="rtl" lang="ar">{ltr(inline(ARR(l[4:])))}</p>'
+        elif l.startswith('!ar '): flush();out+=TR(l[4:])
+        elif l.startswith('!hint '):
+            flush();a=''
+            if i+1<len(ls) and ls[i+1].startswith('!ar '): i+=1;a=TR(ls[i][4:])
+            out+=f'<details class="hint"><summary>Hint</summary><p>{inline(l[6:])}</p>{a}</details>'
         elif l.startswith('!app '): flush();a=l[5:].split();out+=f'<div class="app" data-app="{a[0]}"'+(f' data-arg="{a[1]}"' if a[1:] else '')+'></div>'
         elif l.startswith('!do '): flush();out+=f'<div class="app do" data-do="{l[4:].strip()}"></div>'
         elif l.startswith(':::'):
@@ -168,7 +173,7 @@ def blocks(ls):
             inner=ls[i+1:j];i=j
             src='';m=re.search(r'\{([^{}$\\]*)\}\s*$',title)
             if m and kind in('ex','q'): src=m.group(1);title=title[:m.start()].strip()
-            if kind=='mcq': out+=mcq(inner,out.count('<h2'))
+            if kind=='mcq': out+=mcq(inner,part or out.count('<h2'))
             elif kind=='qa': out+=qa(inner)
             elif kind in LABEL: out+=f'<aside class="box {kind}"><p class="bt"><span class="tag">{LABEL[kind]}</span> {inline(title)}</p>{blocks(inner)}</aside>'
             elif kind in('ex','q'):
@@ -179,6 +184,29 @@ def blocks(ls):
         else: buf.append(l)
         i+=1
     flush();return out
+LEARN={}
+def learn():
+    for ch in re.split(r'^@@ ',(SRC/'learn.md').read_text(),flags=re.M)[1:]:
+        k,_,b=ch.partition('\n');LEARN[k.strip()]=[x.split('\n') for x in re.split(r'^%%$',b,flags=re.M)]
+LAYER=(('note','Rules, tables and pictures',1),('more','More from the slides',0),('ex','Solved examples',0),('app','Move it and see',0),('try','Practice',0),('mcq','Check this part',0))
+def layers(vid,body):
+    """A Mobile lecture part opens in layers: the explanation first, then notes, examples, practice and questions."""
+    head,*ps=re.split(r'^## ',body,flags=re.M);out=blocks(head.split('\n'))
+    for n,p in enumerate(ps,1):
+        t,_,b=p.partition('\n');B=collections.defaultdict(list);ls=b.split('\n');i=0
+        while i<len(ls):
+            l=ls[i];j=i+1;k='ar' if l.startswith('!ar ') else 'app' if l.startswith('!app ') else 'try' if l.startswith('!do ') else 'note'
+            if l.startswith(':::'):
+                while ls[j].strip()!=':::': j+=1
+                j+=1;k={'ex':'ex','q':'try','mcq':'mcq'}.get(l[3:].split()[0],'note')
+            B[k]+=ls[i:j];i=j
+        why,more=LEARN.pop(f'{vid}.{n}');B['more']=more
+        out+=f'<h2>{inline(t)}</h2>{blocks(B["ar"])}<div class="learn">{blocks(why)}</div>'
+        for k,name,on in LAYER:
+            x=blocks(B[k],n)
+            c={'ex':x.count('class="work'),'try':x.count('class="work')+x.count('data-do='),'app':x.count('data-app='),'mcq':x.count('class="mcq"')}.get(k,0)
+            if x: out+=f'<details class="ly" data-l="{k}"{" open" if on else ""}><summary>{name}{f" <small>{c}</small>" if c else ""}</summary><div>{x}</div></details>'
+    return out
 def parse(cid):
     V=[];src=(SRC/f'{cid}.md').read_text()
     # !steps q1 repeats the step boxes of that page, so they are written once
@@ -187,7 +215,7 @@ def parse(cid):
     for chunk in re.split(r'^=== ',src,flags=re.M)[1:]:
         head,_,body=chunk.partition('\n');p=[x.strip() for x in re.split(r'\s\|\s',head)];p+=['']*(5-len(p))
         CUR[:]=[cid,p[0],strip(inline(p[2]))]
-        V.append(dict(id=p[0],g=p[1],t=p[2],s=p[3],src=p[4],h=blocks(body.split('\n'))))
+        V.append(dict(id=p[0],g=p[1],t=p[2],s=p[3],src=p[4],h=layers(p[0],body) if cid=='mobile' and p[1]=='lectures' else blocks(body.split('\n'))))
     ids={v['id'] for v in V}
     assert len(ids)==len(V),cid
     for v in V:
@@ -210,7 +238,7 @@ def page(title,desc,body,cls,scripts):
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#14181f" media="(prefers-color-scheme:dark)">
-<script>try{{document.documentElement.dataset.theme=localStorage.getItem('rev:theme')||'';document.documentElement.style.fontSize=localStorage.getItem('rev:fs')||'';document.documentElement.dataset.ar=localStorage.getItem('rev:ar')||'on'}}catch(e){{}}</script>
+<script>try{{document.documentElement.dataset.theme=localStorage.getItem('rev:theme')||'';document.documentElement.style.fontSize=localStorage.getItem('rev:fs')||'';document.documentElement.dataset.ar=localStorage.getItem('rev:arabic')||'off'}}catch(e){{}}</script>
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/style.css?{VER}">
 </head>
@@ -249,7 +277,7 @@ def videos(c,i):
     lab={'ar':'بالعربي','en':'In English'}
     card=lambda x:f'<a class="vid" href="https://www.youtube.com/watch?v={x[1]}" target="_blank" rel="noopener" data-yt="{x[1]}"><span class="th"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/{x[1]}/mqdefault.jpg"><i></i></span><span class="vl">{lab[x[0]]}</span><b>{html.escape(x[2])}</b><small>{html.escape(x[3])}</small></a>'
     more=''.join(f'<li><a href="https://www.youtube.com/watch?v={x[1]}" target="_blank" rel="noopener" data-yt="{x[1]}">{html.escape(x[2])}</a> <small>{lab[x[0]]}, {html.escape(x[3])}</small></li>' for x in v if x not in first)
-    return f'<section class="vids" aria-label="Videos"><h2 class="vh2">Watch it explained</h2><div class="vg">{"".join(map(card,first))}</div>'+(f'<details class="more-v"><summary>More videos for this lesson</summary><ul>{more}</ul></details>' if more else '')+'</section>'
+    return f'<details class="vids"><summary>Watch it explained <small>{len(v)}</small></summary><div class="vg">{"".join(map(card,first))}</div>'+(f'<details class="more-v"><summary>More videos for this lesson</summary><ul>{more}</ul></details>' if more else '')+'</details>'
 PR={1:('must','Must'),2:('imp','Important'),3:('last','Extra')}
 hrs=lambda h:f'{h:g} h'
 def roadmap(c,name,T):
@@ -279,7 +307,11 @@ def plandata(titles):
         assert not (seen[c]|road)-ids-{'quiz','drill','mock','solver','explain'},(c,(seen[c]|road)-ids)
     # v changes when the days change, so each device drops days and times it moved in the old plan once
     v=hashlib.sha1(json.dumps(days).encode()).hexdigest()[:8]
+    for d in days: d.append(plan.NOTE[d[0]])
     return dict(exams=plan.EXAMS,days=days,s=S,v=v,old=old,focus=sorted(plan.FOCUS))
+def fold(x,cls='',chip=''):
+    i,t,rest=re.match(r'<h2 id="([^"]+)" tabindex="-1">(.*?)</h2>(.*)',x,re.S).groups()
+    return f'<details class="part{cls}" open><summary><h2 id="{i}" tabindex="-1">{t}</h2>{chip}</summary><div class="pb">{rest}</div></details>'
 def parts(c,v,body):
     """Lecture parts with their priority, and the short list of what matters most."""
     pri,must=plan.PRIO[c][v['id']];chunks=re.split(r'(?=<h2 id=)',body)
@@ -287,10 +319,10 @@ def parts(c,v,body):
     out=chunks[0];links={'1':'','2':'','3':''}
     for p,x in zip(pri,chunks[1:]):
         k,l=PR[int(p)];i,t=re.match(r'<h2 id="([^"]+)" tabindex="-1">(.*?)</h2>',x,re.S).groups();links[p]+=f'<a href="#{i}">{t}</a>'
-        out+=f'<section class="part p{p}">'+x.replace('</h2>',f'</h2><p class="prl"><span class="pr {k}">{l}</span></p>',1)+'</section>'
+        out+=fold(x,f' p{p}',f'<span class="pr {k}">{l}</span>')
     rows=''.join(f'<p class="pg"><span class="pr {PR[int(p)][0]}">{PR[int(p)][1]}</span>{l}</p>' for p,l in links.items() if l) if len(pri)>1 else ''
     btn='<button type="button" class="ghost" data-must aria-pressed="false">Show only the Must parts</button>' if '1' in pri and set(pri)!={'1'} else ''
-    return f'<section class="focusbox"><h2 class="vh2">What matters most</h2><ul>{"".join(f"<li>{inline(m)}</li>" for m in must.split("|"))}</ul>{rows}{btn}</section>',out
+    return f'<details class="focusbox"><summary>What matters most in this lecture</summary><ul>{"".join(f"<li>{inline(m)}</li>" for m in must.split("|"))}</ul>{rows}{btn}</details>',out
 def shell(stat,maproad):
     """Home, plan, play and progress: they need only the numbers and the roadmaps."""
     names={c:n for c,n,_ in COURSES};D=lambda c:datetime.date.fromisoformat(plan.EXAMS[c]);tot=sum(s['work'] for s in stat.values())
@@ -298,7 +330,7 @@ def shell(stat,maproad):
     home=f'''{header('home')}
 <main id="main" class="wide"><div class="planner"><p>Loading the plan. If this stays here, reload the page.</p><noscript><p>Turn on JavaScript to see the plan. The subjects below work without it.</p></noscript></div>
 <section class="subs"><h2>Subjects <a class="ghost" data-resume hidden></a></h2><div class="sgrid">{cards}</div></section>
-<details class="more"><summary>How to use this site</summary><ol><li>Press <b>Start</b> on a session. The study clock runs, tells you when to take a break, and goes on when you close the page.</li><li>In a lesson, read one part and tick <b>Got it</b>. Then press <b>Quiz me</b>: the questions come from the parts you ticked.</li><li>Solve on paper first. A solution opens one step at a time.</li><li>In Mobile, open <b>Solve with me</b> for new numbers, and <b>Mock final</b> for six questions with a timer.</li><li>Press <b>Aa</b> for theme, text size and Arabic, and the corners button for full screen.</li><li>If you miss a session, press <b>Fix my plan</b> or <b>Edit time</b>.</li></ol></details>
+<details class="more"><summary>How to use this site</summary><ol><li>Press <b>Start</b> on a session. The study clock runs, tells you when to take a break, and goes on when you close the page.</li><li>Press the title of a part to open or close it. Inside a part, open only what you need: rules, examples, practice. Press <b>عربي</b> when you want Arabic.</li><li>Tick <b>Got it</b> at the end of a part and the next one opens. Then press <b>Quiz me</b>: the questions come from the parts you ticked.</li><li>Solve on paper first. A solution opens one step at a time.</li><li>In Mobile, open <b>Solve with me</b> for new numbers, and <b>Mock final</b> for six questions with a timer.</li><li>Press <b>Aa</b> for theme, text size and Arabic everywhere, and the corners button for full screen.</li><li>If you miss a session, press <b>Fix my plan</b> or <b>Edit time</b>.</li></ol></details>
 <details class="more"><summary>About and older pages</summary><p>{tot} questions are solved step by step. It is made from the course files on Moodle. Answers were recalculated, and places where a slide or model answer has a slip are marked. If your lecturer says something different, follow your lecturer. The videos are from other channels on YouTube.</p><p><a href="machines/index.html">Synchronous and DC machines</a>, the first revision site, and its <a href="machines/last-minute.html">last-minute check</a>.</p></details></main>
 {SEARCH}'''
     base=['plan.js','app.js']
@@ -315,7 +347,7 @@ def shell(stat,maproad):
 {SEARCH}'''
     (OUT/'plan.html').write_text(page('Study plan','Day by day plan, the road to four final exams and a roadmap for each subject.',pl,'simple',base+['home.js']))
 def build():
-    AR=arabic();titles={};maproad={}
+    learn();AR=arabic();titles={};maproad={}
     OUT.mkdir(exist_ok=True);(OUT/'assets/katex/fonts').mkdir(parents=True,exist_ok=True)
     index=[];stat={}
     for cid,name,sub in COURSES:
@@ -323,7 +355,7 @@ def build():
         V.insert(0,dict(id='roadmap',g='start',t='Roadmap',s='What to study first',src='In lecture order, with the time set by marks and past exams',h=roadmap(cid,name,T)));maproad[cid]=re.sub(r'<p class="row">.*?</p>','',V[0]['h']).replace('href="#',f'href="{cid}.html#');T['roadmap']='Roadmap';titles[cid]=T
         for v in V:
             v['pre']=''
-            if v['g']=='lectures': v['pre']=f'<details class="ar" open><summary dir="rtl" lang="ar">الشرح بالعربي</summary><div dir="rtl" lang="ar">{AR.pop((cid,v["id"]))}</div></details>'+videos(cid,v['id'])
+            if v['g']=='lectures': v['pre']=f'<details class="ar"><summary>Arabic summary <span lang="ar">الشرح بالعربي</span></summary><div dir="rtl" lang="ar">{AR.pop((cid,v["id"]))}</div></details>'+videos(cid,v['id'])
         for k,v in enumerate(V):
             n=f'<a class="prev" href="#{V[k-1]["id"]}"><small>Before</small>{inline(V[k-1]["t"])}</a>' if k else '<span></span>'
             n+=f'<a class="next" href="#{V[k+1]["id"]}"><small>Next</small>{inline(V[k+1]["t"])}</a>' if k+1<len(V) else '<a class="next" href="#practice"><small>Next</small>Practice</a>'
@@ -331,8 +363,9 @@ def build():
             def h2(m): cnt[0]+=1; return f'<h2 id="{v["id"]}.{cnt[0]}" tabindex="-1">'
             body=re.sub(r'<h2>',h2,v['h'])
             if v['g']=='lectures': fb,body=parts(cid,v,body); body=fb+v['pre']+body
+            else: a,*q=re.split(r'(?=<h2 id=)',body);body=a+''.join(map(fold,q))
             if v['id']=='rules': body=body.replace('<span class="tag">Idea</span>','<span class="tag">Steps</span>')
-            toc='<details class="toc"><summary>On this page</summary><ul>'+''.join(f'<li><a href="#{v["id"]}.{i+1}">{h}</a></li>' for i,h in enumerate(hs))+'</ul></details>' if len(hs)>2 and v['g']!='lectures' else ''
+            toc='<details class="toc"><summary>On this page</summary><ul>'+''.join(f'<li><a href="#{v["id"]}.{i+1}">{h}</a></li>' for i,h in enumerate(hs))+'</ul></details>' if len(hs)>2 and v['id']=='rules' else ''
             pdf=f'<a class="ghost" href="assets/{cid}-revision-sheet.pdf" download>Download as PDF</a>' if v['id']=='rules' else ''
             clk='' if v['g']=='start' else f'<button type="button" class="big" data-start="{v["id"]}" data-title="{html.escape(strip(T[v["id"]]))}">Start the clock</button><button type="button" class="tb" data-fs>Full screen</button>'
             sol='<button type="button" class="tb" data-sols aria-pressed="false">Open all solutions</button>' if 'class="sol"' in v['h'] else ''
@@ -359,7 +392,7 @@ def build():
         allh=''.join(v['h'] for v in V)
         stat[cid]=dict(n=len(V)-1,lec=sum(v['g']=='lectures' for v in V),work=allh.count('<section class="work'),q=allh.count('class="mcq"'))
     (OUT/'assets/search.js').write_text('window.IDX='+json.dumps(index,ensure_ascii=False,separators=(',',':')))
-    assert not AR,AR.keys()
+    assert not AR and not LEARN,(AR.keys(),LEARN.keys())
     shell(stat,maproad)
     ids=[m[2] for m in MCQ];assert len(ids)==len(set(ids)),[i for i in ids if ids.count(i)>1]
     (OUT/'assets/mcq.js').write_text('window.MCQ='+json.dumps(MCQ,ensure_ascii=False,separators=(',',':')))

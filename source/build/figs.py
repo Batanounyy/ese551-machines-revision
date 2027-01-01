@@ -453,6 +453,46 @@ def _():
     o+=f'<rect x="66" y="14" width="{7*s}" height="{12*s}" fill="none" stroke="{bad}" stroke-width="2.6"/>'
     o+=L(58,14,58,194,ar=2,w=1.2)+T(52,92,'12 sub-',a='end',z=11)+T(52,106,'carriers',a='end',z=11)+T(52,122,'180 kHz',a='end',z=11,b=1)+L(66,204,171,204,ar=2,w=1.2)+T(118,220,'slot 0.5 ms = 7 symbols',z=11,b=1)+L(171,204,276,204,ar=2,w=1.2)+T(236,220,'next slot',z=11)
     return o+L(118,96,284,60,c='var(--ink)',w=1.2)+T(288,58,'1 RE',a='start',b=1,z=12.5)+T(288,74,'2, 4, 6 bits',a='start',z=11.5)+T(282,130,'red frame:',a='start',z=11.5)+T(282,146,'1 RB, 84 RE',a='start',z=11.5,b=1)
+@fig('chain',250,'Blocks of a digital wireless transmitter and the channel')
+def _():
+    t=[('format',1),('source\nencode',0),('encrypt',0),('channel\nencode',0),('multi-\nplex',0),('pulse\nmodulate',1),('bandpass\nmodulate',1),('spread',0),('multiple\naccess',0),('transmit\n(XMT)',1)];o=''
+    for k,(n,e) in enumerate(t):
+        x,y=4+(k%5)*71,26+(k//5)*72;o+=B(x,y,62,46,n,f=fc if e else 'var(--card)',z=12,b=e)
+        if k%5<4: o+=A(x+62,y+23,x+71,y+23)
+    o+=PL([(319,72),(319,85),(35,85),(35,96)])+AH(35,86,35,98)+T(4,16,'information in',a='start',z=12.5,b=1)
+    o+=PL([(319,144),(319,160)])+B(120,160,236,30,'channel: loss, noise, interference, fading',f=fb,z=11.5)+AH(319,148,319,160)+L(120,175,60,175)+A(60,175,60,206)+T(4,226,'receiver: the same blocks backwards, the essential ones are',a='start',z=12)+T(4,243,'receive, demodulate and sample, detect, format',a='start',z=12,b=1)
+    return o
+@fig('hotypes',236,'Four types of handoff by the network level')
+def _():
+    o='';X=(45,135,225,315)
+    for k,x in enumerate(X): o+=hexa(x,70,30,'var(--fa)','cell '+str(k+1),z=12)+B(x-27,114,54,24,'BTS')+L(x,97,x,114)
+    o+=P('M34 42C22 14 62 14 54 40',c=bad)+AH(58,26,54,42,c=bad)+T(44,12,'1 intra-cell',b=1,f=bad,z=11.5)
+    for x,n in((45,'2 intra-BSS'),(135,'3 inter-BSS'),(225,'4 inter-MSC')): o+=P(f'M{x+22} 44Q{x+45} 24 {x+68} 44',c=bad)+AH(x+58,35,x+69,45,c=bad)+T(x+47,27,n,b=1,f=bad,z=11.5)
+    o+=B(63,156,54,24,'BSC A',f=fb)+B(198,156,54,24,'BSC B',f=fb)+B(288,156,54,24,'BSC C',f=fb)+L(45,138,80,156)+L(135,138,100,156)+L(225,138,225,156)+L(315,138,315,156)
+    return o+B(128,200,60,26,'MSC 1',b=1)+B(285,200,60,26,'MSC 2',b=1)+L(90,180,146,200)+L(225,180,172,200)+L(315,180,315,200)+L(188,213,285,213)
+@fig('softho',222,'Soft handoff: T ADD, T DROP and the drop timer')
+def _():
+    o=A(36,168,354,168)+A(36,168,36,8);X=lambda t:40+300*t
+    for y,n in((58,'T_ADD'),(116,'T_DROP')): o+=L(36,y,348,y,c=mu,w=1.2,d='5 4')+T(42,y-5,n,a='start',z=12,f=mu,b=1)
+    o+=PL([(X(t/60),26+118*(t/60)**1.6) for t in range(61)],c=ac,w=2.6)+PL([(X(t/60),150-125*(t/60)**.8) for t in range(61)],c=ok,w=2.6)
+    a,d,e=X(.682),X(.844),X(.96)
+    for k,(x,y) in enumerate(((a,58),(d,116),(e,26+118*.96**1.6))): o+=L(x,y,x,176,c=bad,w=1.2,d='3 3')+C(x,y,9,f='var(--card)',st=bad,s=str(k+1),z=12,b=1)
+    o+=T((d+e)/2,163,'timer',z=11.5,f=bad,b=1)+T(70,20,'BS1',a='start',b=1,f=ac)+T(338,18,'BS2',a='end',b=1,f=ok)
+    o+=T(36,200,'active set:',a='start',z=12,b=1)+T(160,200,'BS1',z=12.5,b=1,f=ac)+T((a+e)/2,200,'BS1 + BS2',z=12.5,b=1)+T(e+6,216,'BS2',z=12.5,b=1,f=ok)
+    return o+L(a,186,a,206,c=mu,w=1.2)+L(e,186,e,206,c=mu,w=1.2)
+@fig('fft4',230,'Signal flow graph of the 4-point FFT')
+def _():
+    y=(34,80,140,186);o=''
+    for k,n in enumerate(('0','2','1','3')): o+=T(26,y[k]+5,f'x({n})',b=1)+C(50,y[k],3,f='var(--ink)')+L(50,y[k],108,y[k])
+    for a,b in((0,1),(2,3)):
+        o+=L(56,y[a],120,y[b],c=ac)+L(56,y[b],120,y[a],c=bad)
+    for k in range(4): o+=C(126,y[k],11,f='var(--card)',s='+',b=1)+L(137,y[k],236,y[k])
+    for k in(1,3): o+=H(106,y[k]+16,'−',b=1,f=bad,z=16)
+    o+=B(150,y[2]-13,42,26,'× 1',f=hl,z=12)+B(150,y[3]-13,42,26,'× −j',f=hl,z=12.5,b=1)
+    for a,b in((0,2),(1,3)): o+=L(200,y[a],250,y[b],c=ac)+L(200,y[b],250,y[a],c=bad)
+    for k in range(4): o+=C(256,y[k],11,f='var(--card)',s='+',b=1)+A(267,y[k],300,y[k])+T(326,y[k]+5,f'X({k})',b=1)
+    for k in(2,3): o+=H(238,y[k]+16,'−',b=1,f=bad,z=16)
+    return o+T(180,222,'− means: subtract this line',z=12,f=bad)
 OLD=json.load(open(__import__('pathlib').Path(__file__).parent/'figs_old.json'))
 def get(n):
     if n.startswith('m:'): return OLD[n[2:]].replace('<svg ','<svg class="old" ')

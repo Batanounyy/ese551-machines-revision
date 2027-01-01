@@ -68,7 +68,10 @@ with sync_playwright() as p:
     # lesson: ticks, progress bar, questions from the ticked parts, hard list, full screen, Arabic
     for w in(390,1280):
         q=fresh('2026-12-31T09:00:00',w,'mobile.html#lec1b');q.wait_for_timeout(300);n=q.locator(A+'[data-part]').count();assert n>=7,n
-        q.check(A+'[data-part="lec1b.4"]');assert f'1 of {n} done' in q.inner_text(A+'.lbar');q.reload();q.wait_for_timeout(200);assert q.is_checked(A+'[data-part="lec1b.4"]')
+        assert q.locator(A+'details.part[open]').count()==1;q.click(A+'details.part >> nth=3 >> summary >> nth=0')
+        q.check(A+'[data-part="lec1b.4"]');assert q.evaluate("[...document.querySelectorAll('article:not([hidden]) details.part')].map(d=>d.open).join()")=='true,false,false,false',w
+        assert f'1 of {n} done' in q.inner_text(A+'.lbar');q.reload();q.wait_for_timeout(200);assert q.is_checked(A+'[data-part="lec1b.4"]')
+        q.click(A+'[data-all]');assert q.locator(A+'details.part[open]').count()==4;q.reload();q.wait_for_timeout(200);assert q.locator(A+'details.part[open]').count()==4;q.click(A+'[data-all]');assert q.locator(A+'details.part[open]').count()==0;q.goto(U+'mobile.html#lec1b.2');q.reload();q.wait_for_timeout(200);assert q.evaluate("document.getElementById('lec1b.2').closest('details').open");q.goto(U+'mobile.html#lec1b.1');q.wait_for_timeout(150)
         q.click(A+'.lbar .big');assert q.locator('.plst input:checked').count()==1;q.click('.askq .big');tot=int(q.inner_text('.askq .gt').split(' of ')[1].split(',')[0]);assert tot>=6,tot
         for k in range(tot):
             if q.locator('.askq .opts').count(): q.click('.askq .opts button[data-ok]')
@@ -76,13 +79,14 @@ with sync_playwright() as p:
             q.click('.askq .row .big >> nth=-1')
         t=q.inner_text('.askq');assert 'right' in t and 'Read these parts again' in t,t;q.click('.askq .link')
         q.click(A+'.fl[aria-pressed] >> nth=0');q.click(A+'.lbar [data-fs]');q.wait_for_timeout(300);assert q.locator('.fbar').is_visible() and not q.locator('.hd').is_visible() and q.evaluate('document.documentElement.scrollWidth')<=w+1;q.click('.fbar .big >> nth=-1');q.wait_for_timeout(200);assert q.locator('.hd').is_visible()
-        assert q.locator(A+'.tr[lang]:visible').count()>10;q.keyboard.press('a');assert q.locator(A+'.tr[lang]:visible').count()==0;q.keyboard.press('a')
+        assert q.locator(A+'.tr[lang]:visible').count()==0,'Arabic is hidden until asked';q.click(A+'details.part >> nth=0 >> .arb');k=q.locator(A+'.tr[lang]:visible').count();assert k>2
+        q.click(A+'.arp');assert q.locator(A+'.tr[lang]:visible').count()>k;q.click(A+'.arp');assert q.locator(A+'.tr[lang]:visible').count()==0;q.keyboard.press('a');assert q.locator(A+'.tr[lang]:visible').count()>k;q.keyboard.press('a')
         q.click('.pkb');assert q.locator('.pock .box').count()>=6 and q.locator('.pock .katex').count()>10;q.select_option('.conv select','5');q.fill('.conv input','90');assert '25 m/s' in q.inner_text('.conv');q.click('.pock .tb')
         q.goto(U+'me.html');assert 'Three kinds of interference' in q.inner_text('.hard');q.close()
     # every tick marks the page as done; a solution opens one step at a time
     q=fresh('2026-12-31T09:00:00',f='mobile.html#sheet4');q.wait_for_timeout(200)
     for c in q.query_selector_all(A+'[data-part]'): c.check()
-    assert q.is_checked(A+'input[data-done]');q.goto(U+'mobile.html#sheet5');q.wait_for_timeout(200);q.click(A+'.work.q:has-text("4.3.") summary');assert q.locator(A+'.work.q:has-text("4.3.") .sol ol>li:visible').count()==1;q.click(A+'.work.q:has-text("4.3.") .stp .big');assert q.locator(A+'.work.q:has-text("4.3.") .sol ol>li:visible').count()==2
+    assert q.is_checked(A+'input[data-done]');q.goto(U+'mobile.html#sheet5');q.wait_for_timeout(200);q.click(A+'.work.q:has-text("4.3.") .sol>summary');assert q.locator(A+'.work.q:has-text("4.3.") .sol ol>li:visible').count()==1;q.click(A+'.work.q:has-text("4.3.") .stp .big');assert q.locator(A+'.work.q:has-text("4.3.") .sol ol>li:visible').count()==2
     q.click(A+'[data-sols]');assert q.locator(A+'.stp:visible').count()==0;q.close()
     # solve with me: every type, typed answers, then the readiness goes up
     q=fresh('2026-12-31T09:00:00',f='mobile.html#solver');q.wait_for_timeout(200)
@@ -135,7 +139,7 @@ with sync_playwright() as p:
     for k in range(10):
         q.click('.panel .opts button[data-ok]' if k else '.panel .opts button:not([data-ok])');q.click('.panel .big')
     assert '9 right out of 10' in q.inner_text('.score') and '+20' in q.inner_text('main');q.goto(U+'me.html');assert 'Open your dashboard' in q.inner_text('.me');q.close()
-    pg.goto(U+'discrete.html#lec6');pg.wait_for_timeout(200);assert pg.locator('article:not([hidden]) .vid').count()==2 and 'Kruskal' in pg.inner_text('article:not([hidden]) .ar')
+    pg.goto(U+'discrete.html#lec6');pg.wait_for_timeout(200);assert pg.locator('article:not([hidden]) .vid').count()==2 and 'Kruskal' in pg.text_content('article:not([hidden]) .ar')
     pg.click('.hd [data-search]');pg.fill('#sq','handoff time');pg.wait_for_timeout(500);assert pg.locator('#sr a').count()>2;pg.keyboard.press('Escape')
     pg.goto(U+'energy.html#lab');pg.wait_for_timeout(200);assert '55.13' in pg.inner_text('.labs')
     pg.goto(U+'mobile.html#lab');pg.wait_for_timeout(200);x=pg.inner_text('.labs');assert '18.66 dB' in x and '15.3 Erlang' in x and '(1, −1, 3, 1)' in x,x

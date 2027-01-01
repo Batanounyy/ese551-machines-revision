@@ -140,3 +140,30 @@ VID={
 'lec3':[(E,'XY8aKR9mdgU','GSM frame structure: slot, TDMA frame, hyperframe','Engineering Basics'),(A,'Rczu-zObvfw','GSM architecture','Telecom Tech'),(E,'y6GbB9Sp7xw','GSM','TELCOMA Global')],
 'lec4':[(E,'XJ81CuujwYE','CDMA signal spreading: the very basics','Carl Oliver'),(A,'dI-cVnqhDJw','CDMA and 3G Explained','Mustafa S. Aljumaily'),(E,'dnPQySnSWN0','3G UMTS Network Architecture','Commsbrief')],
 'lec5':[(E,'MaBkkiHvwUs','How to calculate LTE throughput and resource blocks','Sunil Kashyap'),(A,'aWSKQxJjo8c','LTE 4G Network Architecture','Omar abdelrahman'),(E,'dBwSoJH6Njk','4G LTE Network Architecture','Commsbrief')]}}
+
+# the note of each day in English; the Arabic one is in DAYS
+NOTE={
+'2026-12-26':'First day: Lectures 1 and 2 in order. Learn the shape of an induction proof word by word.',
+'2026-12-27':'Graphs start today. Solve by hand on paper.',
+'2026-12-28':'This finishes Discrete. The machines question has 10 marks, so practise it until it is easy.',
+'2026-12-29':'Solve the final with the timer as if you were in the hall, with the phone away. Sleep early.',
+'2026-12-30':'Rest for a few hours after the exam, then go on with Mobile calmly.',
+'2026-12-31':'All of Chapter 1 and the first three questions today. Tick each part when you finish it, then press Quiz me.',
+'2027-01-01':'This finishes everything that was in the midterm and starts GSM. Draw the GSM network twice from memory.',
+'2027-01-02':'The most important day: Chapters 4 and 5 were not in the midterm, so expect them in the final. Take a break between sessions.',
+'2027-01-03':'Last day: two full papers with the timer. At night only the revision sheet and the three drawings. Sleep early.',
+'2027-01-04':'Rest after the exam, then start Energy calmly.',
+'2027-01-05':'The induction machine has 14 marks. Write its steps on one sheet of paper.',
+'2027-01-06':'This finishes the Energy lectures. Tomorrow is for past finals.',
+'2027-01-07':'The second final is with the timer and without help.',
+'2027-01-08':'Draw every diagram one last time with its labels, and sleep early.',
+'2027-01-09':'One subject is left. Rest a little, then start.',
+'2027-01-10':'These topics were in the midterm, so they are easier. Calculate every example by hand.',
+'2027-01-11':'If a question stops you, go back to the lecture at once.',
+'2027-01-12':'The most important lecture for the final. Calculate every example by hand.',
+'2027-01-13':'All lectures are finished. Today is only for sheets.',
+'2027-01-14':'Solve first, then open the answer.',
+'2027-01-15':'Second round of the calculations, without looking at the solution.',
+'2027-01-16':'Work only on what you got wrong.',
+'2027-01-17':'Last revision. Only the revision sheet before you sleep.',
+'2027-01-18':'The last exam. Good luck!'}

@@ -2,7 +2,7 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem('rev:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},raw(k,v){try{localStorage.setItem('rev:'+k,JSON.stringify(v))}catch(e){}},set(k,v){if(!LOCAL.has(k)&&!UNION.has(k)){const t=store.get('times',{}),a=split(k,store.get(k,null)),b=split(k,v);for(const e of new Set([...Object.keys(a),...Object.keys(b)]))if(JSON.stringify(a[e])!==JSON.stringify(b[e]))t[k+'/'+e]=Date.now();store.raw('times',t)}store.raw(k,v);if(!LOCAL.has(k))later()}};
 // these stay on this device, everything else can be synced
-const LOCAL=new Set(['theme','fs','ar','link','last','times','marks','out','saved','mock']),UNION=new Set(['pts','log']);
+const LOCAL=new Set(['theme','fs','ar','arabic','openall','link','last','times','marks','out','saved','mock']),UNION=new Set(['pts','log']);
 // each tick, moved day or typed time has its own change time, so devices that are open together never undo each other
 const SETS=/^(fin|\w+:done)$/,MAPS=new Set(['when','mins','from','wrong','best','expect','aim','days','notes','solve','hard']);
 const split=(k,v)=>SETS.test(k)?Object.fromEntries((v??[]).map(x=>[x,1])):MAPS.has(k)?v??{}:{'':v},join=(k,o)=>SETS.test(k)?Object.keys(o):MAPS.has(k)?o:o['']??null;
@@ -16,7 +16,7 @@ document.addEventListener('toggle',e=>{if(e.target.open)fit(e.target)},true)
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 // theme, text size and Arabic: stored as plain text because the head script reads them before this file loads
 const plain=(k,v)=>{try{localStorage.setItem('rev:'+k,v)}catch(e){}},ROOT=document.documentElement;
-const setTheme=v=>{ROOT.dataset.theme=v;plain('theme',v)},setSize=v=>{ROOT.style.fontSize=v;plain('fs',v)},setAr=v=>{ROOT.dataset.ar=v;plain('ar',v)};
+const setTheme=v=>{ROOT.dataset.theme=v;plain('theme',v)},setSize=v=>{ROOT.style.fontSize=v;plain('fs',v)},setAr=v=>{ROOT.dataset.ar=v;plain('arabic',v)};
 const dark=()=>(ROOT.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
 // search over all subjects
 const PLAN=window.PLAN,VER=document.currentScript?.src.split('?')[1]??'';
@@ -182,7 +182,7 @@ addEventListener('keydown',e=>{const el=document.activeElement;if(e.ctrlKey||e.m
  addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;t.hidden=scrollY<900;if(bar){const H=document.documentElement.scrollHeight-innerHeight;bar.style.transform=`scaleX(${H>0?Math.min(1,scrollY/H):0})`}})},{passive:true})}
 // ---------------------------------------------------------------- display menu, clock, full screen
 const opt=(name,cur,list,set)=>h('fieldset',{class:'seg'},h('legend',{},name),list.map(([v,n])=>h('label',{},h('input',{type:'radio',name:'o'+name.replace(/\W/g,''),checked:cur===v,onchange:()=>set(v)}),h('span',{},n))));
-function displayMenu(){const d=modal('disp',h('h2',{},'Display'),opt('Theme',ROOT.dataset.theme||'',[['','Like my device'],['light','Light'],['dark','Dark']],setTheme),opt('Text size',ROOT.style.fontSize,[['','Normal'],['112.5%','Bigger'],['125%','Biggest']],setSize),opt('Arabic translation',ROOT.dataset.ar||'on',[['on','Show'],['off','Hide']],setAr),h('div',{class:'row'},h('button',{type:'button',class:'big',onclick:()=>d.close()},'Done'),h('button',{type:'button',class:'ghost',onclick:()=>{d.close();full(true)}},'Full screen')))}
+function displayMenu(){const d=modal('disp',h('h2',{},'Display'),opt('Theme',ROOT.dataset.theme||'',[['','Like my device'],['light','Light'],['dark','Dark']],setTheme),opt('Text size',ROOT.style.fontSize,[['','Normal'],['112.5%','Bigger'],['125%','Biggest']],setSize),opt('Arabic',ROOT.dataset.ar,[['off','Only when I press عربي'],['on','Show everywhere']],setAr),h('div',{class:'row'},h('button',{type:'button',class:'big',onclick:()=>d.close()},'Done'),h('button',{type:'button',class:'ghost',onclick:()=>{d.close();full(true)}},'Full screen')))}
 for(const b of $$('[data-view-btn]'))b.onclick=displayMenu;
 /** Time until an exam in days, hours and minutes. */
 const until=c=>{const m=Math.floor((new Date(PLAN.exams[c]+'T08:45')-Date.now())/6e4);return m<0?'':[Math.floor(m/1440)&&Math.floor(m/1440)+' d',Math.floor(m/60)%24+' h',m%60+' min'].filter(Boolean).join(' ')};
@@ -210,16 +210,25 @@ function tickPart(id,on){const s=ticked();on?s.add(id):s.delete(id);store.set(PK
  const all=$$('[data-part]',art),cb=$('input[data-done]',art);if(on&&all.length&&all.every(x=>x.checked)&&cb&&!cb.checked){cb.checked=true;cb.dispatchEvent(new Event('change'));toast('Every part is ticked. This page is done.')}}
 const tickBox=(id,label)=>h('label',{class:'pk'},h('input',{type:'checkbox','data-part':id,onchange:e=>{for(const x of $$(`[data-part="${CSS.escape(id)}"]`))x.checked=e.target.checked;tickPart(id,e.target.checked)}}),h('span',{},label));
 /** A ready question for Claude about one part, with the subject and the level already written. */
-const askLink=t=>'https://claude.ai/new?q='+encodeURIComponent(`I am revising "${NAMES[COURSE]}" for my university final. Explain this part in simple Egyptian Arabic and keep the English terms: "${t}". Then solve one example step by step, and give me one question to try alone.`);
+const askLink=t=>'https://claude.ai/new?q='+encodeURIComponent(`I am revising "${NAMES[COURSE]}" for my university final. Explain this part in simple English with an everyday example: "${t}". Then solve one example step by step, and give me one question to try alone.`);
 function lessonParts(){if(!COURSE)return;const got=ticked();
  for(const art of $$('main>article')){const g=art.dataset.g,id=art.id.slice(2);if(g==='start'||g==='rules'||g==='practice')continue;
-  for(const h2 of $$('h2[id]',art)){const t=h2.textContent.trim(),hd=isHard(h2.id),row=h2.nextElementSibling?.classList.contains('prl')?h2.nextElementSibling:h2.insertAdjacentElement('afterend',h('p',{class:'prl'}));
-   row.append(tickBox(h2.id,'Got it'),h('button',{type:'button',class:'fl','aria-pressed':String(hd),onclick:e=>{const o=store.get('hard',{}),k=COURSE+'#'+h2.id;if(o[k])delete o[k];else o[k]=t.replace(/\$/g,'');store.set('hard',o);e.currentTarget.setAttribute('aria-pressed',String(!!o[k]));toast(o[k]?'Saved under Progress, hard parts':'Taken off the hard list')}},'Hard'),h('a',{class:'fl',href:askLink(t),target:'_blank',rel:'noopener'},'Ask Claude'))}
+  for(const h2 of $$('h2[id]',art)){const t=h2.textContent.trim(),hd=isHard(h2.id),box=h2.closest('details.part');
+   $('.pb',box).append(h('p',{class:'prl'},tickBox(h2.id,'Got it'),h('button',{type:'button',class:'fl','aria-pressed':String(hd),onclick:e=>{const o=store.get('hard',{}),k=COURSE+'#'+h2.id;if(o[k])delete o[k];else o[k]=t.replace(/\$/g,'');store.set('hard',o);e.currentTarget.setAttribute('aria-pressed',String(!!o[k]));toast(o[k]?'Saved under Progress, hard parts':'Taken off the hard list')}},'Hard'),h('a',{class:'fl',href:askLink(t),target:'_blank',rel:'noopener'},'Ask Claude')));
+   // the next part opens when this one is understood
+   $('[data-part]',box).addEventListener('change',e=>{if(!e.target.checked||store.get('openall',false))return;box.open=false;const nx=$$('details.part',art).find(d=>!$('[data-part]',d)?.checked);if(nx)nx.open=true;(nx??box).scrollIntoView({block:'start'})})}
   for(const w of $$('.work.q',art)){const h3=$('h3',w);w.append(tickBox(id+'~'+hid(h3.textContent),'I solved it alone'))}
   for(const c of $$('[data-part]',art))c.checked=got.has(c.dataset.part);
   if($('[data-part]',art)){const lec=$('.mcq',art)||$('[data-do]',art);$('.vh',art).after(h('div',{class:'lbar'},h('div',{class:'lp'},h('progress',{max:1,value:0,'aria-label':'Parts of this page'}),h('span',{})),lec?h('button',{type:'button',class:'big',onclick:()=>partQuiz(art)},'Quiz me'):'',h('button',{type:'button',class:'tb','data-fs':true,'aria-label':'Full screen'},'⛶')))}}
- stepwise()}
-function lessonBar(art){const b=art&&$('.lbar',art);if(!b)return;const a=$$('[data-part]',art),n=a.filter(x=>x.checked).length;$('progress',b).max=a.length;$('progress',b).value=n;$('span',b).textContent=n===a.length?`All ${n} done`:`${n} of ${a.length} done`;for(const l of $$('.focusbox .pg a',art))l.classList.toggle('seen',ticked().has(l.hash.slice(1)))}
+ for(const art of $$('main>article'))foldParts(art);stepwise()}
+/** Only the first part that is not ticked is open, so a page is a short list. Revision sheets stay open. */
+function foldParts(art){const P=$$('details.part',art);for(const x of [...P,...$$('.work',art).filter(w=>!w.closest('details.part'))])if($('.tr[lang]',x))arBtn(x,x.matches('.part')?$('.pb',x):x);arPage(art);
+ if(art.dataset.g==='rules'||P.length<2)return;const first=P.find(d=>!$('[data-part]',d)?.checked)??P[0],all=on=>{for(const d of P)d.open=on;for(const d of $$('.ly',art))d.open=on||d.dataset.l==='note';b.textContent=on?'Close all parts':'Open all parts';b.setAttribute('aria-pressed',on)},b=h('button',{type:'button',class:'tb','data-all':true,onclick:()=>{const on=b.getAttribute('aria-pressed')!=='true';store.raw('openall',on);all(on)}});
+ all(store.get('openall',false));if(!store.get('openall',false))first.open=true;$('.vt',art)?.append(b)}
+/** Arabic is hidden. This button shows it for one part, one question or one page. */
+function arBtn(box,host,label='عربي'){const b=h('button',{type:'button',class:'arb',lang:'ar','aria-pressed':'false','aria-label':'Arabic translation',onclick:()=>{const on=box.classList.toggle('ar-on');for(const x of $$('.arb',box))x.setAttribute('aria-pressed',on);b.setAttribute('aria-pressed',on);if(!b.closest('.part,.work'))for(const x of $$('.ar-on',box))if(!on)x.classList.remove('ar-on');if(on)for(const d of $$('.hint',box))d.open=true;fit(box)}},label);host.prepend(b);return b}
+function arPage(art){if($('.arp',art)||!$('.tr[lang],.arl,.slv .tr',art))return;let t=$('.vt',art);if(!t){t=h('div',{class:'vt'});($('h1',art)?.closest('header')??$('h1',art))?.after(t)}const b=arBtn(art,t);b.classList.add('arp');t.append(b)}
+function lessonBar(art){const b=art&&$('.lbar',art);if(!b)return;const a=$$('[data-part]',art),n=a.filter(x=>x.checked).length;$('progress',b).max=a.length;$('progress',b).value=n;$('span',b).textContent=n===a.length?`All ${n} done`:`${n} of ${a.length} done`;for(const d of $$('details.part',art))d.classList.toggle('ok',!!$('[data-part]',d)?.checked);for(const l of $$('.focusbox .pg a',art))l.classList.toggle('seen',ticked().has(l.hash.slice(1)))}
 /** Solutions of questions open one step at a time, so you can try the next line yourself first. */
 function stepwise(){for(const d of $$('.work.q .sol')){const ol=$(':scope>div>ol',d);if(!ol||ol.children.length<2||ol.previousElementSibling)continue;const li=[...ol.children],rest=[];for(let e=ol.nextElementSibling;e;e=e.nextElementSibling)rest.push(e);let k=1;
  const bar=h('div',{class:'row stp'},h('button',{type:'button',class:'big',onclick:()=>{k++;paint();li[k-1]?.scrollIntoView({block:'nearest'})}}),h('button',{type:'button',class:'tb',onclick:()=>{k=li.length;paint()}},'Show all')),paint=()=>{li.forEach((x,i)=>x.hidden=i>=k);for(const x of rest)x.hidden=k<li.length;bar.hidden=k>=li.length;bar.firstChild.textContent=`Next step (${k} of ${li.length})`};
@@ -250,7 +259,7 @@ if(COURSE){
  function route(){
   let h=decodeURIComponent(location.hash.slice(1))||$('.side a').hash.slice(1);
   let[id,part]=h.split('.');let art=document.getElementById('v-'+id);
-  if(window.PRACTICE&&(id==='practice'||PRACTICE.has(id))){art=$('#v-practice');PRACTICE.render(id,art)}
+  if(window.PRACTICE&&(id==='practice'||PRACTICE.has(id))){art=$('#v-practice');PRACTICE.render(id,art);arPage(art)}
   if(!art){id=$('.side a').hash.slice(1);art=document.getElementById('v-'+id);part=null}
   for(const a of $$('main>article'))a.hidden=a!==art;
   math(art);lessonBar(art);
@@ -261,7 +270,7 @@ if(COURSE){
   if(drawer.open)drawer.close();
   const t=part&&document.getElementById(id+'.'+part);
   if(t&&art.classList.contains('only'))$('[data-must]',art).click();
-  if(t){t.scrollIntoView({behavior:'instant'});t.focus({preventScroll:true})}else{scrollTo({top:0,behavior:'instant'});if(!first)$('h1',art).focus({preventScroll:true})}
+  if(t){const d=t.closest('details.part');if(d){if(first&&!store.get('openall',false))for(const x of $$('details.part',art))x.open=false;d.open=true}t.scrollIntoView({behavior:'instant'});t.focus({preventScroll:true})}else{scrollTo({top:0,behavior:'instant'});if(!first)$('h1',art).focus({preventScroll:true})}
   first=false}
  for(const b of $$('.tabs button'))b.onclick=()=>{const s=$(`.side section[data-g="${b.dataset.tab}"]`),l=$$('a',s);if(l.length===1){location.hash=l[0].hash;return}$('.db').innerHTML=s.innerHTML;$('.dh strong').textContent=b.textContent;drawer.showModal();drawer.scrollTop=0};
  $('[data-close]').onclick=()=>drawer.close();
@@ -270,6 +279,9 @@ if(COURSE){
  document.addEventListener('click',e=>{
   const s=e.target.closest('[data-sols]');if(s){const on=s.getAttribute('aria-pressed')!=='true';s.setAttribute('aria-pressed',on);s.textContent=on?'Close all solutions':'Open all solutions';for(const d of $$('.sol',s.closest('article'))){d.open=on;if(on)d.dispatchEvent(new Event('all'))}}
  });
+ // a link to the part you are already on opens it again
+ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash.includes('.')&&a.hash===location.hash)route()});
+ addEventListener('beforeprint',()=>{for(const d of $$('main>article:not([hidden]) details.part,main>article:not([hidden]) .ly'))d.open=true});
  addEventListener('hashchange',route);
  addEventListener('DOMContentLoaded',()=>{for(const m of $$('.side .m'))math(m.parentNode);
   lessonParts();
