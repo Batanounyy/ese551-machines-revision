@@ -5,7 +5,7 @@ from markdown_it import MarkdownIt
 import figs,plan
 ROOT=pathlib.Path(__file__).parent; SRC=ROOT.parent/'content'; OUT=ROOT.parent.parent
 COURSES=[('cv','Computer Vision','Advanced topics in AI'),('discrete','Discrete Maths','Advanced topics in engineering'),('energy','Energy Conversion','ESE551'),('mobile','Mobile Communication','ECE552')]
-GROUPS=[('start','Start here'),('lectures','Lectures'),('solve','The six questions'),('sheets','Sheets solved'),('exam','Exam revision'),('rules','Revision sheet')]
+GROUPS=[('start','Start here'),('lectures','Lectures'),('solve','Six question groups'),('sheets','Sheets solved'),('exam','Exam revision'),('rules','Revision sheet')]
 md=MarkdownIt('commonmark',{'breaks':True,'html':False}).enable(['table','strikethrough'])
 TEX=[]
 # ------------------------------------------------------------ inline maths and markdown
@@ -227,7 +227,7 @@ def parse(cid):
     ids={v['id'] for v in V}
     assert len(ids)==len(V),cid
     for v in V:
-        for a in re.findall(r'href="#([^"]+)"',v['h']): assert a in ids|{'practice','lab','drill','quiz','mock','solver'},(cid,v['id'],a)
+        for a in re.findall(r'href="#([^"]+)"',v['h']): assert a in ids|{'practice','lab','drill','quiz','mock','exams','solver'},(cid,v['id'],a)
     return V
 strip=lambda h:html.unescape(re.sub(r'\s+',' ',re.sub(r'<[^>]+>',' ',re.sub(r'<span class="m.*?</span>',' ',h,flags=re.S)))).strip()
 ICON={'solve':'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3','start':'M5 21V4M5 5h11l-2 4 2 4H5','lectures':'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-5a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h5z','sheets':'M6 3h9l4 4v14H6zM9 11h7M9 15h7','exam':'M12 3l9 5-9 5-9-5zM6 11v5c3 3 9 3 12 0v-5','rules':'M4 4h16v16H4zM8 9h8M8 13h8M8 17h4','practice':'M8 5l11 7-11 7z'}
@@ -299,7 +299,8 @@ def plandata(titles):
     for date,kind,ses,ar in plan.DAYS:
         ids=[]
         for c,w,mins,pages in ses:
-            k=f'{c}-{pages[0]}';n[k]+=1;k+=f'-{n[k]}' if n[k]>1 else ''
+            k=f'{c}-'+('mock' if pages[0]=='exams' else pages[0]);n[k]+=1 # the exams session keeps its first id, a new id would clear the days each person moved
+            k+=f'-{n[k]}' if n[k]>1 else ''
             assert date<plan.EXAMS[c],(k,date);seen[c]|=set(pages);ids.append(k)
             if date<plan.RENEWED.get(c,''): old.append(k)
             vid=[];V=plan.VID.get(c,{})
@@ -307,14 +308,14 @@ def plandata(titles):
                 for l in ('ar','en'):
                     y=next((q for q in V.get(x,[]) if q[0]==l),None)
                     if y and all(y[1]!=z[1] for z in vid): vid.append(list(y))
-            S[k]=[c,w,mins,list(pages),[strip(titles[c][x]) if x in titles[c] else {'quiz':'Quiz','drill':'Drills','mock':'Mock final','solver':'Solve with me','explain':'Games that explain'}[x] for x in pages],vid]
+            S[k]=[c,w,mins,list(pages),[strip(titles[c][x]) if x in titles[c] else {'quiz':'Quiz','drill':'Drills','mock':'Mock final generator','exams':'Ten mock finals','solver':'Solve with me','explain':'Games that explain'}[x] for x in pages],vid]
         days.append([date,kind,ids,ar])
     for c in SHORT:
         ids=set(titles[c])-{'roadmap'};miss=ids-seen[c]-plan.SKIP[c];road={x for s in plan.ROAD[c][2] for x in s[4]}
         assert not miss and not ids-road-plan.SKIP[c],(c,miss,ids-road)
-        assert not (seen[c]|road)-ids-{'quiz','drill','mock','solver','explain'},(c,(seen[c]|road)-ids)
+        assert not (seen[c]|road)-ids-{'quiz','drill','mock','exams','solver','explain'},(c,(seen[c]|road)-ids)
     # v changes when the days change, so each device drops days and times it moved in the old plan once
-    v=hashlib.sha1(json.dumps(days).encode()).hexdigest()[:8]
+    v=hashlib.sha1(json.dumps(days).replace('Group 5','Question 5').encode()).hexdigest()[:8] # 2 Jan: only this name in a note changed, so nobody's moved days are cleared
     for d in days: d.append(plan.NOTE[d[0]])
     return dict(exams=plan.EXAMS,start=plan.START,days=days,s=S,v=v,old=old,focus=sorted(plan.FOCUS))
 def fold(x,at,cls='',chip=''):
@@ -388,7 +389,7 @@ def build():
             if not items: continue
             nav+=f'<section data-g="{g}"><h2>{gn}</h2><ul>'+''.join(f'<li><a href="#{v["id"]}"><b>{inline(v["t"])}</b><span>{inline(v["s"])}</span></a></li>' for v in items)+'</ul></section>'
         nav+='<section data-g="practice"><h2>Practice</h2><ul id="pnav"></ul></section>'
-        tabs=''.join(f'<button type="button" data-tab="{g}">{n}</button>' for g,n in (('start','Roadmap'),('lectures','Lectures'),('solve','Six questions'),('sheets','Sheets'),('exam','Exam'),('rules','Revision'),('practice','Practice')) if g=='practice' or any(v['g']==g for v in V))
+        tabs=''.join(f'<button type="button" data-tab="{g}">{n}</button>' for g,n in (('start','Roadmap'),('lectures','Lectures'),('solve','Six groups'),('sheets','Sheets'),('exam','Exam'),('rules','Revision'),('practice','Practice')) if g=='practice' or any(v['g']==g for v in V))
         body=f'''{header(cid)}
 <div class="shell"><nav class="side" aria-label="{name}"><div class="prog"><progress max="{len(V)-1}" value="0"></progress><span></span></div>{nav}</nav>
 <main id="main" tabindex="-1">
@@ -397,7 +398,7 @@ def build():
 <nav class="tabs" aria-label="Sections">{tabs}</nav>
 <dialog id="drawer" aria-label="Pages"><div class="dh"><strong></strong><button type="button" data-close>Close</button></div><div class="db"></div></dialog>
 {SEARCH}'''
-        (OUT/f'{cid}.html').write_text(page(f'{name} final revision',f'{name} final exam revision: every lecture explained, sheets and past exams solved, rules, drawings, games and a quiz.',body,'course '+cid,['katex/katex.min.js','plan.js','app.js','practice.js']+(['apps.js','solve.js'] if cid=='mobile' else [])).replace('<body ',f'<body data-course="{cid}" data-name="{name}" '))
+        (OUT/f'{cid}.html').write_text(page(f'{name} final revision',f'{name} final exam revision: every lecture explained, sheets and past exams solved, rules, drawings, games and a quiz.',body,'course '+cid,['katex/katex.min.js','plan.js','app.js','practice.js']+(['apps.js','solve.js','exam.js'] if cid=='mobile' else [])).replace('<body ',f'<body data-course="{cid}" data-name="{name}" '))
         allh=''.join(v['h'] for v in V)
         stat[cid]=dict(n=len(V)-1,lec=sum(v['g']=='lectures' for v in V),work=allh.count('<section class="work'),q=allh.count('class="mcq"'))
     (OUT/'assets/search.js').write_text('window.IDX='+json.dumps(index,ensure_ascii=False,separators=(',',':')))
@@ -417,7 +418,7 @@ def build():
     # works without internet: the worker keeps the pages of this version
     (OUT/'sw.js').write_text((ROOT/'sw.js').read_text().replace('__VER__',VER))
     (OUT/'manifest.webmanifest').write_text(json.dumps(dict(name='Zaker ذاكر: final revision',short_name='Zaker',start_url='index.html',scope='./',display='standalone',background_color='#ffffff',theme_color='#ffffff',icons=[dict(src='assets/icon-512.png',sizes='512x512',type='image/png',purpose='any maskable'),dict(src='assets/icon-180.png',sizes='180x180',type='image/png')]),ensure_ascii=False))
-    for f in('style.css','app.js','home.js','play.js','me.js','practice.js','apps.js','solve.js','icon.svg','icon-180.png','icon-512.png'):
+    for f in('style.css','app.js','home.js','play.js','me.js','practice.js','apps.js','solve.js','exam.js','icon.svg','icon-180.png','icon-512.png'):
         if (ROOT/f).exists(): shutil.copy(ROOT/f,OUT/'assets/')
     (ROOT/'tex.json').write_text(json.dumps(sorted(set(TEX))))
     r=subprocess.run(['node','-e','''const k=require("katex"),a=require("./tex.json");let b=0;const w=console.warn;console.warn=()=>{};for(const[x,d]of a){try{k.renderToString(x,{displayMode:!!d,throwOnError:true,strict:false})}catch(e){b++;console.log(x.slice(0,120)," => ",e.message.slice(0,120))}}console.log(a.length,"formulas,",b,"bad");process.exit(b?1:0)'''],cwd=ROOT,capture_output=True,text=True)

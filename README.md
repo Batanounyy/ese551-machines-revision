@@ -13,7 +13,7 @@ Extra lines in the text files: `!ar` Arabic line (hidden until someone presses Ø
 
 ## Tests
 
-`test.py` opens every page on a phone and a PC size and uses every feature. `verify_types.py` works out the Mobile question types again in Python and compares. `e2e.py` checks two linked devices.
+`test.py` opens every page on a phone and a PC size and uses every feature. `verify_types.py` works out the Mobile question types again in Python and compares, and `verify_exam.py` does the same for the mock finals (`exam.js`) and their marking. `e2e.py` checks two linked devices.
 
 ## Privacy
 

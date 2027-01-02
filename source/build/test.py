@@ -115,14 +115,24 @@ with sync_playwright() as p:
         assert 'Every step was yours' in q.inner_text('.slv .res'),(i,q.inner_text('.slv'))
     assert q.evaluate("Math.round(100*store.get('ready')[1])")==60
     q.click('.panel .ghost');q.fill('.sv','999999') if q.locator('.sv').count() else None;q.close()
-    # mock final: empty, wrong and right papers
-    q=fresh('2027-01-02T09:00:00',f='mobile.html#mock');q.wait_for_timeout(200);q.click('[data-n=A]');assert '3:00:00' in q.inner_text('.mc') or '2:59' in q.inner_text('.mc');assert q.locator('.mq6').count()==6
-    R="""P=>{const X=paper('A',101);const o={};X.forEach((L,q)=>L.forEach((Q,i)=>Q.s.forEach((s,k)=>{const z=s[6]||{};o[q+'.'+i+'.'+k]=z.l?s[4].join(','):String(s[4])})));return o}"""
-    a=q.evaluate(R,0)
-    for k,v in a.items():
-        e=q.locator(f'[data-k="{k}"]');e.select_option(v) if e.evaluate('e=>e.tagName')=='SELECT' else e.fill(v)
-    q.reload();q.wait_for_timeout(200);assert q.input_value(f'[data-k="{list(a)[0]}"]')==a[list(a)[0]],'answers are kept';q.click('.hi');assert '60 out of 60' in q.inner_text('.score'),q.inner_text('.mk6')[:300]
-    q.click('.ag');q.click('[data-n=new]');q.click('.hi');assert '0 out of 60' in q.inner_text('.score');q.close()
+    # mock finals: right, kept after a reload, one wrong value carried on, empty (verify_exam.py checks the numbers and the marking)
+    q=fresh('2027-01-02T09:00:00',f='mobile.html#exams');q.wait_for_timeout(200);assert q.locator('.ex10 .ch').count()==10
+    def write(P):
+        a=q.evaluate("n=>{const o={};(n>10?EXAM.gen(n):EXAM.ten(n)).forEach((Q,i)=>Q.s.forEach((s,k)=>o[i+'.'+k]=s.o.l?s.v.join(', '):String(s.v)));return o}",P)
+        for k,v in a.items():
+            e=q.locator(f'[data-k="{k}"]');e.select_option(v) if e.evaluate('e=>e.tagName')=='SELECT' else e.fill(v)
+        return a
+    for n in range(1,11):
+        q.click(f'[data-n="{n}"]');assert 'left' in q.inner_text('.mc') and q.locator('.mq6').count()==4;a=write(n)
+        if n==1:
+            q.reload();q.wait_for_timeout(200);q.click('[data-n="1"]');k=list(a)[1];assert q.input_value(f'[data-k="{k}"]')==a[k],'answers are kept'
+        q.click('.hi');assert '40 out of 40' in q.inner_text('.score') and q.locator('.kp.ok').count()==len(a),(n,q.inner_text('.score'));assert not q.locator('.katex-error').count();q.click('.mn')
+    assert 'Solved: 10 of 10. Average of the best marks: 40 of 40' in q.inner_text('.mkx') and q.evaluate("store.get('exbest')[7]")==40
+    q.click('[data-n="3"]');assert 'of 40' in q.inner_text('.score');q.click('.ag');write(3);q.fill('[data-k="0.5"]','27');q.fill('[data-k="0.7"]','14');q.click('.hi')
+    assert 'Why yours is wrong' in q.inner_text('.kp.miss') and 'You get half of the marks' in q.inner_text('.kp.half') and 'Right answer: 25' in q.inner_text('.kp.miss'),q.inner_text('.mkd')
+    q.click('.ag');q.click('.hi');assert 'boxes are empty' in q.inner_text('.mkx .res');q.click('.hi');assert q.inner_text('.score')=='0 out of 40' and q.evaluate("store.get('exbest')[3]")==40
+    q.goto(U+'mobile.html#mock');q.wait_for_timeout(200);q.click('.nw');x=q.inner_text('.mq6');m=q.evaluate("store.get('mock').seed");write(m);q.reload();q.wait_for_timeout(200);q.click('.ol');assert q.inner_text('.mq6')==x,'the same paper after a reload';q.click('.hi');assert '40 out of 40' in q.inner_text('.score')
+    q.click('.nx');assert q.evaluate("store.get('mock').seed")!=m and q.locator('.mq6').count()==4;q.close()
     # games
     q=fresh('2027-01-02T09:00:00',f='mobile.html#mistake');q.wait_for_timeout(200)
     for k in range(6): q.click('.mist .ch >> nth=0');q.click('.panel .big')

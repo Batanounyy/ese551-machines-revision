@@ -3449,25 +3449,25 @@ Never leave a question empty. There are marks for the formula, the units and the
 4. If the number looks wrong and you have no time, write one line: "expected about ..., check the units".
 :::
 !ar اكتب القانون، وحول الوحدات، ولو جزء (أ) وقف افرض رقم معقول واكتب assume وكمل باقي الأجزاء.
-## Steps of Question 1: cells
+## Steps of Group 1: cells
 !steps q1
-## Steps of Question 2: interference and handoff
+## Steps of Group 2: interference and handoff
 !steps q2
-## Steps of Question 3: trunking
+## Steps of Group 3: trunking
 !steps q3
-## Steps of Question 4: path loss
+## Steps of Group 4: path loss
 !steps q4
-## Steps of Question 5: UMTS
+## Steps of Group 5: UMTS
 !steps q5
-## Steps of Question 6: GSM and LTE
+## Steps of Group 6: GSM and LTE
 !steps q6
 
-=== solve | solve | The six questions | Every calculation of the course in six groups | Grouped from the lectures, five sheets, two quizzes and the midterm
-The final has six questions to solve. Here every kind of calculation of the course is in six groups. Practise a type until its box is green.
+=== solve | solve | The six question groups | Every calculation of the course in six groups | Grouped from the lectures, five sheets, two quizzes and the midterm
+The final is out of **40**, with **four large questions**, solving only. Here every kind of calculation of the course is in six groups, and one large question can join two or three of them. Practise a type until its box is green, then take the [ten mock finals](#exams).
 
-!ar الفاينال 6 أسئلة حل. هنا كل أنواع المسايل اللي في المنهج متقسمة على 6 مجموعات. حل كل نوع لحد ما الخانة بتاعته تبقى خضرا.
+!ar الفاينال من 40، 4 أسئلة كبيرة وكلها حل. هنا كل أنواع المسايل متقسمة على 6 مجموعات، والسؤال الكبير ممكن يجمع مجموعتين أو تلاتة. حل كل نوع لحد ما الخانة بتاعته تبقى خضرا، وبعدين ادخل على الـ 10 امتحانات.
 ::: watch This is a grouping, not a leak
-No past final of this course is on Moodle. These six groups hold **every kind of calculation** in the course, so whatever the six questions are, you have practised them here.
+No past final of this course is on Moodle. These six groups hold **every kind of calculation** in the course, so whatever the four questions are, you have practised their parts here.
 :::
 !ar دي مش أسئلة متسربة. دي كل أنواع المسايل في المنهج، فأي سؤال ييجي هتكون اتمرنت عليه.
 !app ready
@@ -3477,22 +3477,22 @@ Look at the second column: the lecturer likes to use lecture examples with the s
 !ar بص على العمود التاني: الدكتور بيحب يجيب أمثلة المحاضرة بنفس الأرقام.
 | Group | Already asked in |
 |---|---|
-| Q1 Cells and capacity | Midterm 1, Sheet 1 |
-| Q2 Interference and handoff | Midterm 3 and 5, Quiz 1, Sheets 1 and 2 |
-| Q3 Trunking | Midterm 4, Quiz 2, Sheet 2 |
-| Q4 Path loss | Midterm 2, Sheets 1 and 3 |
-| Q5 UMTS | Quiz 2, Sheet 5. **Not in the midterm** |
-| Q6 GSM and LTE | Sheet 4, lecture examples. **Not in the midterm** |
+| 1. Cells and capacity | Midterm 1, Sheet 1 |
+| 2. Interference and handoff | Midterm 3 and 5, Quiz 1, Sheets 1 and 2 |
+| 3. Trunking | Midterm 4, Quiz 2, Sheet 2 |
+| 4. Path loss | Midterm 2, Sheets 1 and 3 |
+| 5. UMTS | Quiz 2, Sheet 5. **Not in the midterm** |
+| 6. GSM and LTE | Sheet 4, lecture examples. **Not in the midterm** |
 ## A plan for three hours
-You have 180 minutes for six questions: 25 minutes for each, and about 25 to 30 minutes for the review.
+The exam is from 8:45 to 11:45, so you have 180 minutes for four large questions: 35 to 40 minutes for each, and about 25 minutes for the review.
 
-!ar 180 دقيقة على 6 أسئلة: 25 دقيقة للسؤال، و 30 دقيقة مراجعة في الآخر.
-1. Read all six questions first: 5 minutes. Mark each one easy, medium or hard.
-2. Start with the easiest. 25 minutes for each question at most.
-3. After 25 minutes leave space and go to the next one.
+!ar 180 دقيقة على 4 أسئلة كبيرة: من 35 لـ 40 دقيقة للسؤال، و 25 دقيقة مراجعة في الآخر.
+1. Read all four questions first: 5 minutes. Mark each one easy, medium or hard.
+2. Start with the easiest. 40 minutes for each question at most.
+3. After 40 minutes leave space and go to the next one.
 4. Keep the last 25 minutes for units, rounding and missing parts.
 
-=== q1 | solve | Question 1 | Cells, clusters and capacity | Lecture examples 1 to 6, Sheet 1, Midterm 1
+=== q1 | solve | Group 1 | Cells, clusters and capacity | Lecture examples 1 to 6, Sheet 1, Midterm 1
 ## Cluster geometry
 **What is happening.** You get the steps $i$ and $j$ between two cells with the same channels. They fix the size of the cluster, and with R they fix the distance D between the two cells.
 
@@ -3561,7 +3561,7 @@ Find D and the cluster area.
 :::
 !do city
 
-=== q2 | solve | Question 2 | Interference and handoff | Lecture examples 7 to 10, Sheets 1 and 2, Midterm 3 and 5, Quiz 1
+=== q2 | solve | Group 2 | Interference and handoff | Lecture examples 7 to 10, Sheets 1 and 2, Midterm 3 and 5, Quiz 1
 ## Smallest cluster from S/I
 **What is happening.** The system needs a signal that is so many dB stronger than the interference. A larger N puts the interferers further away. You look for the **smallest N** that is far enough, because small N means capacity.
 
@@ -3674,7 +3674,7 @@ $P_0=0$ dBm at 1 m, $n=3$, $P_{min}=-90$ dBm, 108 km/h.
 :::
 !do margin
 
-=== q3 | solve | Question 3 | Trunking and Erlang B | Lecture examples 11 to 13, Sheet 2, Midterm 4, Quiz 2
+=== q3 | solve | Group 3 | Trunking and Erlang B | Lecture examples 11 to 13, Sheet 2, Midterm 4, Quiz 2
 ::: rule The table you need (Erlang B)
 | Channels | 0.01 | 0.005 | 0.002 | 0.001 |
 |---|---|---|---|---|
@@ -3734,9 +3734,9 @@ Users of system X and its share of the market.
 :::
 !do oper
 ## The whole city
-**What is happening.** Question 1 and Erlang B together. The area gives the number of cells, the band gives the channels of a cell, the table gives the traffic, and the traffic gives the users. This was question 1 of Quiz 2.
+**What is happening.** Group 1 and Erlang B together. The area gives the number of cells, the band gives the channels of a cell, the table gives the traffic, and the traffic gives the users. This was question 1 of Quiz 2.
 
-!ar ده سؤال كويز 2. بيجمع Question 1 مع Erlang: خلية ← cluster ← قنوات الخلية ← $A$ ← الإجمالي ← المستخدمين.
+!ar ده سؤال كويز 2. بيجمع Group 1 مع Erlang: خلية ← cluster ← قنوات الخلية ← $A$ ← الإجمالي ← المستخدمين.
 ::: steps The whole city
 **Spot it:** city area, N, R, MHz, kHz, GoS and traffic per user, all in one question.
 1. $A_{cell}=2.6R^2$, clusters $M=A_{city}/(NA_{cell})$, round **up**
@@ -3769,7 +3769,7 @@ Clusters, channels per cell, traffic, users, users per channel.
 :::
 !do cityT
 
-=== q4 | solve | Question 4 | Path loss and received power | Lecture 2 examples, Sheets 1 and 3, Midterm 2
+=== q4 | solve | Group 4 | Path loss and received power | Lecture 2 examples, Sheets 1 and 3, Midterm 2
 ## Free space
 **What is happening.** In dB a link is a bank account. Start with the transmit power, add the two antenna gains, take away the path loss. What is left arrives.
 
@@ -3882,7 +3882,7 @@ Power at 1, 2.5, 5 and 10 km.
 :::
 !do fitn
 
-=== q5 | solve | Question 5 | UMTS: codes, users and HSDPA | Lecture 4 examples, Sheet 5, Quiz 2
+=== q5 | solve | Group 5 | UMTS: codes, users and HSDPA | Lecture 4 examples, Sheet 5, Quiz 2
 ## Spread, add, despread
 **What is happening.** All users send at the same time, so their chips add in the air. Your code is the key: multiply and add, and all other users become zero because their codes are orthogonal to yours.
 
@@ -3990,7 +3990,7 @@ Average rate of user 1.
 :::
 !do hsdpa
 
-=== q6 | solve | Question 6 | GSM and LTE numbers | Lecture 3 and 5 examples, Sheet 4
+=== q6 | solve | Group 6 | GSM and LTE numbers | Lecture 3 and 5 examples, Sheet 4
 ## GSM timing
 **What is happening.** Everything comes from two numbers: 156.25 bits and 0.577 ms in one slot. Multiply by 8 for a frame.
 
@@ -5788,9 +5788,9 @@ Draw them in the air with your finger: GSM, UMTS, LTE. The names of the links ma
 - UMTS: UE, Node B, RNC, core with **Uu, Iub, Iu**, and **Iur** between two RNCs
 - LTE: UE, eNB, MME, S-GW, P-GW with **X2, S1**. No RNC
 ## In the hall
-!ar اقرا الست أسئلة الأول. ابدأ بالأسهل. 25 دقيقة للسؤال. ومتسيبش حاجة فاضية.
-1. Read all six questions. Start with the easiest.
-2. 25 minutes for each question, then move on.
+!ar اقرا الأربع أسئلة الأول. ابدأ بالأسهل. من 35 لـ 40 دقيقة للسؤال. ومتسيبش حاجة فاضية.
+1. Read all four questions. Start with the easiest.
+2. 35 to 40 minutes for each question, then move on.
 3. Write the formula first, a unit on every line, a box around every answer.
 4. The last 25 minutes: units, rounding, missing parts.
 

@@ -2,7 +2,7 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem('rev:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},raw(k,v){try{localStorage.setItem('rev:'+k,JSON.stringify(v))}catch(e){}},set(k,v){if(!LOCAL.has(k)&&!UNION.has(k)){const t=store.get('times',{}),a=split(k,store.get(k,null)),b=split(k,v);for(const e of new Set([...Object.keys(a),...Object.keys(b)]))if(JSON.stringify(a[e])!==JSON.stringify(b[e]))t[k+'/'+e]=Date.now();store.raw('times',t)}store.raw(k,v);if(!LOCAL.has(k))later()}};
 // these stay on this device, everything else can be synced
-const LOCAL=new Set(['theme','fs','ar','arabic','openall','link','last','times','marks','out','saved','mock']),UNION=new Set(['pts','log']);
+const LOCAL=new Set(['theme','fs','ar','arabic','openall','link','last','times','marks','out','saved','mock','exam']),UNION=new Set(['pts','log']);
 // each tick, moved day or typed time has its own change time, so devices that are open together never undo each other
 const SETS=/^(fin|\w+:done)$/,MAPS=new Set(['when','mins','from','wrong','best','expect','aim','days','notes','solve','hard']);
 const split=(k,v)=>SETS.test(k)?Object.fromEntries((v??[]).map(x=>[x,1])):MAPS.has(k)?v??{}:{'':v},join=(k,o)=>SETS.test(k)?Object.keys(o):MAPS.has(k)?o:o['']??null;
@@ -20,7 +20,7 @@ const setTheme=v=>{ROOT.dataset.theme=v;plain('theme',v)},setSize=v=>{ROOT.style
 const dark=()=>(ROOT.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
 // search over all subjects
 const PLAN=window.PLAN,VER=document.currentScript?.src.split('?')[1]??'';
-const NAMES={cv:'Computer Vision',discrete:'Discrete Maths',energy:'Energy Conversion',mobile:'Mobile Communication'},GN={start:'Roadmap',lectures:'Lectures',solve:'Six questions',sheets:'Sheets',exam:'Exam revision',rules:'Revision sheet'};
+const NAMES={cv:'Computer Vision',discrete:'Discrete Maths',energy:'Energy Conversion',mobile:'Mobile Communication'},GN={start:'Roadmap',lectures:'Lectures',solve:'Six groups',sheets:'Sheets',exam:'Exam revision',rules:'Revision sheet'};
 const dlg=$('#search'),sq=$('#sq');
 function openSearch(){dlg.showModal();sq.focus();if(!window.IDX&&!$('#idx')){const s=document.createElement('script');s.id='idx';s.src='assets/search.js?'+VER;s.onload=runSearch;s.onerror=()=>$('#sn').textContent='The search list did not load. Check your connection and open Search again.';document.body.append(s)}}
 function runSearch(){const q=sq.value.toLowerCase().trim().split(/\s+/).filter(Boolean),ul=$('#sr');ul.textContent='';$('#sn').textContent='';if(!q.length||!window.IDX)return;
