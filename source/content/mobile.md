@@ -4654,71 +4654,248 @@ $$S=P_0-10n_1\log R\qquad I=P_0-10n_2\log(D-R)$$
    *10 to the power is the opposite of log. It is larger than in 1.9, although 20 dB is easier, because $n_2-n_1$ is only 0.5 and the S/I grows slowly with R.*
 :::
 === sheet2 | sheets | Sheet 2 | Handoff and trunking | Problem set 2 solution, recalculated, homework included
-This sheet has two ideas only: **handoff** (two distances and a speed) and **trunking** (the Erlang B table). When the first question of each idea is clear, the others are the same steps.
+This sheet has two ideas only: **handoff** (two distances and a speed) and **trunking** (the Erlang B table). When the first question of each idea is clear, the others are the same steps. Each solution starts with the name of every number and when you use it, then the main rule. Every step has its rule, the substitution, and **why** you do it there.
 !ar شيت الـ handoff والـ trunking. نفس الخطوات في كل سؤال، فلو فهمت أول واحد الباقي سهل.
 ::: q 2.1. Handoff between two base stations
 D = 10 km, $P_0=0$ dBm at 1 m, $n=2$, $P_{min}=-74$, $P_{HO}=-73$ dBm. (i) The margin. (ii) The handoff distance and the time at 100 km/h. (iii) The time at 120 km/h.
 !hint Use the same law twice: once for the handoff level and once for the minimum level. The difference of the distances divided by the speed in m/s is the time.
 !ar مسافتين من نفس القانون، اطرحهم واقسم على السرعة بالـ m/s.
 ---
-1. (i) $\Delta P=P_{HO}-P_{min}=-73-(-74)=\mathbf1$ dB
-2. (ii) Law: $P_r(d)=P_0-10n\log\dfrac d{d_0}$, here $P_r=0-20\log d$ with $d$ in metres
-3. Handoff starts at $-73=-20\log d_{HO}$, so $d_{HO}=10^{73/20}=\mathbf{4467}$ m
-4. The call is lost at $-74=-20\log d_{max}$, so $d_{max}=10^{74/20}=\mathbf{5012}$ m
-5. Distance between them: $\Delta d=5012-4467=\mathbf{545}$ m
-6. Speed: $\dfrac{100}{3.6}=27.78$ m/s, time $\Delta t=\dfrac{545}{27.78}=\mathbf{19.6}$ s
-7. (iii) $\dfrac{120}{3.6}=33.33$ m/s, $\Delta t=\dfrac{545}{33.33}=\mathbf{16.4}$ s
-8. A faster user has less time, so the margin ΔP should be **larger**.
+| Number | Symbol and name | When you use it |
+|---|---|---|
+| 0 dBm | $P_0$, received power at the reference distance | the starting point of the law |
+| 1 m | $d_0$, reference distance | under the distance, $d/d_0$. It makes $d$ come out in metres |
+| 2 | $n$, path loss exponent | the slope, $10n=20$ |
+| −73 dBm | $P_{HO}$, handoff level: the handoff starts here | margin, and the first distance $d_{HO}$ |
+| −74 dBm | $P_{min}$, minimum level: below it the call is lost | margin, and the second distance $d_{max}$ |
+| 100 and 120 km/h | $v$, speed of the phone | to change a distance into a time, in m/s |
+| 10 km | $D$, distance between the two towers | **not used**: all levels are measured from tower 1 |
+
+**Find:** $\Delta P$ (margin), $d_{HO}$ (handoff distance), $\Delta t$ (time for the handoff).
+
+**Main rule:** two power levels and a speed are given, and they ask for a time. So change each level into a distance, then the distances into a time.
+$$P_r=P_0-10\,n\log\frac d{d_0}\qquad\Delta t=\frac{d_{max}-d_{HO}}v$$
+---
+1. **(i) The margin**
+   **Rule:** $\Delta P=P_{HO}-P_{min}$
+   **Substitute:** $\Delta P=-73-(-74)=\mathbf1$ dB
+   *The handoff starts at the first level and must finish before the second one. The space between them is your safety. Minus a minus is plus, and dBm − dBm gives dB.*
+2. **(ii) Write the law with your numbers**
+   **Rule:** $P_r=P_0-10\,n\log\dfrac d{d_0}$
+   **Substitute:** $P_r=0-20\log d$, with $d$ in metres
+   *You know powers but you need distances, and this law joins them. $d_0$ is 1 m, so $d/d_0$ is only $d$.*
+3. **Where the handoff starts**
+   **Rule:** $d=d_0\,10^{(P_0-P_r)/10n}$
+   **Substitute:** $d_{HO}=10^{73/20}=\mathbf{4467}$ m
+   *This is the same law turned around: $-73=-20\log d$, divide by 20, then 10 to the power removes the log. At this point the MSC starts to work.*
+4. **Where the call is lost**
+   **Rule:** $d=d_0\,10^{(P_0-P_r)/10n}$
+   **Substitute:** $d_{max}=10^{74/20}=\mathbf{5012}$ m
+   *The same rule with the other level. Below $P_{min}$ there is no call, so this is the last point where the handoff can finish.*
+5. **The way between them**
+   **Rule:** $\Delta d=d_{max}-d_{HO}$
+   **Substitute:** $\Delta d=5012-4467=\mathbf{545}$ m
+   *The phone drives this way while the MSC works. It is the only distance that matters for the time.*
+6. **Speed in m/s**
+   **Rule:** $v\,[\text{m/s}]=\dfrac{v\,[\text{km/h}]}{3.6}$
+   **Substitute:** $v=\dfrac{100}{3.6}=\mathbf{27.78}$ m/s
+   *The distance is in metres and you want seconds, so the speed must be in metres per second.*
+7. **The time**
+   **Rule:** $\Delta t=\dfrac{\Delta d}v$
+   **Substitute:** $\Delta t=\dfrac{545}{27.78}=\mathbf{19.6}$ s
+   *Time is distance over speed. The MSC must finish in less than this.*
+8. **(iii) The second speed in m/s**
+   **Rule:** $v\,[\text{m/s}]=\dfrac{v\,[\text{km/h}]}{3.6}$
+   **Substitute:** $v=\dfrac{120}{3.6}=\mathbf{33.33}$ m/s
+   *Only the speed is new. The levels did not change, so do not calculate the distances again.*
+9. **The new time**
+   **Rule:** $\Delta t=\dfrac{\Delta d}v$
+   **Substitute:** $\Delta t=\dfrac{545}{33.33}=\mathbf{16.4}$ s
+   *The same 545 m, but the phone finishes them faster.*
+
+**Write this sentence:** a faster user has less time, so the margin $\Delta P$ should be **larger**. Then the handoff starts earlier.
 :::
 ::: q 2.2 (homework). $P_0=5$ dBm at 10 m, $n=2.5$, $P_{min}=-90$, handoff needs 4 s
 D = 2500 m, speed **30 m/s** (the sheet forgets it, Assignment 1 gives it). (a) The limit distance. (b) The smallest margin. (c) The effect of the margin.
 !hint Now the time is given and the margin is asked. Go back from the limit distance by the way the mobile drives in 4 seconds, and calculate the power there.
 !ar هنا العكس: معاك الوقت (4 ثواني) وعايز الـ margin. ارجع من $d_{max}$ مسافة $4v$ وهات الـ power عندها. السرعة 30 m/s مكتوبة في Assignment 1.
 ---
-1. (a) $-90=5-25\log\dfrac{d_{max}}{10}$, so $\log\dfrac{d_{max}}{10}=\dfrac{95}{25}=3.8$
-2. $d_{max}=10(10^{3.8})=63\,096$ m $=\mathbf{63.1}$ km
-3. (b) In 4 s the mobile drives $30(4)=\mathbf{120}$ m
-4. The handoff must start at $d_{HO}=63\,096-120=62\,976$ m
-5. $\Delta P=25\log\dfrac{d_{max}}{d_{HO}}=25\log\dfrac{63\,096}{62\,976}=\mathbf{0.02}$ dB
-6. This is very small, because far away the power changes slowly. BS2 is only 2.5 km away, and there the signal is still $5-25\log250=-54.9$ dBm. So this call is never lost because of a weak signal.
-7. (c) **Large margin:** handoff too early, useless handoffs, more load on the MSC. **Small margin:** not enough time, the call drops.
+| Number | Symbol and name | When you use it |
+|---|---|---|
+| 5 dBm | $P_0$, received power at the reference distance | the starting point of the law |
+| 10 m | $d_0$, reference distance. **Not 1 m here** | multiply by it when you find a distance |
+| 2.5 | $n$, path loss exponent | the slope, $10n=25$ |
+| −90 dBm | $P_{min}$, minimum level | to find $d_{max}$ in (a) |
+| 4 s | $\Delta t$, time that the handoff needs | to find the way $\Delta d$ in (b) |
+| 30 m/s | $v$, speed, already in m/s | with the 4 s, in (b) |
+| 2500 m | $D$, distance between the two towers | only to check if the answer is real |
+
+**Find:** $d_{max}$ (limit distance), $\Delta P$ (smallest margin).
+
+**Main rule:** this is 2.1 backwards. There you had the levels and found the time. Here you have the time and find the margin, so start from the limit and go back.
+$$d_{HO}=d_{max}-v\,\Delta t\qquad\Delta P=10\,n\log\frac{d_{max}}{d_{HO}}$$
+---
+1. **(a) The loss that the call can have**
+   **Rule:** $10\,n\log\dfrac{d_{max}}{d_0}=P_0-P_{min}$
+   **Substitute:** $25\log\dfrac{d_{max}}{10}=5-(-90)=\mathbf{95}$ dB
+   *From the known power down to the last level. Start here, because the handoff must be finished at this point.*
+2. **The limit distance**
+   **Rule:** $d_{max}=d_0\,10^{(P_0-P_{min})/10n}$
+   **Substitute:** $\dfrac{95}{25}=3.8$, so $d_{max}=10(10^{3.8})=\mathbf{63\,096}$ m
+   *Divide by 25, then 10 to the power removes the log. Multiply by 10, because $d_0$ is 10 m. This is 63.1 km.*
+3. **(b) The way during the handoff**
+   **Rule:** $\Delta d=v\,\Delta t$
+   **Substitute:** $\Delta d=30(4)=\mathbf{120}$ m
+   *The time is given, so change it into a distance. Only distances can go back into the power law.*
+4. **Where the handoff must start**
+   **Rule:** $d_{HO}=d_{max}-\Delta d$
+   **Substitute:** $d_{HO}=63\,096-120=\mathbf{62\,976}$ m
+   *It must start 120 m before the limit. Subtract, because the start is nearer to the tower.*
+5. **The smallest margin**
+   **Rule:** $\Delta P=10\,n\log\dfrac{d_{max}}{d_{HO}}$
+   **Substitute:** $\Delta P=25\log\dfrac{63\,096}{62\,976}=\mathbf{0.02}$ dB
+   *Both levels come from the same law. When you subtract them, $P_0$ and $d_0$ go away and only the two distances stay. It is very small, because far away the power changes slowly.*
+6. **Is this answer real?**
+   **Rule:** $P_r(D)=P_0-10\,n\log\dfrac D{d_0}$
+   **Substitute:** $P_r=5-25\log\dfrac{2500}{10}=\mathbf{-54.9}$ dBm
+   *Tower 2 is only 2.5 km away, and even there the signal is far above −90. So the phone changes the tower long before 63 km, and this call is never lost because of a weak signal.*
+
+**(c) The effect of the margin**
+
+- **Large margin:** handoff too early, useless handoffs, more load on the MSC.
+- **Small margin:** not enough time, the call drops.
 :::
 ::: q 2.3. Users for 0.2 Erlang and GoS 0.2%
 Each user makes 0.2 Erlang. How many users for 5, 10, 20 and 100 channels?
 !hint Find A in the column 0.002 of the Erlang B table, then divide by 0.2. Always round down.
 !ar هات $A$ من الجدول حسب القنوات والـ GoS، واقسم على $A_u$، وقرب لتحت.
 ---
-1. GoS 0.2% is the column **0.002**
-2. Users $=\dfrac{A}{A_u}$, with $A_u=0.2$
-3. 5 channels: $A=0.9$, $\dfrac{0.9}{0.2}=4.5$, so $\mathbf4$
-4. 10 channels: $A=3.43$, $\dfrac{3.43}{0.2}=17.15$, so $\mathbf{17}$ (the sheet writes 16)
-5. 20 channels: $A=10.1$, $50.5$, so $\mathbf{50}$
-6. 100 channels: $A=77.4$, so $\mathbf{387}$
-7. 20 times more channels serve 97 times more users: large groups are more efficient.
+| Number | Symbol and name | When you use it |
+|---|---|---|
+| 0.2 Erlang | $A_u$, traffic of one user | you divide by it, at the end |
+| 0.2% | GoS, grade of service: part of the calls that is blocked | the **column** of the table |
+| 5, 10, 20, 100 | $C$, number of channels | the **row** of the table |
+| from the table | $A$, traffic that the channels can carry | you divide it by $A_u$ |
+
+**Find:** $N_{users}$ for each number of channels.
+
+**Main rule:** channels and a GoS are given, so $A$ comes from the Erlang B table and not from a formula.
+$$N_{users}=\frac A{A_u}$$
+---
+1. **Choose the column**
+   **Rule:** $\text{column}=\dfrac{\text{GoS}\,\%}{100}$
+   **Substitute:** $\dfrac{0.2}{100}=\mathbf{0.002}$
+   *The table writes the GoS as a number and not in percent. Be careful: the other 0.2 is the traffic of the user, and it has nothing to do with the column.*
+2. **5 channels**
+   **Rule:** $N_{users}=\dfrac A{A_u}$, row 5: $A=0.9$
+   **Substitute:** $\dfrac{0.9}{0.2}=4.5$, down to $\mathbf4$
+   *The channels carry 0.9 Erlang and each user takes 0.2 of it. Round down, because a fifth user makes the blocking worse than 0.2%.*
+3. **10 channels**
+   **Rule:** the same, row 10: $A=3.43$
+   **Substitute:** $\dfrac{3.43}{0.2}=17.15$, down to $\mathbf{17}$
+   *Twice the channels, but about 4 times the users. The sheet writes 16, but 17 users make 3.4 Erlang, which is still below 3.43.*
+4. **20 channels**
+   **Rule:** the same, row 20: $A=10.1$
+   **Substitute:** $\dfrac{10.1}{0.2}=50.5$, down to $\mathbf{50}$
+   *Only the row changes. The column and $A_u$ stay the same.*
+5. **100 channels**
+   **Rule:** the same, row 100: $A=77.4$
+   **Substitute:** $\dfrac{77.4}{0.2}=\mathbf{387}$
+   *It is a whole number already, so there is nothing to round.*
+6. **Compare**
+   **Rule:** $\text{users per channel}=\dfrac{N_{users}}C$
+   **Substitute:** $\dfrac45=\mathbf{0.8}$ with 5 channels, $\dfrac{387}{100}=\mathbf{3.87}$ with 100
+   *Each channel of a large group serves more users. This is trunking efficiency: 20 times more channels serve 97 times more users.*
 :::
 ::: q 2.4 (homework). Users for 0.5 Erlang and GoS 1%
 The same channels: 5, 10, 20, 100.
 !hint The same as 2.3 with the column 0.01 and a division by 0.5.
 !ar نفس 2.3 من عمود 0.01 والقسمة على 0.5.
 ---
-1. Column **0.01**, $A_u=0.5$
-2. 5 channels: $\dfrac{1.36}{0.5}=2.72$, so $\mathbf2$
-3. 10 channels: $\dfrac{4.46}{0.5}=8.92$, so $\mathbf8$
-4. 20 channels: $\dfrac{12.0}{0.5}=\mathbf{24}$
-5. 100 channels: $\dfrac{84.1}{0.5}=168.2$, so $\mathbf{168}$
+| Number | Symbol and name | When you use it |
+|---|---|---|
+| 0.5 Erlang | $A_u$, traffic of one user | you divide by it |
+| 1% | GoS, part of the calls that is blocked | the **column** of the table |
+| 5, 10, 20, 100 | $C$, number of channels | the **row** of the table |
+| from the table | $A$, traffic that the channels can carry | you divide it by $A_u$ |
+
+**Find:** $N_{users}$ for each number of channels.
+
+**Main rule:** the same as 2.3. Only the column and $A_u$ are new.
+$$N_{users}=\frac A{A_u}$$
+---
+1. **Choose the column**
+   **Rule:** $\text{column}=\dfrac{\text{GoS}\,\%}{100}$
+   **Substitute:** $\dfrac1{100}=\mathbf{0.01}$
+   *1% is a worse service than 0.2%. More calls may be blocked, so the same channels carry more traffic.*
+2. **5 channels**
+   **Rule:** $N_{users}=\dfrac A{A_u}$, row 5: $A=1.36$
+   **Substitute:** $\dfrac{1.36}{0.5}=2.72$, down to $\mathbf2$
+   *Down even at 2.72, because a third user breaks the GoS.*
+3. **10 channels**
+   **Rule:** the same, row 10: $A=4.46$
+   **Substitute:** $\dfrac{4.46}{0.5}=8.92$, down to $\mathbf8$
+   *9 users make 4.5 Erlang, a little more than the 4.46 that 10 channels carry. So 9 is not allowed.*
+4. **20 channels**
+   **Rule:** the same, row 20: $A=12.0$
+   **Substitute:** $\dfrac{12.0}{0.5}=\mathbf{24}$
+   *Only the row changes.*
+5. **100 channels**
+   **Rule:** the same, row 100: $A=84.1$
+   **Substitute:** $\dfrac{84.1}{0.5}=168.2$, down to $\mathbf{168}$
+   *Fewer users than the 387 of 2.3, although the GoS is easier, because each user talks 2.5 times more.*
 :::
 ::: q 2.5. Three operators, 1 million people, GoS 0.5%, $A_u=0.1$
 Each user makes 2 calls per hour of 3 minutes. A: 350 cells with 24 channels. B: 90 cells with 40. C: 35 cells with 70. Subscribers and market share of each?
 !hint For each operator: table, users of one cell, times the number of cells. At the end divide by the population.
 !ar 3 شركات: لكل شركة احسب مستخدمين الخلية ثم × عدد الخلايا، وبعدين اجمع واقسم على عدد السكان.
 ---
-1. Traffic of one user: $A_u=2\cdot\dfrac3{60}=\mathbf{0.1}$ Erlang
-2. GoS 0.5% is the column **0.005**
-3. A: 24 channels give $A=14.2$, so $\dfrac{14.2}{0.1}=142$ users per cell, $142(350)=\mathbf{49\,700}$
-4. B: 40 channels give $27.3$, 273 per cell, $273(90)=\mathbf{24\,570}$
-5. C: 70 channels give $53.7$, 537 per cell, $537(35)=\mathbf{18\,795}$
-6. Shares of one million: A **4.97%**, B **2.46%**, C **1.88%**
-7. Together: $\mathbf{93\,065}$ users, $\mathbf{9.31\%}$
+| Number | Symbol and name | When you use it |
+|---|---|---|
+| 2 calls per hour | $\lambda$, request rate of one user | traffic of one user, $A_u$ |
+| 3 minutes | $H$, holding time: length of a call | traffic of one user, **in hours** |
+| 0.5% | GoS, part of the calls that is blocked | the **column** of the table |
+| 24, 40, 70 | $C$, channels of **one cell** | the **row** of the table |
+| 350, 90, 35 | number of cells of the operator | × after the users of one cell |
+| 1 million | population | only for the market share, at the end |
+
+**Find:** the subscribers and the market share of A, B and C.
+
+**Main rule:** the table works for one cell. So find the users of one cell, then multiply by the cells.
+$$A_u=\lambda H\qquad U_{cell}=\frac A{A_u}\qquad U_{total}=U_{cell}\times\text{cells}$$
+---
+1. **Traffic of one user**
+   **Rule:** $A_u=\lambda\,H$
+   **Substitute:** $A_u=2\left(\dfrac3{60}\right)=\mathbf{0.1}$ Erlang
+   *Erlang is hours of talking in one hour, so 3 minutes must become 3/60 of an hour. The users are the same for all operators, so do this once.*
+2. **Choose the column**
+   **Rule:** $\text{column}=\dfrac{\text{GoS}\,\%}{100}$
+   **Substitute:** $\dfrac{0.5}{100}=\mathbf{0.005}$
+   *All three operators have the same GoS, so the column is the same too.*
+3. **A: users of one cell**
+   **Rule:** $U_{cell}=\dfrac A{A_u}$, row 24: $A=14.2$
+   **Substitute:** $U_{cell}=\dfrac{14.2}{0.1}=\mathbf{142}$ users
+   *Read the row of one cell (24) and not all the channels of the operator. A user can only use the channels of the cell where he is.*
+4. **A: all users**
+   **Rule:** $U_{total}=U_{cell}\times\text{cells}$
+   **Substitute:** $U_A=142(350)=\mathbf{49\,700}$ users
+   *The 350 cells are equal. Multiply after the users of a cell are a whole number.*
+5. **B: the same two steps**
+   **Rule:** row 40: $A=27.3$, then × 90 cells
+   **Substitute:** $\dfrac{27.3}{0.1}=273$, and $U_B=273(90)=\mathbf{24\,570}$ users
+   *B has more channels in a cell, but far fewer cells.*
+6. **C: the same two steps**
+   **Rule:** row 70: $A=53.7$, then × 35 cells
+   **Substitute:** $\dfrac{53.7}{0.1}=537$, and $U_C=537(35)=\mathbf{18\,795}$ users
+   *C has the best cells, 537 users in each, but only 35 of them.*
+7. **Market share of each**
+   **Rule:** $\text{share}=\dfrac{U_{total}}{\text{population}}$
+   **Substitute:** A $=\dfrac{49\,700}{1\,000\,000}=\mathbf{4.97}$%, B **2.46%**, C **1.88%**
+   *The share is a part of all the people, and not of the users of the three operators.*
+8. **Together**
+   **Rule:** $U=U_A+U_B+U_C$
+   **Substitute:** $49\,700+24\,570+18\,795=\mathbf{93\,065}$ users, which is **9.31%**
+   *Add the users first and divide once. If you add the rounded shares, a small error stays.*
 
 The sheet writes 39 700 for A. $142\times350=49\,700$, so its total 83 065 and 8.3% are wrong too.
 :::
@@ -4727,23 +4904,111 @@ One million people, 2 calls per hour of 3 minutes.
 !hint The same as 2.5 with the column 0.002.
 !ar نفس 2.5 بأرقام تانية.
 ---
-1. $A_u=0.1$ Erlang, column **0.002**
-2. A: $\dfrac{25.7}{0.1}=257$ per cell, $257(300)=\mathbf{77\,100}$, 7.71%
-3. B: $\dfrac{51.0}{0.1}=510$ per cell, $510(80)=\mathbf{40\,800}$, 4.08%
-4. C: $\dfrac{77.4}{0.1}=774$ per cell, $774(40)=\mathbf{30\,960}$, 3.1%
-5. Together: $\mathbf{148\,860}$ users, $\mathbf{14.9\%}$
+| Number | Symbol and name | When you use it |
+|---|---|---|
+| 2 calls per hour | $\lambda$, request rate of one user | traffic of one user, $A_u$ |
+| 3 minutes | $H$, holding time | traffic of one user, **in hours** |
+| 0.2% | GoS, part of the calls that is blocked | the **column** of the table |
+| 40, 70, 100 | $C$, channels of **one cell** | the **row** of the table |
+| 300, 80, 40 | number of cells of the operator | × after the users of one cell |
+| 1 million | population | only for the market share |
+
+**Find:** the subscribers and the market share of A, B and C.
+
+**Main rule:** the same as 2.5: one cell first, then all cells, then the share.
+$$A_u=\lambda H\qquad U_{cell}=\frac A{A_u}\qquad U_{total}=U_{cell}\times\text{cells}$$
+---
+1. **Traffic of one user**
+   **Rule:** $A_u=\lambda\,H$
+   **Substitute:** $A_u=2\left(\dfrac3{60}\right)=\mathbf{0.1}$ Erlang
+   *Minutes become hours, because Erlang is hours of talking in one hour.*
+2. **Choose the column**
+   **Rule:** $\text{column}=\dfrac{\text{GoS}\,\%}{100}$
+   **Substitute:** $\dfrac{0.2}{100}=\mathbf{0.002}$
+   *A better service than 2.5, so the same channels carry less traffic here: 40 channels give 25.7 and not 27.3.*
+3. **A: users of one cell, then all**
+   **Rule:** row 40: $A=25.7$, ÷ $A_u$, then × 300 cells
+   **Substitute:** $\dfrac{25.7}{0.1}=257$, and $U_A=257(300)=\mathbf{77\,100}$ users
+   *The table gives one cell only. The cells come after it.*
+4. **B: the same**
+   **Rule:** row 70: $A=51.0$, ÷ $A_u$, then × 80 cells
+   **Substitute:** $\dfrac{51.0}{0.1}=510$, and $U_B=510(80)=\mathbf{40\,800}$ users
+   *The row changes because the cell of B has 70 channels.*
+5. **C: the same**
+   **Rule:** row 100: $A=77.4$, ÷ $A_u$, then × 40 cells
+   **Substitute:** $\dfrac{77.4}{0.1}=774$, and $U_C=774(40)=\mathbf{30\,960}$ users
+   *Dividing by 0.1 is the same as × 10, so you can check it quickly.*
+6. **Market share of each**
+   **Rule:** $\text{share}=\dfrac{U_{total}}{\text{population}}$
+   **Substitute:** A $=\dfrac{77\,100}{1\,000\,000}=\mathbf{7.71}$%, B **4.08%**, C **3.1%**
+   *Divide by all the people.*
+7. **Together**
+   **Rule:** $U=U_A+U_B+U_C$
+   **Substitute:** $77\,100+40\,800+30\,960=\mathbf{148\,860}$ users, which is **14.9%**
+   *Add the users first, then divide once.*
 :::
 ::: q 2.7. City of 1500 km², N = 12, R = 5 km, 25 MHz, 200 kHz, GoS 0.2%, $A_u=0.5$
 (a) clusters (b) channels per cell (c) traffic of a cell (d) total traffic (e) users (f) mobiles per channel.
 !hint The chain is: cell, cluster, number of clusters, channels per cell, Erlang B table, total traffic, users.
 !ar مدينة كاملة: مساحة الخلية ← الـ cluster ← القنوات في الخلية ← $A$ من الجدول ← الإجمالي ← المستخدمين.
 ---
-1. (a) Cell: $2.5981(25)=64.95$ km². Cluster: $12(64.95)=779.4$ km². $\dfrac{1500}{779.4}=1.92$, up to $\mathbf2$ clusters
-2. (b) $S=\dfrac{25}{0.2}=125$ channels, $\dfrac{125}{12}=10.4$, down to $\mathbf{10}$ per cell
-3. (c) Table, 10 channels, column 0.002: $A=\mathbf{3.43}$ Erlang
-4. (d) There are $12(2)=24$ cells: $3.43(24)=\mathbf{82.3}$ Erlang
-5. (e) $\dfrac{82.3}{0.5}=164.6$, down to $\mathbf{164}$ users
-6. (f) $\dfrac{164}{125}=\mathbf{1.3}$ mobiles per channel
+| Number | Symbol and name | When you use it |
+|---|---|---|
+| 1500 km² | $A_{total}$, area of the city | to find the number of clusters |
+| 12 | $N$, cluster size | area of a cluster, channels of a cell, number of cells |
+| 5 km | $R$, cell radius | only for the area of a cell |
+| 25 MHz | $B$, the band. The sheet takes it for one direction | to count the channels |
+| 200 kHz | $B_{ch}$, width of one channel | to count the channels |
+| 0.2% | GoS, part of the calls that is blocked | the **column** of the table |
+| 0.5 Erlang | $A_u$, traffic of one user | to change the traffic into users |
+
+**Find:** $M$, $K$, $A$ of a cell, $A_{sys}$ of the city, $U$ and the mobiles per channel.
+
+**Main rule:** three short questions in a row: areas give the number of cells, the band gives the channels of a cell, and the table gives the traffic.
+$$M=\frac{A_{total}}{N\,A_{cell}}\qquad K=\frac{B/B_{ch}}N\qquad A_{sys}=A\,N\,M$$
+---
+1. **(a) Area of a cell**
+   **Rule:** $A_{cell}=2.5981R^2$
+   **Substitute:** $A_{cell}=2.5981(5)^2=\mathbf{64.95}$ km²
+   *The cell is a hexagon. You need its size to know how many cells the city has.*
+2. **Area of a cluster**
+   **Rule:** $A_{cluster}=N\,A_{cell}$
+   **Substitute:** $A_{cluster}=12(64.95)=\mathbf{779.4}$ km²
+   *The question asks for clusters, so the piece that you count is 12 cells.*
+3. **Number of clusters**
+   **Rule:** $M=\dfrac{A_{total}}{A_{cluster}}$
+   **Substitute:** $M=\dfrac{1500}{779.4}=1.92$, up to $\mathbf2$
+   *Round up, because the whole city must be covered.*
+4. **(b) All channels**
+   **Rule:** $S=\dfrac B{B_{ch}}$
+   **Substitute:** $S=\dfrac{25}{0.2}=\mathbf{125}$ channels
+   *Now the channel part starts. 200 kHz = 0.2 MHz, so both have the same unit.*
+5. **Channels of a cell**
+   **Rule:** $K=\dfrac SN$
+   **Substitute:** $K=\dfrac{125}{12}=10.4$, down to $\mathbf{10}$
+   *The Erlang table needs the channels of one cell. Round down, there is no part of a channel.*
+6. **(c) Traffic of a cell**
+   **Rule:** $A$ from the table: row $C=K$, column GoS
+   **Substitute:** row 10, column 0.002: $A=\mathbf{3.43}$ Erlang
+   *This is the most traffic that 10 channels carry when only 2 calls of 1000 are blocked.*
+7. **(d) Number of cells**
+   **Rule:** $\text{cells}=N\,M$
+   **Substitute:** $12(2)=\mathbf{24}$ cells
+   *A = 3.43 is for one cell, so you must know how many cells there are. Two clusters are 24 cells and not 2.*
+8. **Total traffic**
+   **Rule:** $A_{sys}=A\times\text{cells}$
+   **Substitute:** $A_{sys}=3.43(24)=\mathbf{82.3}$ Erlang
+   *Every cell has its own 10 channels and carries the same traffic.*
+9. **(e) Users**
+   **Rule:** $U=\dfrac{A_{sys}}{A_u}$
+   **Substitute:** $U=\dfrac{82.3}{0.5}=164.6$, down to $\mathbf{164}$ users
+   *All the traffic over the traffic of one user. Round down, because one more user breaks the GoS.*
+10. **(f) Mobiles per channel**
+   **Rule:** $\dfrac US$
+   **Substitute:** $\dfrac{164}{125}=\mathbf{1.3}$ mobiles per channel
+   *The 164 users are of the whole city, so divide by all the channels (125) and not by the 10 of one cell.*
+
+**Another way to round:** users of one cell first, $3.43/0.5=6.86$, down to 6, then $6(24)=144$. The question asks for the total traffic before the users, so 164 follows its order.
 :::
 ::: watch The sheet solves 2.7 with 7 cells
 The question says 12-cell reuse, but the sheet divides by **7**: 17 channels, then reads the 20-channel row (10.1 Erlang), 141 Erlang and 282 users. It also divides by the 17 channels of one cell for the last part (16 mobiles). The method is right, the numbers are not.
@@ -4753,14 +5018,48 @@ The question says 12-cell reuse, but the sheet divides by **7**: 17 channels, th
 !hint The same chain as 2.7. 31 channels is not in the small table. It is in the larger table of the lecture.
 !ar نفس 2.7 بـ band أكبر. لو عدد القنوات مش في الجدول استخدم حاسبة Erlang في الموقع.
 ---
-1. (a) 2 clusters of 12 cells: $\mathbf{24}$ cells
-2. $S=\dfrac{75}{0.2}=375$, $\dfrac{375}{12}=31.25$, down to $\mathbf{31}$ channels per cell
-3. (b) 31 channels at 0.005: $A=\mathbf{19.85}$ Erlang
-4. Total: $19.85(24)=\mathbf{476.4}$ Erlang
-5. (c) $\dfrac{476.4}{0.4}=\mathbf{1191}$ users
-6. (d) $\dfrac{1191}{375}=\mathbf{3.2}$ mobiles per channel
-:::
+| Number | Symbol and name | When you use it |
+|---|---|---|
+| the same city | 1500 km², N = 12, R = 5 km | $M=2$ clusters, already found in 2.7 |
+| 75 MHz | $B$, the band, 3 times larger | to count the channels |
+| 200 kHz | $B_{ch}$, width of one channel, as in 2.7 | to count the channels |
+| 0.5% | GoS, part of the calls that is blocked | the **column** of the table |
+| 0.4 Erlang | $A_u$, traffic of one user | to change the traffic into users |
 
+**Find:** the cells, $K$, $A$ of a cell, $A_{sys}$, $U$ and the mobiles per channel.
+
+**Main rule:** the same chain as 2.7. The areas did not change, so start from the cells.
+$$K=\frac{B/B_{ch}}N\qquad A_{sys}=A\,N\,M\qquad U=\frac{A_{sys}}{A_u}$$
+---
+1. **(a) Number of cells**
+   **Rule:** $\text{cells}=N\,M$
+   **Substitute:** $12(2)=\mathbf{24}$ cells
+   *The city, N and R are the same as in 2.7, so there are again 2 clusters. Write that you take it from there.*
+2. **All channels**
+   **Rule:** $S=\dfrac B{B_{ch}}$
+   **Substitute:** $S=\dfrac{75}{0.2}=\mathbf{375}$ channels
+   *The band is new, so the channels are new. Both in MHz.*
+3. **Channels of a cell**
+   **Rule:** $K=\dfrac SN$
+   **Substitute:** $K=\dfrac{375}{12}=31.25$, down to $\mathbf{31}$
+   *The 12 cells of a cluster share the 375 channels, and the table needs the channels of one cell.*
+4. **(b) Traffic of a cell**
+   **Rule:** $A$ from the table: row $C=K$, column GoS
+   **Substitute:** row 31, column 0.005: $A=\mathbf{19.85}$ Erlang
+   *31 is not in the small table. Use the larger table of the lecture, or the Erlang calculator of this site.*
+5. **Total traffic**
+   **Rule:** $A_{sys}=A\times\text{cells}$
+   **Substitute:** $A_{sys}=19.85(24)=\mathbf{476.4}$ Erlang
+   *24 equal cells. The band is 3 times larger than in 2.7, but the traffic is almost 6 times larger: large groups work better, and the GoS is easier.*
+6. **(c) Users**
+   **Rule:** $U=\dfrac{A_{sys}}{A_u}$
+   **Substitute:** $U=\dfrac{476.4}{0.4}=\mathbf{1191}$ users
+   *All the traffic over the traffic of one user.*
+7. **(d) Mobiles per channel**
+   **Rule:** $\dfrac US$
+   **Substitute:** $\dfrac{1191}{375}=\mathbf{3.2}$ mobiles per channel
+   *The users are of the whole city, so divide by all the channels. In 2.7 it was 1.3, so each channel is used better here.*
+:::
 === sheet3 | sheets | Sheet 3 | Path loss models | Problem set 3 solution, recalculated, homework included
 The units decide the marks here: **MHz and km** in the loss formulas, **metres** for the antenna heights. Write the loss in dB, then the received power.
 !ar شيت الـ path loss. أهم حاجة الوحدات: MHz و km و m.
