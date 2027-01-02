@@ -915,142 +915,221 @@ Q: Which is an assumption of Erlang B? [[أنهي واحد من فروض Erlang 
 
 === lec2 | lectures | Chapter 2 | Propagation, path loss, access and generations | Chapter 2, the propagation lecture and Sheet 3
 ## Why the signal gets weak
-!ar الإشارة بتضعف لـ 3 أسباب: **المسافة** (free space)، و**العوايق الكبيرة** زي المباني (large-scale أو shadowing)، و**النسخ الكتير** اللي بتوصل في أوقات مختلفة (small-scale أو multipath).
-!ar **الآليات:** Reflection من حاجة كبيرة جدا. Diffraction لف حوالين حافة. Scattering من حاجة صغيرة زي عمود نور. Refraction دخول وسط تاني.
-| Impairment | Scale | Cause |
+!ar **ليه الإشارة بتضعف في الطريق**
+### 1. Three reasons together [[تلات أسباب مع بعض]]
+Between the tower and your phone the signal loses power for three reasons. They act together, but each one changes at its own speed. [[من البرج لحد موبايلك الإشارة بتخسر قدرة لتلات أسباب. بيحصلوا مع بعض، بس كل واحد بيتغير بسرعة مختلفة.]]
+
+| Reason [[السبب]] | How it changes [[بيتغير إزاي]] | Cause [[السبب]] |
 |---|---|---|
-| **Free space loss** | smooth, predictable | energy spreads with distance (inverse square) |
-| **Large-scale fading** (shadowing) | slow | big obstacles: buildings, hills, trees |
-| **Small-scale fading** (multipath, Doppler) | very fast, within half a wavelength | copies of the signal arrive at different times and add or cancel |
-
-!fig fading | Received power against log distance: a line, plus slow shadowing, plus fast multipath.
-
-| Mechanism | Happens when the object is |
-|---|---|
-| **Reflection** | very **large** compared with the wavelength |
-| **Diffraction** | a sharp **edge**: the wave bends around it |
-| **Scattering** | **small**, about a wavelength or less (lamp posts, signs) |
-| **Refraction** | another **material**: the wave changes direction inside it |
-
-::: easy Three rhythms in one line
-Look at the drawing: the straight line is distance, the slow waves are buildings, the fast shaking is multipath. Distance changes over kilometres, shadowing over tens of metres, multipath over half a wavelength, that is about 15 cm at 1 GHz.
-!ar بص على الرسمة: الخط المستقيم هو المسافة، والموج البطيء هو المباني، والرعشة السريعة هي الـ multipath. المسافة بتغير الإشارة على كيلومترات، والمباني على أمتار، والـ multipath على نص طول موجة (حوالي 15 سم عند 1 GHz).
+| **Free space loss** [[فقد الفراغ الحر]] | smooth, you can calculate it exactly [[ناعم، وتقدر تحسبه بالظبط]] | the energy spreads with distance [[الطاقة بتتوزع كل ما المسافة تزيد]] |
+| **Large-scale fading**, also called shadowing [[الخفوت الكبير، أو الظل (shadowing)]] | slow and random [[بطيء وعشوائي]] | big obstacles: buildings, hills, trees [[عوائق كبيرة: مباني وتلال وشجر]] |
+| **Small-scale fading**, from multipath and Doppler [[الخفوت الصغير، من تعدد المسارات و Doppler]] | very fast and random [[سريع جدا وعشوائي]] | copies of the signal arrive together and add or cancel [[نسخ من الإشارة بتوصل مع بعض، فتجمع أو تلغي بعض]] |
+### 2. The words you need [[الكلمات اللي هتحتاجها]]
+::: sym
+Fading | The received signal gets stronger and weaker | الخفوت: الإشارة المستقبَلة تقوى وتضعف
+Multipath | The signal arrives on many paths, from walls, cars and the ground | تعدد المسارات: الإشارة بتوصل من طرق كتير، من الحيطان والعربيات والأرض
+LOS | Line of sight: the two antennas see each other | خط النظر: الهوائيين شايفين بعض
+ISI | Inter-symbol interference: one symbol runs into the next one | تداخل الرموز: رمز بيدخل على الرمز اللي بعده
+$\lambda$ | Wavelength: the length of one wave, in metres. The letter is lambda | الطول الموجي: طول الموجة الواحدة بالمتر. الحرف اسمه لامدا
 :::
+### 3. Each reason in simple words [[كل سبب بكلام بسيط]]
+!fig fading | The straight line is distance, the slow waves are buildings, the fast shaking is multipath.
+!ar الخط المستقيم هو المسافة، والموج البطيء هو المباني، والرعشة السريعة هي تعدد المسارات.
+
+1. **Free space loss.** The energy spreads over a larger and larger ball. At double the distance the surface of the ball is 4 times larger, so you catch a quarter of the power. That is 6 dB less. [[**فقد الفراغ الحر:** الطاقة بتتوزع على كورة بتكبر. لو المسافة بقت الضعف، سطح الكورة يبقى 4 أضعاف، فبتاخد ربع القدرة، يعني أقل بـ 6 dB.]]
+2. **Large-scale fading.** A building stands in the way. When you walk behind it, the power falls by 10 or 20 dB, and it comes back when you leave the shadow. It changes over tens of metres. [[**الخفوت الكبير:** مبنى واقف في الطريق. لما تمشي وراه القدرة تنزل 10 أو 20 dB، وترجع لما تخرج من ضله. بيتغير على عشرات الأمتار.]]
+3. **Small-scale fading.** Each path has another length, so the waves arrive with different phases. Two waves in step add. Two opposite waves cancel, and the signal nearly disappears. [[**الخفوت الصغير:** كل مسار طوله مختلف، فالموجات بتوصل بأطوار (phases) مختلفة. لو اتنين ماشيين مع بعض يجمعوا، ولو عكس بعض يلغوا بعض والإشارة تكاد تختفي.]]
+
+Small-scale fading is so fast because half a wavelength changes everything. At 1 GHz that is only 15 cm. [[الخفوت الصغير سريع لأن نص طول موجة بيغير كل حاجة. عند 1 GHz ده 15 سم بس.]]
+
+**Two results of multipath** [[**نتيجتين لتعدد المسارات**]]
+
+- The copies arrive at different times, so one symbol runs into the next: **ISI**. [[النسخ بتوصل في أوقات مختلفة، فالرمز يدخل على اللي بعده: **ISI**.]]
+- When you move, every path changes its frequency a little: the **Doppler** effect. [[لما تتحرك، كل مسار تردده يتغير شوية: تأثير **Doppler**.]]
+### 4. What makes the paths [[إيه اللي بيعمل المسارات]]
+Compare the object with the wavelength. [[قارن حجم الجسم بالطول الموجي.]]
+
+| Mechanism [[الآلية]] | The object is [[الجسم]] | Example [[مثال]] |
+|---|---|---|
+| **Reflection** [[انعكاس]] | much **larger** than the wavelength [[أكبر بكتير من الطول الموجي]] | wall, ground [[حيطة أو أرض]] |
+| **Diffraction** [[حيود]] | a sharp **edge**: the wave bends into the shadow [[حافة حادة: الموجة بتلف وتدخل الضل]] | edge of a roof [[حافة سطح مبنى]] |
+| **Scattering** [[تشتت]] | **small**, about a wavelength or less: the wave goes in all directions [[صغير، قد الطول الموجي أو أقل: الموجة تروح في كل اتجاه]] | lamp post, street sign, leaves [[عمود نور أو يافطة أو ورق شجر]] |
+| **Refraction** [[انكسار]] | another **material**: the wave changes direction inside it [[مادة تانية: الموجة تغير اتجاهها جواها]] | glass, brick [[إزاز أو طوب]] |
+
+A metal wall (a perfect conductor) reflects everything. Glass and brick (dielectrics) reflect a part and let the rest in. [[الحيطة المعدن (موصل مثالي) بتعكس كل حاجة. والإزاز والطوب (مواد عازلة، dielectrics) بيعكسوا جزء ويدخلوا الباقي.]]
+
+The higher the frequency, the more the wave behaves like light. Then even a wall, a truck or a tree can block it. [[كل ما التردد يعلى، الموجة تتصرف زي النور أكتر. ساعتها حيطة أو عربية نقل أو شجرة ممكن تمنعها.]]
+!end
 ::: mcq
-Q: Lamp posts and street signs cause...
-- reflection
-- diffraction
-* scattering
-- refraction
-> Small objects.
-Q: Shadowing is also called...
-* large-scale fading
-- small-scale fading
+Q: Lamp posts and street signs cause... [[عواميد النور واليفط بتعمل...]]
+- reflection [[انعكاس]]
+- diffraction [[حيود]]
+* scattering [[تشتت]]
+- refraction [[انكسار]]
+> Small objects. [[أجسام صغيرة.]]
+Q: Shadowing is also called... [[الـ shadowing (الظل) اسمه كمان...]]
+* large-scale fading [[الخفوت الكبير]]
+- small-scale fading [[الخفوت الصغير]]
 - Doppler
-- diffraction
-> Caused by large obstacles.
-Q: The wave bends around the edge of a roof. This is...
-- reflection
-* diffraction
-- scattering
-- refraction
-> A sharp edge.
+- diffraction [[حيود]]
+> Caused by large obstacles. [[بيحصل من العوائق الكبيرة.]]
+Q: The wave bends around the edge of a roof. This is... [[الموجة لفت حوالين حافة سطح. ده اسمه...]]
+- reflection [[انعكاس]]
+* diffraction [[حيود]]
+- scattering [[تشتت]]
+- refraction [[انكسار]]
+> A sharp edge. [[حافة حادة.]]
 :::
 
 ## Which propagation for which system
-!ar الموبايل غالبا مش شايف البرج (مش line of sight). الـ satellite والـ microwave شايفين بعض.
-!ar **Doppler:** لو بتتحرك التردد بيتغير بـ $f_d=\frac v\lambda\cos\theta$.
-!ar **الحل للـ fading:** diversity (ابعت أو استقبل أكتر من نسخة) و equalisation.
-!ar **ليه الـ uplink على التردد الأقل؟** عشان الـ loss أقل، فبطارية الموبايل تعيش أكتر.
-**Line of sight**: satellite and microwave links. **Ground wave** follows the earth (low frequencies). **Sky wave** is reflected by the ionosphere. A cellular link is mostly **not** line of sight.
-**Doppler shift**: when the mobile moves, the received frequency changes by $f_d=\dfrac v\lambda\cos\theta$.
-**Fading cures**: **diversity** (send or receive the same signal at another time, on another frequency or with another antenna) and **equalisation** (undo the multipath distortion).
-::: tip Why is the uplink on the lower frequency?
-Lower frequency means less path loss, so the phone needs less power. The base station has mains electricity, so it takes the harder direction.
-:::
+!ar **أنهي طريقة انتشار لأنهي نظام**
+### 1. Three ways a radio wave travels [[تلات طرق تمشي بيها الموجة]]
+| Way [[الطريقة]] | Path and frequency [[المسار والتردد]] | Example [[مثال]] |
+|---|---|---|
+| **Ground wave** [[موجة أرضية]] | follows the earth, below 2 MHz [[ماشية مع سطح الأرض، تحت 2 MHz]] | AM radio [[راديو AM]] |
+| **Sky wave** [[موجة سماوية]] | turned back by the ionosphere, 2 to 30 MHz [[بترتد من طبقة الأيونوسفير، من 2 لـ 30 MHz]] | short wave radio [[الموجة القصيرة]] |
+| **Line of sight** [[خط النظر]] | straight, above 30 MHz [[خط مستقيم، فوق 30 MHz]] | satellite, microwave, mobile [[قمر صناعي و microwave ومحمول]] |
 
+Mobile frequencies are in the third group. But in a city the phone seldom sees the tower, so it lives from reflected and diffracted waves. A cellular link is mostly **not** line of sight. [[ترددات المحمول في المجموعة التالتة. بس في المدينة الموبايل نادرا ما يشوف البرج، فعايش على الموجات اللي انعكست أو لفت حوالين الحواف. يعني وصلة المحمول غالبا **مش** خط نظر.]]
+### 2. Doppler: you move, the frequency changes [[Doppler: تتحرك، التردد يتغير]]
+::: sym
+$f_d$ | Doppler shift: the change of the received frequency | إزاحة Doppler: التغير في التردد المستقبَل | Hz
+$v$ | Speed of the phone | سرعة الموبايل | m/s
+$\lambda$ | Wavelength | الطول الموجي | m
+$f$ | Frequency of the carrier | تردد الحامل | Hz
+$c$ | Speed of light, $3\times10^8$ | سرعة الضوء | m/s
+$\theta$ | Angle between your direction and the wave. The letter is theta | الزاوية بين اتجاهك واتجاه الموجة. الحرف اسمه ثيتا | degrees
+:::
+1. Find the wavelength: $\lambda=\dfrac cf$ [[هات الطول الموجي.]]
+2. Put it in the law: $f_d=\dfrac v\lambda\cos\theta$ [[عوض في القانون.]]
+
+- You drive **towards** the tower: you meet more waves each second, so the frequency looks higher. [[سايق **ناحية** البرج: بتقابل موجات أكتر في الثانية، فالتردد يبان أعلى.]]
+- You drive **away**: it looks lower. [[سايق **بعيد** عنه: التردد يبان أقل.]]
+- You drive at **90°** to the wave: $\cos90°=0$, nothing changes. [[ماشي **عمودي** على الموجة: مفيش تغيير.]]
+- The largest shift is when you drive straight to the tower: $\cos0=1$, so $f_d=v/\lambda$. [[أكبر إزاحة لما تسوق على البرج على طول.]]
+### 3. How we live with fading [[بنتعامل مع الخفوت إزاي]]
+1. **Diversity**: use two copies that do not fade together, and take the better one or add them. Time diversity sends again later, frequency diversity uses another frequency, space diversity uses two antennas. [[**التنويع (diversity):** نستخدم نسختين مش بيضعفوا مع بعض، وناخد الأحسن أو نجمعهم. تنويع في الزمن: نبعت تاني بعد شوية. في التردد: تردد تاني. في المكان: هوائيين.]]
+2. **Equalisation**: the receiver learns what the channel does to known bits (the training sequence), then does the opposite to the data. It removes the ISI. [[**المعادلة (equalisation):** المستقبِل يشوف القناة عملت إيه في bits معروفة (training sequence)، وبعدين يعمل عكسه في البيانات. ده بيشيل الـ ISI.]]
+3. **Channel coding** corrects the errors that are left. [[**تشفير القناة (channel coding):** بيصلح الأخطاء الباقية.]]
+### 4. Why the phone gets the lower frequency [[ليه الموبايل بياخد التردد الأقل]]
+Uplink is from the phone to the tower. Downlink is from the tower to the phone. [[الـ uplink (الوصلة الصاعدة) من الموبايل للبرج. والـ downlink (الوصلة النازلة) من البرج للموبايل.]]
+
+A lower frequency loses less power on the way, so the phone needs less power and the battery lives longer. The tower has mains electricity, so it takes the higher frequency. [[التردد الأقل بيخسر قدرة أقل في الطريق، فالموبايل يبعت بقدرة أقل والبطارية تعيش أكتر. البرج متوصل بالكهربا، فبياخد التردد الأعلى.]]
+!end
 ::: q Try it: Doppler shift
-A car at 90 km/h drives straight towards a 900 MHz base station. How much does the frequency change?
+A car at 90 km/h drives straight towards a 900 MHz base station. How much does the frequency change? [[عربية بسرعة 90 km/h ماشية على طول ناحية برج بيبعت على 900 MHz. التردد يتغير قد إيه؟]]
 !hint Speed in m/s, and the wavelength is c/f.
-!ar السرعة بالـ m/s، وطول الموجة $\lambda=c/f$.
+!ar السرعة بالـ m/s، والطول الموجي $\lambda=c/f$.
 ---
-1. $v=90/3.6=25$ m/s
-2. $\lambda=\dfrac{3\times10^8}{900\times10^6}=0.333$ m
-3. $\theta=0$: $f_d=25/0.333=\mathbf{75}$ Hz higher. Driving away: 75 Hz lower.
+1. $v=90/3.6=25$ m/s [[حوّل السرعة لـ m/s.]]
+2. $\lambda=\dfrac{3\times10^8}{900\times10^6}=0.333$ m [[الطول الموجي.]]
+3. $\theta=0$: $f_d=25/0.333=\mathbf{75}$ Hz higher. Driving away: 75 Hz lower. [[الزاوية صفر: التردد يزيد 75 Hz. ولو ماشي بعيد يقل 75 Hz.]]
 :::
 ::: mcq
-Q: You receive the same signal with two antennas and take the better one. This is...
-- equalisation
-* diversity
-- coding
+Q: You receive the same signal with two antennas and take the better one. This is... [[استقبلت نفس الإشارة بهوائيين وخدت الأحسن. ده اسمه...]]
+- equalisation [[معادلة]]
+* diversity [[تنويع]]
+- coding [[تشفير]]
 - Doppler
-> Two copies rarely fade at the same moment.
-Q: The phone uses the lower band because...
-* it loses less power on the way
-- it is cheaper to print
-- the tower cannot hear high frequencies
-- it is faster
-> Less loss means less transmit power and a longer battery life.
-Q: The Doppler shift is zero when the mobile moves...
-- towards the tower
-- away from the tower
-* at 90° to the direction of the wave
-- very fast
+> Two copies rarely fade at the same moment. [[النسختين نادرا ما يضعفوا في نفس اللحظة.]]
+Q: The phone uses the lower band because... [[الموبايل بيستخدم النطاق الأقل لأن...]]
+* it loses less power on the way [[بيخسر قدرة أقل في الطريق]]
+- it is cheaper to print [[أرخص في الطباعة]]
+- the tower cannot hear high frequencies [[البرج مش بيسمع الترددات العالية]]
+- it is faster [[أسرع]]
+> Less loss means less transmit power and a longer battery life. [[فقد أقل يعني قدرة إرسال أقل وبطارية تعيش أكتر.]]
+Q: The Doppler shift is zero when the mobile moves... [[إزاحة Doppler بتبقى صفر لما الموبايل يتحرك...]]
+- towards the tower [[ناحية البرج]]
+- away from the tower [[بعيد عن البرج]]
+* at 90° to the direction of the wave [[عمودي على اتجاه الموجة]]
+- very fast [[بسرعة كبيرة]]
 > $\cos90°=0$.
 :::
 
 ## Free space model (line of sight)
-!ar **Free space:** يعني البرج شايفك ومفيش عوايق.
-!ar الأسهل بالـ dB: احسب $FSPL$ (التردد بالـ MHz والمسافة بالـ km)، وبعدين $P_r=P_t+G_t+G_r-FSPL$.
-!ar **اختصار:** المسافة ×2 = 6 dB أقل. المسافة ×10 = 20 dB أقل. الـ isotropic antenna يعني $G=0$ dBi.
-!app path
+!ar **نموذج الفراغ الحر (البرج شايفك ومفيش عوائق)**
+### 1. When you use it [[تستخدمه إمتى]]
+Use it when nothing stands between the two antennas: satellites, microwave links, or a question that says "free space". [[استخدمه لما مفيش حاجة بين الهوائيين: الأقمار الصناعية، ووصلات الـ microwave، أو لو السؤال كاتب "free space".]]
+### 2. Symbols of this part [[رموز الجزء ده]]
+::: sym
+$P_t$ | Transmitted power | القدرة المرسَلة | W, dBW or dBm
+$P_r$ | Received power | القدرة المستقبَلة | W, dBW or dBm
+$G_t$ | Gain of the transmitting antenna | كسب هوائي الإرسال | ratio or dBi
+$G_r$ | Gain of the receiving antenna | كسب هوائي الاستقبال | ratio or dBi
+$d$ | Distance between the two antennas | المسافة بين الهوائيين | m, or km in the FSPL
+$f$ | Frequency | التردد | Hz, or MHz in the FSPL
+$c$ | Speed of light, $3\times10^8$ | سرعة الضوء | m/s
+$\lambda$ | Wavelength | الطول الموجي | m
+$A_e$ | Effective area of the antenna: the area that really catches the wave | المساحة الفعالة للهوائي: المساحة اللي بتمسك الموجة فعلا | m²
+$e_a$ | Efficiency of the antenna, from 0 to 1. Take 1 if it is not given | كفاءة الهوائي، من 0 لـ 1. لو مش معطاة خدها 1 | none
+$P_d$ | Power density: the power in each square metre | كثافة القدرة: القدرة في كل متر مربع | W/m²
+FSPL | Free space path loss: everything the path takes, as one number | فقد مسار الفراغ الحر: كل اللي الطريق بيخصمه في رقم واحد | dB
+:::
+**The three dB units:** dBm compares with 1 mW, dBW compares with 1 W, dBi compares with an isotropic antenna. 0 dBW = 30 dBm. [[**وحدات الـ dB التلاتة:** dBm مقارنة بـ 1 mW، و dBW مقارنة بـ 1 W، و dBi مقارنة بالهوائي المثالي (isotropic). و 0 dBW = 30 dBm.]]
+
+An **isotropic** antenna sends equally in all directions: gain 1, or 0 dBi. An antenna does not make power. It points it in one direction, like the mirror of a torch. [[الهوائي **isotropic** (متماثل) بيبعت بالتساوي في كل الاتجاهات: كسبه 1، يعني 0 dBi. الهوائي مش بيصنع قدرة، هو بيوجهها في اتجاه، زي مراية الكشاف.]]
+### 3. Where Friis comes from [[قانون Friis جاي منين]]
+1. The transmitter sends $P_tG_t$ in your direction. [[المرسِل بيبعت $P_tG_t$ في اتجاهك.]]
+2. At the distance $d$ it is spread over a ball with the surface $4\pi d^2$: $P_d=\dfrac{P_tG_t}{4\pi d^2}$ [[على مسافة $d$ القدرة موزعة على كورة سطحها $4\pi d^2$.]]
+3. Your antenna catches what falls on its area: $A_e=\dfrac{G_r\lambda^2}{4\pi}$ [[الهوائي بتاعك بيمسك اللي بيقع على مساحته.]]
+4. Multiply the two: $P_r=P_dA_e=\dfrac{P_tG_tG_r\lambda^2}{(4\pi d)^2}$. This is **Friis**. [[اضرب الاتنين. ده قانون **Friis**.]]
+
+**Why does a higher frequency lose more?** The space does not eat it. A smaller wavelength means a smaller antenna area for the same gain, so you catch less. [[**ليه التردد الأعلى بيخسر أكتر؟** الهوا مش بيأكله. الطول الموجي الأصغر يعني مساحة هوائي أصغر لنفس الكسب، فبتمسك أقل.]]
+### 4. In dB it is only plus and minus [[بالـ dB كله جمع وطرح]]
 ::: rule Friis and FSPL
 $$P_r=\frac{P_tG_tG_r\lambda^2}{(4\pi d)^2}\qquad\lambda=\frac cf\qquad G=\frac{4\pi A_e}{\lambda^2}$$
-$$FSPL=32.4+20\log f_{MHz}+20\log d_{km}\qquad P_r=P_t+G_t+G_r-FSPL$$
-Isotropic antenna: $G=0$ dBi.
+$$FSPL=32.4+20\log f+20\log d\qquad P_r=P_t+G_t+G_r-FSPL$$
+In the FSPL the frequency must be in **MHz** and the distance in **km**, because the number 32.4 already holds these units. [[في الـ FSPL التردد لازم **MHz** والمسافة **km**، لأن الرقم 32.4 محسوب على الوحدات دي.]]
+
+For a horn or a dish: $A_e=e_a\times$ width × height. [[للهوائي البوق (horn): $A_e$ = الكفاءة × العرض × الارتفاع.]]
 :::
-::: tip Fast free space
-Distance × 2 costs **6 dB**. Distance × 10 costs **20 dB**. With exponent n: $10n\log$ of the ratio.
-:::
-::: ex Received power {Propagation lecture}
-1.8 GHz, isotropic, $P_r(1\text{ km})=1$ µW. $P_r$ at 2, 5 and 20 km (a) free space (b) $n=3$ (c) $n=4$.
----
-1. $1\,\mu W=-60$ dBW. $FSPL(1)=32.4+65.1=97.5$ dB, $P_t=37.5$ dBW
-2. (a) **−66.02**, **−73.98**, **−86.02** dBW
-3. (b) $-60-30\log(d)$: **−69.03**, **−80.97**, **−99.03** dBW
-4. (c) $-60-40\log(d)$: **−72.04**, **−87.96**, **−112.04** dBW
-:::
+The line $P_r=P_t+G_t+G_r-FSPL$ is called the **link budget**. [[السطر $P_r=P_t+G_t+G_r-FSPL$ اسمه **ميزانية الوصلة (link budget)**.]]
 
 ::: easy A bank account in dB
-Start with $P_t$. Antennas pay in, the path takes out. What is left is $P_r$. Everything is plus and minus, nothing is multiplied. Use the same unit from start to end: dBm with dBm, dBW with dBW.
-!ar اعتبره حساب في البنك: بتبدأ بـ $P_t$، الهوائيات بتزود، والطريق بيخصم، واللي باقي هو $P_r$. كله جمع وطرح. بس خليك على نفس الوحدة من الأول للآخر: يا dBm يا dBW.
+Start with $P_t$. Antennas pay in, the path takes out. What is left is $P_r$. Use the same unit from start to end: dBm with dBm, dBW with dBW. [[اعتبره حساب في البنك: بتبدأ بـ $P_t$، الهوائيات بتزود، والطريق بيخصم، واللي باقي هو $P_r$. خليك على نفس الوحدة من الأول للآخر: يا dBm يا dBW.]]
 :::
-::: q Try it: received power
-40 dBm transmitter, 15 dBi antenna, isotropic receiver, 2100 MHz, 3 km. $P_r$ in dBm and in W?
-!hint Calculate the FSPL, then add the gains and subtract the loss.
-!ar احسب الـ FSPL، وبعدين اجمع واطرح.
+::: tip Fast free space
+Distance × 2 costs **6 dB**. Distance × 10 costs **20 dB**. [[المسافة × 2 تخسرك **6 dB**. والمسافة × 10 تخسرك **20 dB**.]]
+:::
+### 5. Solved example [[مثال محلول]]
+::: ex Received power {Propagation lecture}
+1.8 GHz, isotropic antennas, $P_r(1\text{ km})=1$ µW. Find $P_r$ at 2, 5 and 20 km for (a) free space (b) $n=3$ (c) $n=4$. [[تردد 1.8 GHz وهوائيات isotropic. القدرة عند 1 km هي 1 µW. هات القدرة عند 2 و 5 و 20 km: (أ) فراغ حر (ب) $n=3$ (ج) $n=4$.]]
 ---
-1. $20\log2100=66.44$ and $20\log3=9.54$
-2. $FSPL=32.4+66.44+9.54=\mathbf{108.4}$ dB
-3. $P_r=40+15+0-108.4=\mathbf{-53.4}$ dBm
-4. $10^{-5.34}$ mW $=\mathbf{4.6}$ nW
+1. $1\,\mu W=10^{-6}$ W $=-60$ dBW [[حوّل القدرة لـ dBW.]]
+2. If $P_t$ is asked: $FSPL(1)=32.4+20\log1800=97.5$ dB, so $P_t=-60+97.5=37.5$ dBW [[لو السؤال طالب $P_t$: احسب الـ FSPL عند 1 km وزوده.]]
+3. (a) Free space, $n=2$: $-60-20\log d$. Results: **−66.02**, **−73.98**, **−86.02** dBW [[(أ) الفراغ الحر: اخصم $20\log d$.]]
+4. (b) $n=3$: $-60-30\log d$. Results: **−69.03**, **−80.97**, **−99.03** dBW [[(ب) اخصم $30\log d$.]]
+5. (c) $n=4$: $-60-40\log d$. Results: **−72.04**, **−87.96**, **−112.04** dBW [[(ج) اخصم $40\log d$.]]
+:::
+The exponent $n$ of (b) and (c) is explained in the next part. [[الأُس $n$ اللي في (ب) و (ج) شرحه في الجزء اللي بعد ده.]]
+!end
+!app path
+::: q Try it: received power
+40 dBm transmitter, 15 dBi antenna, isotropic receiver, 2100 MHz, 3 km. $P_r$ in dBm and in W? [[مرسِل 40 dBm وهوائي 15 dBi ومستقبِل isotropic، على 2100 MHz ومسافة 3 km. هات $P_r$ بالـ dBm وبالـ W.]]
+!hint Calculate the FSPL, then add the gains and subtract the loss.
+!ar احسب الـ FSPL، وبعدين اجمع الكسب واطرح الفقد.
+---
+1. $20\log2100=66.44$ and $20\log3=9.54$ [[حد التردد وحد المسافة.]]
+2. $FSPL=32.4+66.44+9.54=\mathbf{108.4}$ dB [[اجمعهم مع الثابت.]]
+3. $P_r=40+15+0-108.4=\mathbf{-53.4}$ dBm [[زود الكسب واخصم الفقد.]]
+4. $10^{-5.34}$ mW $=\mathbf{4.6}$ nW [[حوّل من dBm لـ W.]]
 :::
 !do fspl
 !do horn
 ::: mcq
-Q: Free space: the distance becomes ten times larger. The received power falls by...
+Q: Free space: the distance becomes ten times larger. The received power falls by... [[فراغ حر والمسافة زادت 10 مرات. القدرة المستقبَلة تقل...]]
 - 10 dB
 * 20 dB
 - 40 dB
 - 6 dB
 > $20\log10$.
-Q: Free space, the distance doubles. The power falls by...
+Q: Free space, the distance doubles. The power falls by... [[فراغ حر والمسافة بقت الضعف. القدرة تقل...]]
 - 2 dB
 - 3 dB
 * 6 dB
 - 20 dB
 > $20\log2$.
-Q: $P_t=30$ dBm, $G_t=10$, $G_r=0$ dBi, loss 100 dB. $P_r=$
+Q: $P_t=30$ dBm, $G_t=10$, $G_r=0$ dBi, loss 100 dB. $P_r=$ [[احسب $P_r$ لو الفقد 100 dB.]]
 * −60 dBm
 - −70 dBm
 - 140 dBm
@@ -1059,560 +1138,955 @@ Q: $P_t=30$ dBm, $G_t=10$, $G_r=0$ dBi, loss 100 dB. $P_r=$
 :::
 
 ## Log-distance model (real environments)
-!ar في المدينة الإشارة بتضعف أسرع من الـ free space، فنستخدم $n$ أكبر من 2.
-!ar **القانون:** ابدأ من power معروف عند مسافة $d_0$، وانقص منه $10n\log\frac{d}{d_0}$.
-!ar **مش محتاج** تردد ولا $P_t$ طول ما معاك $P_r(d_0)$.
+!ar **نموذج لوغاريتم المسافة (للأماكن الحقيقية)**
+### 1. The idea [[الفكرة]]
+In a city the power falls faster than in free space, because buildings and the ground take their part. We do not calculate each building. We say that the power falls with $d^n$, and we measure $n$. [[في المدينة القدرة بتقل أسرع من الفراغ الحر، لأن المباني والأرض بياخدوا نصيبهم. مش هنحسب كل مبنى. بنقول إن القدرة بتقل مع $d^n$، وبنقيس $n$.]]
+### 2. Symbols of this part [[رموز الجزء ده]]
+::: sym
+$P_r(d)$ | Received power at the distance $d$ | القدرة المستقبَلة على مسافة $d$ | dBm or dBW
+$d_0$ | Reference distance: a near point where somebody measured the power | المسافة المرجعية: نقطة قريبة حد قاس القدرة عندها | m or km
+$P_r(d_0)$ | The measured power at $d_0$ | القدرة المقاسة عند $d_0$ | dBm or dBW
+$n$ | Path loss exponent: how hard the environment is | أُس فقد المسار: البيئة صعبة قد إيه | none
+:::
+$d_0$ is 1 km in large cells, 100 m in small cells and 1 m inside buildings. It must be in the **far field**, not too near to the antenna. [[$d_0$ بتبقى 1 km في الخلايا الكبيرة، و 100 m في الصغيرة، و 1 m جوه المباني. ولازم تكون في المجال البعيد (**far field**)، يعني مش لازقة في الهوائي.]]
+### 3. The law [[القانون]]
+1. Start with the measured power $P_r(d_0)$. This one number already holds the transmitted power, the gains and the frequency. [[ابدأ بالقدرة المقاسة $P_r(d_0)$. الرقم ده جواه قدرة الإرسال والكسب والتردد.]]
+2. Subtract $10n\log\dfrac d{d_0}$. [[اخصم منها $10n\log\dfrac d{d_0}$.]]
+
 ::: rule Log-distance
 $$P_r(d)=P_r(d_0)-10n\log\frac d{d_0}$$
-| Environment | n |
-|---|---|
-| free space | 2 |
-| urban | 2.7 to 3.5 |
-| shadowed urban | 3 to 5 |
-| in building, line of sight | 1.6 to 1.8 |
-| obstructed in building | 3 to 6 |
-| obstructed in factories | 4 to 6 |
+In watts the same law is $P_r(d)=P_r(d_0)\left(\dfrac d{d_0}\right)^{-n}$ [[ده نفس القانون بالـ W.]]
 :::
-$d_0$: 1 km in large cells, 100 m or 1 m in small ones.
-
 ::: easy n is the slope
-Every time the distance grows ten times, the power falls by $10n$ dB. Free space: 20 dB. A city with $n=3.5$: 35 dB. Measure once near the tower, then slide down the line.
-!ar كل ما المسافة تزيد 10 مرات، الـ power يقل $10n$ dB. الـ free space بيقل 20، ومدينة $n=3.5$ بتقل 35. قيس مرة عند البرج وانزل على الخط.
+Every time the distance grows ten times, the power falls by $10n$ dB. Free space: 20 dB. A city with $n=3.5$: 35 dB. Measure once near the tower, then slide down the line. [[كل ما المسافة تزيد 10 مرات، القدرة تقل $10n$ dB. الفراغ الحر: 20 dB. ومدينة بـ $n=3.5$: 35 dB. قيس مرة عند البرج وانزل على الخط.]]
 :::
+### 4. The value of n [[قيمة n]]
+| Environment [[البيئة]] | n |
+|---|---|
+| free space [[فراغ حر]] | 2 |
+| urban [[مدينة]] | 2.7 to 3.5 |
+| shadowed urban [[مدينة فيها عوائق كتير]] | 3 to 5 |
+| in building, line of sight [[جوه مبنى وشايفين بعض]] | 1.6 to 1.8 |
+| obstructed in building [[جوه مبنى وفيه حيطان]] | 3 to 6 |
+| obstructed in factories [[جوه مصنع وفيه عوائق]] | 4 to 6 |
+
+Along a corridor $n$ can be less than 2, because the walls guide the wave. [[في الطرقات $n$ ممكن تبقى أقل من 2، لأن الحيطان بتوجه الموجة.]]
+### 5. The distance is the unknown [[لما المجهول هو المسافة]]
+In handoff and coverage questions the power is given and the distance is asked. [[في مسائل الـ handoff والتغطية القدرة معطاة والمطلوب المسافة.]]
+
+1. Turn the law around: $\log\dfrac d{d_0}=\dfrac{P_r(d_0)-P_r(d)}{10n}$ [[اعكس القانون.]]
+2. Raise 10 to that number: $d=d_0\,10^{(P_r(d_0)-P_r(d))/10n}$ [[ارفع 10 للرقم ده.]]
+!end
 ::: q Try it: both directions
-$P_r(1\text{ km})=-40$ dBm, $n=3.5$. (a) Power at 4 km and 8 km. (b) At which distance is it −75 dBm?
+$P_r(1\text{ km})=-40$ dBm, $n=3.5$. (a) Power at 4 km and 8 km. (b) At which distance is it −75 dBm? [[(أ) القدرة عند 4 km و 8 km. (ب) على أنهي مسافة تبقى −75 dBm؟]]
 !hint Part (b) is the same law, but the distance is the unknown.
-!ar (ب) هو نفس القانون بس المجهول المسافة.
+!ar (ب) هو نفس القانون، بس المجهول هو المسافة.
 ---
-1. (a) $-40-35\log4=\mathbf{-61.1}$ dBm
-2. $-40-35\log8=\mathbf{-71.6}$ dBm
-3. (b) $35\log d=-40+75=35$, so $\log d=1$ and $d=\mathbf{10}$ km
+1. (a) $-40-35\log4=\mathbf{-61.1}$ dBm [[القدرة عند 4 km. الـ 35 هي $10n$.]]
+2. $-40-35\log8=\mathbf{-71.6}$ dBm [[القدرة عند 8 km.]]
+3. (b) $35\log d=-40+75=35$, so $\log d=1$ and $d=\mathbf{10}$ km [[اعكس القانون وهات المسافة.]]
 :::
 !do logd
 !do fitn
 ::: mcq
-Q: Which exponent fits a city?
+Q: Which exponent fits a city? [[أنهي أُس مناسب لمدينة؟]]
 - 1.7
 - 2
 * 3.2
 - 10
-> Urban is 2.7 to 3.5.
-Q: $n=4$. The distance becomes 10 times larger. The power falls by...
+> Urban is 2.7 to 3.5. [[المدينة من 2.7 لـ 3.5.]]
+Q: $n=4$. The distance becomes 10 times larger. The power falls by... [[$n=4$ والمسافة زادت 10 مرات. القدرة تقل...]]
 - 4 dB
 - 20 dB
 * 40 dB
 - 400 dB
-> $10n$ for each factor of ten.
-Q: In $P_r(d)=P_r(d_0)-10n\log\frac d{d_0}$ you do not need...
-- the distance
-- the exponent
-* the frequency
-- the reference power
-> It is already inside $P_r(d_0)$.
+> $10n$ for each factor of ten. [[$10n$ لكل 10 مرات.]]
+Q: In $P_r(d)=P_r(d_0)-10n\log\frac d{d_0}$ you do not need... [[في القانون ده مش محتاج...]]
+- the distance [[المسافة]]
+- the exponent [[الأُس]]
+* the frequency [[التردد]]
+- the reference power [[القدرة المرجعية]]
+> It is already inside $P_r(d_0)$. [[هو أصلا جوه $P_r(d_0)$.]]
 :::
 
 ## Hata models (from Sheet 3)
-!ar موديلات **Hata** لمدينة حقيقية: بتاخد التردد، والمسافة، وارتفاع البرج $h_b$، وارتفاع الموبايل $h_m$.
-!ar **اختار الموديل بالتردد:** لحد 1500 MHz يبقى Okumura-Hata. فوق 1500 يبقى **COST 231**.
-!ar **الترتيب:** $a(h_m)$ ← الميل $44.9-6.55\log h_b$ ← $L$ ← $P_r=P_t+G-L$.
-!ar في وسط المدينة الكبيرة زود $C_M=3$ dB.
-::: rule Median path loss, urban
-Okumura-Hata, up to 1500 MHz:
-$$L=69.55+26.16\log f-13.82\log h_b-a(h_m)+(44.9-6.55\log h_b)\log d$$
-Hata-COST 231, above 1500 MHz:
-$$L=46.3+33.9\log f-13.82\log h_b-a(h_m)+(44.9-6.55\log h_b)\log d+C_M$$
-Small and medium city: $a(h_m)=(1.11\log f-0.7)h_m-(1.56\log f-0.8)$
-$C_M$: 0 dB medium city and suburban, **3 dB** metropolitan and downtown. $f$ in MHz, $d$ in km, heights in m.
+!ar **نماذج Hata للمدن الحقيقية**
+### 1. Why another model [[ليه نموذج تاني]]
+Free space is too kind, and the log-distance model needs a measurement. Okumura and Hata measured in Tokyo and wrote formulas that need only four things: frequency, distance, height of the tower and height of the phone. [[الفراغ الحر متفائل زيادة، ونموذج لوغاريتم المسافة محتاج قياس. Okumura و Hata قاسوا في طوكيو وكتبوا قوانين محتاجة 4 حاجات بس: التردد، والمسافة، وارتفاع البرج، وارتفاع الموبايل.]]
+### 2. Symbols of this part [[رموز الجزء ده]]
+::: sym
+$L$ | Median path loss: how much the path takes | متوسط فقد المسار: الطريق بيخصم قد إيه | dB
+$f$ | Frequency | التردد | MHz
+$d$ | Distance | المسافة | km
+$h_b$ | Height of the base station antenna | ارتفاع هوائي البرج | m
+$h_m$ | Height of the mobile | ارتفاع الموبايل | m
+$a(h_m)$ | Correction for the height of the mobile. It is a formula, not a number times $h_m$ | تصحيح ارتفاع الموبايل. ده قانون، مش رقم مضروب في $h_m$ | dB
+$C_M$ | Correction for the centre of a big city | تصحيح وسط المدينة الكبيرة | dB
+$G$ | All antenna gains together | كسب الهوائيات كله | dBi
 :::
-| Area | Correction |
+### 3. Choose the model [[اختار النموذج]]
+1. Look at the frequency. Up to 1500 MHz (GSM 900): **Okumura-Hata**. Above 1500 MHz (1800, 2100): **COST 231**. [[بص على التردد. لحد 1500 MHz (زي GSM 900): **Okumura-Hata**. فوق 1500 MHz (زي 1800 و 2100): **COST 231**.]]
+2. Look at the size of the city, and choose $a(h_m)$ for it. [[بص على حجم المدينة واختار $a(h_m)$ المناسب.]]
+
+- **Small or medium city:** $a(h_m)=(1.11\log f-0.7)h_m-(1.56\log f-0.8)$ [[مدينة صغيرة أو متوسطة.]]
+- **Large city, up to 1500 MHz:** $a(h_m)=8.29(\log1.54h_m)^2-1.1$ [[مدينة كبيرة، لحد 1500 MHz.]]
+- **Large city, above 1500 MHz:** $a(h_m)=3.2(\log11.75h_m)^2-4.97$ [[مدينة كبيرة، فوق 1500 MHz.]]
+### 4. The formulas, term by term [[القوانين حد حد]]
+::: rule Median path loss, urban
+Okumura-Hata, up to 1500 MHz: [[Okumura-Hata لحد 1500 MHz:]]
+$$L=69.55+26.16\log f-13.82\log h_b\qquad{}-a(h_m)+(44.9-6.55\log h_b)\log d$$
+Hata-COST 231, above 1500 MHz: [[Hata-COST 231 فوق 1500 MHz:]]
+$$L=46.3+33.9\log f-13.82\log h_b\qquad{}-a(h_m)+(44.9-6.55\log h_b)\log d\qquad{}+C_M$$
+$C_M=0$ dB in a medium city and a suburb, **3 dB** in a metropolitan centre. $f$ in MHz, $d$ in km, heights in m. [[$C_M$ بصفر في المدينة المتوسطة والضواحي، و **3 dB** في وسط المدينة الكبيرة. التردد MHz والمسافة km والارتفاعات بالمتر.]]
+:::
+| Term [[الحد]] | What it says [[معناه]] |
 |---|---|
-| large city | $a=8.29(\log1.54h_m)^2-1.1$ up to 1500 MHz, $a=3.2(\log11.75h_m)^2-4.97$ above |
-| suburban | $L_{urban}-2(\log\frac f{28})^2-5.4$ |
-| open, rural | $L_{urban}-4.78(\log f)^2+18.33\log f-40.94$ |
+| $26.16\log f$ | a higher frequency loses more [[التردد الأعلى يخسر أكتر]] |
+| $-13.82\log h_b$ | a higher tower loses less [[البرج الأعلى يخسر أقل]] |
+| $-a(h_m)$ | the height of the phone. At 1.5 m it is almost 0 [[ارتفاع الموبايل. عند 1.5 m تقريبا صفر]] |
+| $(44.9-6.55\log h_b)\log d$ | the slope. Divide it by 10 and you have $n$: for $h_b=30$ m it is 35.2, so $n\approx3.5$ [[الميل. اقسمه على 10 يطلع $n$: مع $h_b=30$ m يبقى 35.2، يعني $n\approx3.5$]] |
+
+::: easy Cut the long formula into five pieces
+Never type the whole formula at once. Write five short lines: the constant, the frequency term, the $h_b$ term, $a(h_m)$, and slope × log d. Then add them. If one line is wrong you still get marks for the others. [[متكتبش القانون كله على الآلة مرة واحدة. اكتب 5 سطور: الثابت، وحد التردد، وحد $h_b$، و $a(h_m)$، والميل × log d. وبعدين اجمعهم. لو غلطت في سطر تاخد درجة الباقي.]]
+:::
+Then the received power is $P_r=P_t+G-L$. [[وبعدين القدرة المستقبَلة $P_r=P_t+G-L$.]]
+### 5. Other areas and limits [[مناطق تانية وحدود النموذج]]
+- **Suburban:** $L=L_{urban}-2\left(\log\dfrac f{28}\right)^2-5.4$ [[الضواحي.]]
+- **Open, rural:** $L=L_{urban}-4.78(\log f)^2+18.33\log f-40.94$ [[مكان مفتوح أو ريف.]]
+
+$L_{urban}$ is the city loss from the formula above. The constant 40.94 is for a desert, 35.94 for countryside. [[$L_{urban}$ هو فقد المدينة من القانون اللي فوق. الثابت 40.94 للصحرا، و 35.94 للريف.]]
+
+::: watch Limits of the models
+Okumura-Hata: 150 to 1500 MHz. COST 231: 1500 to 2000 MHz. Both: distance 1 to 20 km, tower 30 to 200 m, mobile 1 to 10 m, large cells only. [[Okumura-Hata من 150 لـ 1500 MHz. و COST 231 من 1500 لـ 2000 MHz. والاتنين: مسافة من 1 لـ 20 km، وبرج من 30 لـ 200 m، وموبايل من 1 لـ 10 m، وللخلايا الكبيرة بس.]]
+:::
+### 6. Solved example: COST 231 [[مثال محلول: COST 231]]
+::: ex Received power with COST 231 {Chapter 2, example 1.5}
+1800 MHz, large city, $h_b=40$ m, $h_m=3$ m, $P_t=37.5$ dBW. Find the power at 2, 5, 10 and 20 km. [[مدينة كبيرة على 1800 MHz. هات القدرة عند 2 و 5 و 10 و 20 km.]]
+---
+1. Phone height: $3.2(\log35.25)^2-4.97=2.69$ dB [[مدينة كبيرة فوق 1500 MHz. الـ 35.25 هي $11.75\times3$.]]
+2. Frequency: $33.9\log1800=110.35$. Height: $13.82\log40=22.14$ [[حد التردد وحد ارتفاع البرج.]]
+3. Slope: $44.9-6.55\log40=34.41$. At 2 km: $34.41\log2=10.36$ [[الميل، وبعدين اضربه في log المسافة.]]
+4. Add, at 2 km: $L=46.3+110.35-22.14$ $-\,2.69+10.36+3=145.2$ dB [[اجمع. الـ 3 هي $C_M$.]]
+5. $P_r(2)=37.5-145.2=\mathbf{-107.7}$ dBW [[القدرة عند 2 km.]]
+6. Only the last term changes for the others: **−121.4** at 5 km, **−131.7** at 10 km, **−142.1** dBW at 20 km [[باقي المسافات مش بيتغير فيها غير آخر حد.]]
+
+The slide writes −104.69, −118.37, −128.73 and −139.08. It says $C_M=3$ dB but forgets to add it, so every value is 3 dB too good. [[السلايد كاتب أرقام أحسن بـ 3 dB، لأنه قال $C_M=3$ dB ونسي يزودها.]]
+:::
+### 7. Find n from measurements [[هات n من القياسات]]
+You have powers at several distances, and you look for the line that fits best. Best means: the sum of the squared errors is the smallest. This is called **minimum mean square error**. [[معاك قدرات عند كام مسافة، وبتدور على أحسن خط. "أحسن" يعني مجموع مربعات الأخطاء أقل ما يمكن. ده اسمه **أقل متوسط مربع خطأ (minimum mean square error)**.]]
+
+::: sym
+$d_i$ | Distance number $i$ | المسافة رقم $i$ | m
+$P_i$ | Measured power at $d_i$ | القدرة المقاسة عند $d_i$ | dBm
+$x_i$ | Short name for $\log(d_i/d_0)$ | اختصار لـ $\log(d_i/d_0)$ | none
+$E(n)$ | Sum of the squared errors | مجموع مربعات الأخطاء | dB²
+$\sum$ | Add all the terms. The sign is sigma | اجمع كل الحدود. العلامة اسمها سيجما | 
+:::
+1. With $P(d_0)=0$ dBm the model says $-10nx_i$, so the error at each point is $P_i+10nx_i$. [[مع $P(d_0)=0$ dBm النموذج بيقول $-10nx_i$، فالخطأ في كل نقطة هو $P_i+10nx_i$.]]
+2. Sum of the squares: $E(n)=\sum(P_i+10nx_i)^2$ [[مجموع المربعات.]]
+3. Derivative equal to zero: $\sum2(P_i+10nx_i)(10x_i)=0$ [[فاضل وساوي بالصفر.]]
+4. Solve for $n$: [[هات $n$:]]
 
 ::: rule Finding n from measurements (minimum mean square error)
 $$n=-\frac{\sum P_i\log(d_i/d_0)}{10\sum(\log(d_i/d_0))^2}\qquad\text{when }P(d_0)=0\text{ dBm}$$
-:::
-::: watch Limits of the models
-Okumura-Hata: 150 to 1500 MHz. COST 231: 1500 to 2000 MHz. Both: 1 to 20 km, base station 30 to 200 m, mobile 1 to 10 m, large cells only. The rural constant is 40.94 for a desert and 35.94 for countryside.
-:::
-::: ex Received power with COST 231 {Chapter 2, example 1.5}
-1800 MHz, large city, $h_b=40$, $h_m=3$ m, $P_t=37.5$ dBW. Power at 2, 5, 10, 20 km?
----
-1. $a(h_m)=3.2(\log35.25)^2-4.97=2.69$ dB
-2. Slope $44.9-6.55\log40=34.41$
-3. $L(2)=46.3+110.35-22.14-2.69+10.36+3=145.2$ dB
-4. $P_r=37.5-L$: **−107.7, −121.4, −131.7, −142.1** dBW
-
-The slide writes −104.69, −118.37, −128.73 and −139.08. It says $C_M=3$ dB but forgets to add it, so every value is 3 dB too good.
+If $P(d_0)$ is not 0, subtract it from every $P_i$ first. [[لو $P(d_0)$ مش بصفر، اطرحها من كل $P_i$ الأول.]]
 :::
 ::: ex Find n from four measurements {Chapter 2, example 1.6}
-100, 200, 1000, 2000 m: 0, −25, −35, −39 dBm. Then the power at 4 km.
+100, 200, 1000, 2000 m: 0, −25, −35, −39 dBm. Find $n$, then the power at 4 km. [[معاك 4 قياسات. هات $n$، وبعدين القدرة عند 4 km.]]
 ---
-1. $x=\log\dfrac d{100}$: 0, 0.301, 1, 1.301
-2. $\sum Px=0-7.53-35-50.74=\mathbf{-93.27}$
-3. $\sum x^2=0+0.0906+1+1.693=\mathbf{2.783}$
-4. $n=\dfrac{93.27}{10(2.783)}=\mathbf{3.35}$
-5. 4 km: ratio 40, $P=-33.5\log40=\mathbf{-53.7}$ dBm
+1. $x=\log\dfrac d{100}$: 0, 0.301, 1, 1.301 [[احسب $x$ لكل مسافة. $d_0$ هي 100 m.]]
+2. $\sum Px=0-7.53-35-50.74=\mathbf{-93.27}$ [[اضرب كل قدرة في $x$ بتاعتها واجمع.]]
+3. $\sum x^2=0+0.0906+1+1.693=\mathbf{2.783}$ [[ربّع كل $x$ واجمع.]]
+4. $n=\dfrac{93.27}{10(2.783)}=\mathbf{3.35}$ [[عوض في القانون.]]
+5. 4 km: $\dfrac{4000}{100}=40$, $P=0-33.5\log40=\mathbf{-53.7}$ dBm [[عند 4 km النسبة 40. الـ 33.5 هي $10n$.]]
 :::
-
-::: easy Cut the long formula into five pieces
-Never type the whole formula at once. Write five short lines: the constant, the frequency term, the $h_b$ term, $a(h_m)$, and slope × log d. Then add them. If one line is wrong you still get marks for the others, and you find the slip in seconds.
-!ar متكتبش القانون كله على الآلة مرة واحدة. قسمه 5 سطور: الثابت، التردد، $h_b$، وبعدين $a(h_m)$، وبعدين الميل × log d. لو غلطت في سطر تاخد درجة الباقي وتلاقي الغلطة بسرعة.
-:::
+!end
 ::: q Try it: Hata at 900 MHz
-Large city, 900 MHz, $h_b=50$, $h_m=1.5$ m, 4 km, transmitter and antennas together 60 dBm. Loss and received power?
+Large city, 900 MHz, $h_b=50$, $h_m=1.5$ m, 4 km, transmitter and antennas together 60 dBm. Loss and received power? [[مدينة كبيرة، والمرسِل مع الهوائيات 60 dBm. هات الفقد والقدرة المستقبَلة.]]
 !hint 900 is below 1500, so Okumura-Hata. Use the large-city correction for frequencies up to 1500 MHz.
 !ar 900 أقل من 1500، يبقى Okumura-Hata. ومدينة كبيرة تحت 1500: $a=8.29(\log1.54h_m)^2-1.1$.
 ---
-1. $a=8.29(\log2.31)^2-1.1=\mathbf{-0.004}$ dB, almost zero
-2. Frequency: $26.16\log900=77.28$. Height: $13.82\log50=23.48$
-3. Slope: $44.9-6.55\log50=33.77$, times $\log4$ gives $20.33$
-4. $L=69.55+77.28-23.48-(-0.004)+20.33=\mathbf{143.7}$ dB
-5. $P_r=60-143.7=\mathbf{-83.7}$ dBm
+1. $a=8.29(\log2.31)^2-1.1=\mathbf{-0.004}$ dB, almost zero [[تصحيح ارتفاع الموبايل، تقريبا صفر.]]
+2. Frequency: $26.16\log900=77.28$. Height: $13.82\log50=23.48$ [[حد التردد وحد ارتفاع البرج.]]
+3. Slope: $44.9-6.55\log50=33.77$, times $\log4$ gives $20.33$ [[الميل × log المسافة.]]
+4. $L=69.55+77.28-23.48-(-0.004)+20.33=\mathbf{143.7}$ dB [[اجمع كل الحدود.]]
+5. $P_r=60-143.7=\mathbf{-83.7}$ dBm [[اخصم الفقد.]]
 :::
 !do hata
 ::: mcq
-Q: For 2100 MHz you use...
+Q: For 2100 MHz you use... [[مع 2100 MHz تستخدم...]]
 - Okumura-Hata
 * Hata-COST 231
-- only free space
+- only free space [[الفراغ الحر بس]]
 - Erlang B
-> Above 1500 MHz.
-Q: For 900 MHz in a city you use...
+> Above 1500 MHz. [[فوق 1500 MHz.]]
+Q: For 900 MHz in a city you use... [[مع 900 MHz في مدينة تستخدم...]]
 * Okumura-Hata
 - COST 231
-- Friis only
+- Friis only [[Friis بس]]
 - Erlang B
-> 150 to 1500 MHz.
-Q: In the Hata formula the distance is in...
+> 150 to 1500 MHz. [[من 150 لـ 1500 MHz.]]
+Q: In the Hata formula the distance is in... [[في قانون Hata المسافة بوحدة...]]
 - m
 * km
-- miles
-- wavelengths
-> And the frequency is in MHz, the heights in m.
+- miles [[ميل]]
+- wavelengths [[أطوال موجية]]
+> And the frequency is in MHz, the heights in m. [[والتردد MHz، والارتفاعات بالمتر.]]
 :::
 
 ## Multiple access
-!ar إزاي ناس كتير تستخدم نفس الهوا؟
-!ar **FDMA:** كل واحد تردد. **TDMA:** كل واحد وقت. **CDMA:** كل واحد كود، كلهم مع بعض. **OFDMA:** تردد ووقت مع بعض. **NOMA:** فرق الـ power.
-| | Users are separated by | Used in |
-|---|---|---|
-| FDMA | frequency, all the time | 1G |
-| TDMA | time slot, whole channel | 2G (with FDMA) |
-| CDMA | **code**, all time and frequency, part of the power | 3G |
-| OFDMA | subcarriers **and** time | 4G |
-| NOMA | **power** level | after 4G |
+!ar **الوصول المتعدد: إزاي ناس كتير تستخدم نفس الهوا**
+### 1. The idea and the names [[الفكرة والأسماء]]
+One tower, many phones, one piece of air. Multiple access is the rule that keeps the users apart. [[برج واحد، وموبايلات كتير، وهوا واحد. الوصول المتعدد (multiple access) هو القاعدة اللي بتفصل المستخدمين عن بعض.]]
+
+::: sym
+FDMA | Frequency division multiple access | الوصول المتعدد بتقسيم التردد
+TDMA | Time division multiple access | الوصول المتعدد بتقسيم الزمن
+CDMA | Code division multiple access | الوصول المتعدد بتقسيم الأكواد
+OFDMA | Orthogonal frequency division multiple access | الوصول المتعدد بتقسيم التردد المتعامد
+NOMA | Non-orthogonal multiple access | الوصول المتعدد غير المتعامد
+FDD | Frequency division duplex: up and down on two frequencies | ازدواج بتقسيم التردد: الطالع والنازل على ترددين
+TDD | Time division duplex: up and down in two times | ازدواج بتقسيم الزمن: الطالع والنازل في وقتين
+:::
+**Orthogonal** means that two signals do not disturb each other. [[**متعامد (orthogonal)** يعني إشارتين مش بيأثروا على بعض.]]
+### 2. How each one separates the users [[كل طريقة بتفصلهم إزاي]]
+Think of a rectangle: frequency on one side, time on the other. [[تخيل مستطيل: التردد على جنب والزمن على الجنب التاني.]]
+
+1. **FDMA** cuts it into frequency stripes. Each user has his own frequency for the whole call. An empty stripe is wasted. [[**FDMA** بيقطعه شرايط تردد. كل مستخدم له تردد لوحده طول المكالمة. والشريط الفاضي ضايع.]]
+2. **TDMA** cuts it into time stripes. All users have the same frequency, but they take turns. [[**TDMA** بيقطعه شرايط زمن. كلهم على نفس التردد، بس بالدور.]]
+3. **CDMA** does not cut. Everybody uses everything, and each user has a **code**. All other users look like noise. [[**CDMA** مش بيقطع. كلهم بيستخدموا كل حاجة، وكل واحد له **كود**. والباقي يبان له زي الضوضاء.]]
+4. **OFDMA** cuts in both directions into small tiles. The tower gives each user the tiles where his channel is good, and changes them every millisecond. [[**OFDMA** بيقطع في الاتجاهين لمربعات صغيرة. البرج يدي كل واحد المربعات اللي قناته فيها كويسة، ويغيرها كل 1 ms.]]
+5. **NOMA** lets two users share one tile with different power. The receiver reads the strong one, subtracts it, then reads the weak one. [[**NOMA** بيخلي اتنين في نفس المربع بقدرتين مختلفتين. المستقبِل يقرا القوي، يطرحه، وبعدين يقرا الضعيف.]]
 
 ::: easy A room full of people
-FDMA: every pair talks in its own room. TDMA: one room, everyone waits for a turn. CDMA: one room, all talk together, but every pair uses another language. OFDMA: many small rooms and short turns, given out again every millisecond.
-!ar FDMA: كل اتنين في أوضة. TDMA: أوضة واحدة وبالدور. CDMA: أوضة واحدة وكلهم بيتكلموا، بس كل اتنين بلغة. OFDMA: أوض صغيرة كتير وأدوار قصيرة بتتوزع كل 1 ms.
+FDMA: every pair talks in its own room. TDMA: one room, everyone waits for a turn. CDMA: one room, all talk together, but every pair uses another language. OFDMA: many small rooms and short turns, given out again every millisecond. [[FDMA: كل اتنين في أوضة. TDMA: أوضة واحدة وبالدور. CDMA: أوضة واحدة وكلهم بيتكلموا، بس كل اتنين بلغة. OFDMA: أوض صغيرة كتير وأدوار قصيرة بتتوزع كل 1 ms.]]
 :::
+### 3. The table to learn [[الجدول اللي تحفظه]]
+| | Separated by [[الفاصل بينهم]] | Price [[التمن]] | Used in [[مستخدم في]] |
+|---|---|---|---|
+| **FDMA** | frequency [[التردد]] | guard band [[مسافة أمان في التردد]] | 1G |
+| **TDMA** | time slot [[الوقت]] | guard time [[مسافة أمان في الزمن]] | 2G, with FDMA [[مع FDMA]] |
+| **CDMA** | **code** [[الكود]] | power control [[التحكم في القدرة]] | 3G |
+| **OFDMA** | subcarriers **and** time [[الحوامل الفرعية والوقت]] | exact frequency and timing [[تردد وتوقيت مظبوطين]] | 4G |
+| **NOMA** | **power** [[القدرة]] | a complex receiver [[مستقبِل معقد]] | after 4G [[بعد 4G]] |
+
+GSM uses two together: carriers of 200 kHz (FDMA), each with 8 time slots (TDMA). [[GSM بيستخدم اتنين مع بعض: حوامل 200 kHz (يعني FDMA)، وكل حامل فيه 8 فترات زمنية (يعني TDMA).]]
+
+**Do not mix up** multiple access (who shares the air) with duplex (up and down: FDD, TDD). [[**متلخبطش** بين الوصول المتعدد (مين بيشارك الهوا) والازدواج duplex (الطالع والنازل: FDD و TDD).]]
+### 4. Count the users of a network [[عد مستخدمين الشبكة]]
+Here $N$ is the cluster size and $R$ is the cell radius, as in Chapter 1a. [[هنا $N$ هي حجم المجموعة و $R$ نصف قطر الخلية، زي Chapter 1a.]]
+
+::: ex Network capacity {Chapter 2, examples 1.1 and 1.2}
+(a) GSM 900, 25 MHz, N = 7, 2000 clusters. (b) City of 15 × 10 km, R = 0.8 km, 750 channels, 8 slots, N = 3 or 7. How many users at the same time? [[كام مستخدم في نفس الوقت؟ (أ) شبكة GSM 900 فيها 2000 مجموعة. (ب) مدينة 15 × 10 km و 750 قناة، مرة N = 3 ومرة N = 7.]]
+---
+**(a)**
+
+1. Carriers: $\dfrac{25}{0.2}-1=124$ (one is the guard) [[عدد الحوامل: 25 MHz على 200 kHz، ناقص واحد للحماية.]]
+2. Per cell: $\dfrac{124}7=17.7$, down to $\mathbf{17}$ [[نصيب الخلية، وقرب لتحت.]]
+3. Users of a cell: $17(8)=\mathbf{136}$, of a cluster: $136(7)=\mathbf{952}$ [[مستخدمين الخلية، وبعدين المجموعة.]]
+4. Network: $952(2000)=\mathbf{1\,904\,000}$ [[الشبكة كلها.]]
+
+**(b)**
+
+1. City: $15(10)=150$ km². Cell: $2.6(0.8)^2=1.663$ km² [[مساحة المدينة ومساحة الخلية.]]
+2. N = 3: $\dfrac{150}{3(1.663)}\approx\mathbf{30}$ clusters. Users of a cell: $\dfrac{750}3(8)=\mathbf{2000}$ [[N = 3: عدد المجموعات ومستخدمين الخلية.]]
+3. Network: $750(8)(30)=\mathbf{180\,000}$ users [[الشبكة كلها مع N = 3.]]
+4. N = 7: $\dfrac{150}{7(1.663)}=12.9$, up to $\mathbf{13}$ clusters. Users of a cell: $\dfrac{750}7(8)=857$ [[N = 7: عدد المجموعات ومستخدمين الخلية.]]
+5. Network: $750(8)(13)=\mathbf{78\,000}$ users [[الشبكة كلها مع N = 7.]]
+6. The smaller cluster serves more than twice the users. [[المجموعة الأصغر بتخدم أكتر من الضعف.]]
+
+For N = 7 the slide writes 285 users per cell, but $\frac{750}7\times8=857$. [[السلايد كاتب 285 مستخدم للخلية مع N = 7، بس الصح 857.]]
+:::
+!end
 ::: mcq
-Q: In CDMA the users share...
-* the same time and the same frequency
-- only the time
-- only the frequency
-- the same code
-> The code separates them.
-Q: 2G uses...
+Q: In CDMA the users share... [[في CDMA المستخدمين بيشاركوا...]]
+* the same time and the same frequency [[نفس الوقت ونفس التردد]]
+- only the time [[الوقت بس]]
+- only the frequency [[التردد بس]]
+- the same code [[نفس الكود]]
+> The code separates them. [[الكود هو اللي بيفصلهم.]]
+Q: 2G uses... [[الجيل التاني بيستخدم...]]
 - CDMA
-* FDMA with TDMA
+* FDMA with TDMA [[FDMA مع TDMA]]
 - OFDMA
 - NOMA
-> 200 kHz carriers with 8 time slots.
-Q: 4G in the downlink uses...
+> 200 kHz carriers with 8 time slots. [[حوامل 200 kHz وكل واحد فيه 8 فترات زمنية.]]
+Q: 4G in the downlink uses... [[4G في الوصلة النازلة بيستخدم...]]
 - FDMA
 - TDMA
 - WCDMA
 * OFDMA
-> Subcarriers and time.
+> Subcarriers and time. [[حوامل فرعية ووقت.]]
 :::
 
 ## Generations and the industry
-!ar الجزء ده حفظ خفيف: كل جيل اتعمل ليه وإيه اللي اتغير.
-!ar 1G صوت analog. 2G صوت digital (GSM). 3G إنترنت بالأكواد. 4G كله IP. 5G سرعة عالية وكل الأجهزة متوصلة.
-!ar **Operators** بيبيعوا الخدمة، **Vendors** بيبيعوا الأجهزة، **Contractors** بيبنوا المواقع.
-| | Year | What |
+!ar **أجيال المحمول وشركات المجال (حفظ خفيف)**
+### 1. Each generation solves the last one's problem [[كل جيل بيحل مشكلة اللي قبله]]
+1. **1G**: phone calls while moving. Analog voice, no security, few users, and no roaming because every country had another system. [[**1G:** مكالمات وانت ماشي. صوت analog، من غير أمان، ومستخدمين قليلين، ومن غير تجوال (roaming) لأن كل بلد ليها نظام.]]
+2. **2G**: digital speech. Better quality, encryption, SMS, and the same GSM everywhere. Data was very slow. [[**2G:** صوت digital. جودة أحسن، وتشفير، و SMS، ونفس GSM في كل مكان. بس البيانات بطيئة جدا.]]
+3. **2.5G and 2.75G**: packets. You pay for data, not for time, and the connection stays open. [[**2.5G و 2.75G:** بيانات في packets (حزم). بتدفع على البيانات مش على الوقت، والاتصال مفتوح.]]
+4. **3G**: a wide radio channel with codes. Video calls and real Internet. [[**3G:** قناة عريضة بالأكواد. مكالمات فيديو وإنترنت حقيقي.]]
+5. **4G**: only IP packets, OFDMA, small delay. Speech is an application (VoLTE). [[**4G:** كله IP، و OFDMA، وتأخير قليل. والصوت بقى تطبيق (VoLTE).]]
+6. **5G**: very high speed, very small delay and very many devices, for example cars and machines. [[**5G:** سرعة عالية جدا، وتأخير قليل جدا، وأجهزة كتير جدا زي العربيات والماكينات.]]
+### 2. Circuit or packet [[دائرة ولا حزم]]
+**Circuit switching** keeps a line for you even when you are silent. **Packet switching** sends pieces only when there is something to send, so many users share the line. [[**تبديل الدوائر (circuit switching):** خط محجوز لك حتى وانت ساكت. **تبديل الحزم (packet switching):** يبعت قطع لما يبقى فيه حاجة تتبعت بس، فناس كتير تشارك الخط.]]
+### 3. The table to learn [[الجدول اللي تحفظه]]
+| | Year [[السنة]] | What [[إيه هو]] |
 |---|---|---|
-| 0G | 1960 | car phone, 40 kg, one big tower |
-| 1G | 1979 | analog voice, FM, FDMA, 30 kHz: AMPS, NMT, TACS |
-| 2G | 1992 | digital, circuit switched, GSM |
+| 0G | 1960 | car phone, 40 kg, one big tower [[تليفون عربية وزنه 40 كجم وبرج واحد كبير]] |
+| 1G | 1979 | analog voice, FM, FDMA, 30 kHz: AMPS, NMT, TACS [[صوت analog]] |
+| 2G | 1992 | digital, circuit switched, GSM [[digital ودوائر]] |
 | 2.5G, 2.75G | 1994 to 1998 | HSCSD, GPRS, EDGE |
 | 3G | 1999 | UMTS, CDMA2000, 2 Mb/s |
-| 4G | after 2006 | LTE, all IP |
-| 5G | 2021 | 1 to 10 Gb/s, everything connected, cars |
+| 4G | after 2006 | LTE, all IP [[كله IP]] |
+| 5G | 2021 | 1 to 10 Gb/s, everything connected, cars [[كل حاجة متوصلة والعربيات]] |
 
-AMPS: uplink 824 to 849, downlink 869 to 894 MHz, 832 channels: 790 voice and 42 control.
-**Operators** (Orange, Vodafone, Etisalat, WE) sell the service. **Vendors** (Huawei, Ericsson, Samsung) sell the equipment. **Contractors** build and maintain the sites. A **cell site** has the BTS, antennas, GPS, backup power and the backhaul link.
-::: ex Network capacity {Chapter 2, examples 1.1 and 1.2}
-(a) GSM 900, N = 7, 2000 clusters. (b) 15 × 10 km, R = 0.8 km, 750 channels, 8 slots, N = 3 or 7.
----
-**(a)**
-
-1. Carriers: $\dfrac{25}{0.2}-1=124$ (one is the guard)
-2. Per cell: $\dfrac{124}7=17.7$, down to $\mathbf{17}$
-3. Users of a cell: $17(8)=\mathbf{136}$, of a cluster: $136(7)=\mathbf{952}$
-4. Network: $952(2000)=\mathbf{1\,904\,000}$
-
-**(b)**
-
-1. City: $15(10)=150$ km². Cell: $2.6(0.8)^2=1.663$ km²
-2. N = 3: $\dfrac{150}{3(1.663)}\approx\mathbf{30}$ clusters. Users of a cell: $\dfrac{750}3(8)=\mathbf{2000}$
-3. Network: $750(8)(30)=\mathbf{180\,000}$ users
-4. N = 7: $\dfrac{150}{7(1.663)}=12.9$, up to $\mathbf{13}$ clusters. Users of a cell: $\dfrac{750}7(8)=857$
-5. Network: $750(8)(13)=\mathbf{78\,000}$ users
-6. The smaller cluster serves more than twice the users.
-
-(For N = 7 the slide writes 285 users per cell, but $\frac{750}7\times8=857$.)
+**AMPS numbers:** uplink 824 to 849 MHz, downlink 869 to 894 MHz. 832 channels: 790 voice and 42 control. [[**أرقام AMPS:** الصاعد من 824 لـ 849 MHz، والنازل من 869 لـ 894 MHz. 832 قناة: 790 صوت و 42 تحكم.]]
+### 4. What the letters mean [[الحروف دي معناها إيه]]
+::: sym
+AMPS | Advanced mobile phone system (1G, America) | نظام الهاتف المحمول المتقدم (أمريكا)
+GSM | Global system for mobile communications (2G) | النظام العالمي للاتصالات المحمولة
+HSCSD | High-speed circuit-switched data: several time slots for one user | بيانات دوائر عالية السرعة: كذا فترة زمنية لمستخدم واحد
+GPRS | General packet radio service (2.5G) | خدمة حزم الراديو العامة
+EDGE | Enhanced data rates for GSM evolution (2.75G) | معدلات بيانات محسنة لتطوير GSM
+UMTS | Universal mobile telecommunications system (3G) | النظام العالمي للاتصالات المتنقلة
+LTE | Long term evolution (4G) | التطور طويل المدى
+VoLTE | Voice over LTE | الصوت فوق LTE
+IP | Internet protocol | بروتوكول الإنترنت
 :::
+### 5. Who is who [[مين بيعمل إيه]]
+| | What they do [[بيعملوا إيه]] | Examples [[أمثلة]] |
+|---|---|---|
+| **Operators** [[المشغلين]] | sell the service and give you the SIM [[بيبيعوا الخدمة ويدوك الـ SIM]] | Orange, Vodafone, Etisalat, WE |
+| **Vendors** [[المصنعين]] | sell the equipment [[بيبيعوا الأجهزة]] | Huawei, Ericsson, Samsung, Nokia, ZTE |
+| **Contractors** [[المقاولين]] | build towers, lay fibre, repair in emergencies [[يبنوا أبراج، ويمدوا ألياف، ويصلحوا الأعطال]] | |
 
+**A cell site** has the base station (BTS), antennas, GPS for exact timing, batteries or a generator, and the **backhaul**, which is the link to the core network. [[**موقع الخلية (cell site)** فيه المحطة (BTS)، والهوائيات، و GPS للتوقيت المظبوط، وبطاريات أو مولد، والـ **backhaul** وهو الوصلة لقلب الشبكة.]]
+
+**The network has three parts:** RSS (phones and base stations), NSS (switching) and OSS (operation). Chapter 3 opens each one. [[**الشبكة 3 أجزاء:** RSS (الموبايلات والمحطات)، و NSS (التحويل)، و OSS (التشغيل). Chapter 3 بيشرح كل واحد.]]
+### 6. Extra details of the lecture [[تفاصيل زيادة من المحاضرة]]
+- **0G (1960):** MTA in Sweden, with vacuum tubes. Transmitters reached 50 miles, with few channels. [[**0G:** نظام MTA في السويد، بصمامات مفرغة. الإرسال كان بيوصل 50 ميل، والقنوات قليلة.]]
+- **1G (1979):** the first network was NTT in Japan. NMT was in the Nordic countries, TACS in the UK, AMPS in America. Martin Cooper of Motorola made the first handheld phone. Voice used FM, control used FSK. [[**1G:** أول شبكة NTT في اليابان. NMT في دول الشمال، و TACS في بريطانيا، و AMPS في أمريكا. Martin Cooper من Motorola عمل أول تليفون يتشال في الإيد. الصوت FM والتحكم FSK.]]
+- **2G:** the GSM group started in 1982, and the first commercial network was in Germany in 1992. Other 2G systems: D-AMPS, and CDMA IS-95A with 9.6 or 14.4 kb/s. [[**2G:** مجموعة GSM بدأت 1982، وأول شبكة تجارية في ألمانيا 1992. أنظمة تانية: D-AMPS، و CDMA IS-95A.]]
+- **2.5G:** WAP brought web pages to the phone, and location services began. IS-95B reached 115.2 kb/s. [[**2.5G:** WAP جاب صفحات الويب للموبايل، وبدأت خدمات الموقع. IS-95B وصل 115.2 kb/s.]]
+- **3G (IMT-2000):** from 144 kb/s to more than 2 Mb/s. GSM became WCDMA (UMTS), and IS-95 became CDMA2000. Always on. [[**3G:** من 144 kb/s لأكتر من 2 Mb/s. GSM بقى WCDMA، و IS-95 بقى CDMA2000. والاتصال دايما شغال.]]
+- **4G:** at least 100 Mb/s down and 50 Mb/s up, with voice over IP. [[**4G:** على الأقل 100 Mb/s نازل و 50 Mb/s طالع، والصوت فوق IP.]]
+- **5G:** 1 to 10 Gb/s, Internet of Everything, cars that talk to each other, NOMA and millimetre waves. [[**5G:** من 1 لـ 10 Gb/s، وإنترنت كل شيء، وعربيات بتكلم بعض، و NOMA، وموجات مليمترية.]]
+!end
 ::: mcq
-Q: 1G was...
-* analog voice with FDMA
-- digital voice with TDMA
-- packet data
+Q: 1G was... [[الجيل الأول كان...]]
+* analog voice with FDMA [[صوت analog مع FDMA]]
+- digital voice with TDMA [[صوت digital مع TDMA]]
+- packet data [[بيانات في حزم]]
 - WCDMA
 > AMPS, NMT, TACS.
-Q: Ericsson and Huawei are...
-- operators
-* vendors
-- contractors
-- regulators
-> They sell the equipment.
-Q: The first generation with only packets (all IP) is...
+Q: Ericsson and Huawei are... [[Ericsson و Huawei هما...]]
+- operators [[مشغلين]]
+* vendors [[مصنعين]]
+- contractors [[مقاولين]]
+- regulators [[جهات تنظيم]]
+> They sell the equipment. [[بيبيعوا الأجهزة.]]
+Q: The first generation with only packets (all IP) is... [[أول جيل كله حزم (IP بس) هو...]]
 - 2G
 - 2.5G
 - 3G
 * 4G
-> LTE has no circuit-switched core.
+> LTE has no circuit-switched core. [[LTE مفيهوش قلب شبكة بالدوائر.]]
 :::
 
 === lec3 | lectures | Chapter 3 | GSM (2G) | Chapter 3, 73 slides, and lectures 5 and 6 of the lectures folder
 ## Numbers to memorise
-!ar أرقام بتيجي دايما. احفظ عمود **P-GSM 900**: رفع 890 لـ 915، نزول 935 لـ 960، يعني 25 MHz لكل اتجاه، والفرق 45 MHz، و 124 carrier.
-!ar كل carrier عرضه **200 kHz** ومتقسم على **8 مستخدمين**. النوع: FDMA + TDMA، والـ modulation اسمه GMSK، والسرعة 270.833 kb/s.
+!ar **أرقام GSM اللي لازم تتحفظ**
+### 1. How GSM shares the air [[GSM بيقسم الهوا إزاي]]
+GSM joins FDMA and TDMA. [[GSM بيجمع بين FDMA و TDMA.]]
+
+1. The band is cut into **carriers** of 200 kHz. This is FDMA. [[النطاق بيتقسم لـ **حوامل (carriers)** كل واحد 200 kHz. ده FDMA.]]
+2. Each carrier is cut in time into **8 time slots**. This is TDMA. [[كل حامل بيتقسم في الزمن لـ **8 فترات زمنية (time slots)**. ده TDMA.]]
+3. One user has one slot on one carrier, again and again. So one carrier serves **8 users**. [[المستخدم له فترة واحدة على حامل واحد، وبتتكرر. يعني الحامل الواحد بيخدم **8 مستخدمين**.]]
+
+**Duplex is FDD.** Each carrier has a partner: uplink in the lower band and downlink in the higher band. The distance between the two is the **duplex distance**. It keeps the strong transmitted signal out of the phone's own receiver. [[**الازدواج FDD:** كل حامل له شريك: الصاعد في النطاق الأقل والنازل في النطاق الأعلى. الفرق بينهم اسمه **مسافة الازدواج (duplex distance)**. ده بيمنع إشارة الإرسال القوية تدخل على مستقبِل الموبايل نفسه.]]
+### 2. The table to learn [[الجدول اللي تحفظه]]
+Learn the column of P-GSM 900 first. [[احفظ عمود P-GSM 900 الأول.]]
+
 | | P-GSM 900 | E-GSM 900 | DCS 1800 | PCS 1900 |
 |---|---|---|---|---|
-| Uplink (MHz) | 890 to 915 | 880 to 915 | 1710 to 1785 | 1850 to 1910 |
-| Downlink (MHz) | 935 to 960 | 925 to 960 | 1805 to 1880 | 1930 to 1990 |
-| Bandwidth | 25 MHz | 35 | 75 | 60 |
-| Duplex distance | 45 MHz | 45 | 95 | 80 |
-| Carriers | **124** | 174 | 374 | 299 |
+| Uplink (MHz) [[الصاعد]] | 890 to 915 | 880 to 915 | 1710 to 1785 | 1850 to 1910 |
+| Downlink (MHz) [[النازل]] | 935 to 960 | 925 to 960 | 1805 to 1880 | 1930 to 1990 |
+| Bandwidth [[عرض النطاق]] | 25 MHz | 35 | 75 | 60 |
+| Duplex distance [[مسافة الازدواج]] | 45 MHz | 45 | 95 | 80 |
+| Carriers [[عدد الحوامل]] | **124** | 174 | 374 | 299 |
 
-Carrier 200 kHz, **FDMA + TDMA**, 8 users per carrier, **GMSK**, 270.833 kb/s, data 9.6 kb/s, speech 13 kb/s.
-Security: SIM authentication, A5/x encryption, TMSI to hide the identity.
-
-::: easy Where 124 comes from
-25 MHz ÷ 200 kHz = 125 carriers. One is left empty as a guard between GSM and its neighbours, so 124. Then 124 × 8 slots = 992 calls at one time.
-!ar 25 MHz ÷ 200 kHz = 125 carrier. واحد بنسيبه فاضي حماية، يبقى **124**. و 124 × 8 = 992 مكالمة في نفس اللحظة.
+| The same for all [[واحد للكل]] | Value [[القيمة]] |
+|---|---|
+| Carrier width [[عرض الحامل]] | 200 kHz |
+| Users per carrier [[مستخدمين الحامل]] | 8 |
+| Modulation [[التضمين]] | **GMSK** |
+| Rate of a carrier [[سرعة الحامل]] | 270.833 kb/s |
+| Speech [[الصوت]] | 13 kb/s |
+| Data [[البيانات]] | 9.6 kb/s |
+### 3. Where 124 comes from [[الـ 124 جاية منين]]
+::: sym
+$n$ | Number of the carrier, from 1 to 124 | رقم الحامل، من 1 لـ 124 | none
+$f_{up}$ | Uplink frequency of this carrier | تردد الوصلة الصاعدة للحامل ده | MHz
+$f_{down}$ | Downlink frequency of this carrier | تردد الوصلة النازلة للحامل ده | MHz
 :::
+1. $\dfrac{25\text{ MHz}}{200\text{ kHz}}=125$ carriers [[اقسم عرض النطاق على عرض الحامل.]]
+2. One is left empty as a guard between GSM and its neighbours, so **124**. [[واحد بنسيبه فاضي حماية بين GSM وجيرانه، يبقى **124**.]]
+3. $124\times8=992$ calls at the same time [[124 حامل × 8 فترات = 992 مكالمة في نفس الوقت.]]
+4. Frequency of a carrier: $f_{up}=890+0.2n$ and $f_{down}=f_{up}+45$ [[تردد الحامل رقم $n$، والنازل أعلى بـ 45 MHz.]]
+### 4. Why these choices [[ليه الاختيارات دي]]
+- **900 or 1800?** 900 MHz reaches further and goes better through walls, so it covers the countryside. 1800 MHz has more carriers and smaller cells, so it serves the city. [[**900 ولا 1800؟** 900 MHz بيوصل أبعد وبيعدي من الحيطان أحسن، فبيغطي الريف. 1800 MHz حوامله أكتر وخلاياه أصغر، فبيخدم المدينة.]]
+- **Why GMSK?** It sends 1 bit per symbol and the wave has a constant amplitude. So the amplifier works at full efficiency and saves the battery. GMSK means Gaussian minimum shift keying. [[**ليه GMSK؟** بيبعت bit واحد في الرمز، والموجة سعتها ثابتة. فالمكبر يشتغل بأعلى كفاءة ويوفر البطارية. GMSK يعني إزاحة دنيا بمرشح جاوسي.]]
+- **Three kinds of security:** the SIM proves who you are (authentication), the algorithm A5 encrypts the air, and the TMSI hides your real number. [[**3 أنواع أمان:** الـ SIM بتثبت انت مين (authentication)، وخوارزمية A5 بتشفر الهوا، والـ TMSI بيخبي رقمك الحقيقي.]]
+
+**Good:** secure and reliable voice, and roaming in the whole world. **Weak:** slow data, not good for multimedia. [[**الميزة:** صوت مؤمن ومضمون، وتجوال في العالم كله. **العيب:** بيانات بطيئة ومش مناسبة للوسائط.]]
+
+The wavelength is about 33 cm for GSM 900 and 17 cm for GSM 1800. [[الطول الموجي حوالي 33 سم في GSM 900، و 17 سم في GSM 1800.]]
+!end
 ::: mcq
-Q: The width of one GSM carrier is...
+Q: The width of one GSM carrier is... [[عرض حامل GSM الواحد...]]
 - 25 kHz
 - 45 MHz
 * 200 kHz
 - 5 MHz
-> And it carries 8 users.
-Q: P-GSM has how many carriers?
+> And it carries 8 users. [[وبيشيل 8 مستخدمين.]]
+Q: P-GSM has how many carriers? [[P-GSM فيه كام حامل؟]]
 - 8
 * 124
 - 174
 - 1000
-> 125 minus one guard carrier.
-Q: The uplink of GSM 900 is...
-* 890 to 915 MHz
-- 935 to 960 MHz
-- 1710 to 1785 MHz
-- 1920 to 1980 MHz
-> The phone uses the lower band.
+> 125 minus one guard carrier. [[125 ناقص حامل واحد للحماية.]]
+Q: The uplink of GSM 900 is... [[الوصلة الصاعدة في GSM 900...]]
+* 890 to 915 MHz [[من 890 لـ 915 MHz]]
+- 935 to 960 MHz [[من 935 لـ 960 MHz]]
+- 1710 to 1785 MHz [[من 1710 لـ 1785 MHz]]
+- 1920 to 1980 MHz [[من 1920 لـ 1980 MHz]]
+> The phone uses the lower band. [[الموبايل بيستخدم النطاق الأقل.]]
 :::
 
 ## Time structure
-!ar كل slot فيه **156.25 bit** في **577 µs**. اقسمهم على بعض = **270.833 kb/s**.
-!ar الـ **frame** = 8 slots = **4.615 ms**. نصيب المستخدم = 270.833 ÷ 8 = 33.85 kb/s.
-!ar **جوه الـ burst:** 57 + 57 داتا، و 26 training عشان الـ multipath، و 8.25 guard عشان الـ bursts متخبطش في بعض، و tail أصفار، و stealing flag للـ FACCH.
-!app slots
+!ar **تقسيم الزمن في GSM**
+### 1. The words [[الكلمات]]
+::: sym
+Slot | Time slot: the short time in which one phone sends | الفترة الزمنية: الوقت القصير اللي موبايل واحد بيبعت فيه | 0.577 ms
+Burst | The piece of signal that fills one slot | الدفقة: قطعة الإشارة اللي بتملا الفترة | 156.25 bits
+Frame | 8 slots, one turn for everybody | الإطار: 8 فترات، دور لكل واحد | 4.615 ms
+Multiframe | 26 frames | الإطار المتعدد: 26 إطار | 120 ms
+$R$ | Bit rate of one carrier | سرعة الحامل الواحد | kb/s
+:::
+### 2. Inside one burst [[جوه الـ burst الواحد]]
 !fig burst | The normal burst: 156.25 bits in 577 µs.
-| Part | Bits | Job |
-|---|---|---|
-| tail (2×) | 3 | always zeros, mark start and stop |
-| data (2×) | 57 | encrypted speech or data |
-| stealing flag (2×) | 1 | was this burst taken for **FACCH** signalling? |
-| training sequence | 26 | estimate the channel, equalise **multipath** |
-| guard period | 8.25 | about 30 µs, stops bursts overlapping |
+!ar الـ burst العادي: 156.25 bit في 577 µs.
 
+| Part [[الجزء]] | Bits [[عدد الـ bits]] | Job [[الشغل]] |
+|---|---|---|
+| **Data** [[بيانات]] | 2 × 57 | encrypted speech or data [[صوت أو بيانات مشفرة]] |
+| **Training sequence** [[تسلسل التدريب]] | 26 | known bits: the receiver learns the channel and removes **multipath** [[bits معروفة: المستقبِل يتعلم القناة ويشيل تعدد المسارات]] |
+| **Stealing flag** [[علامة السرقة]] | 2 × 1 | says if this half was taken for an urgent message (**FACCH**) [[بتقول هل النص ده اتاخد لرسالة مستعجلة]] |
+| **Tail** [[الذيل]] | 2 × 3 | always zeros, mark the start and the end [[أصفار دايما، علامة البداية والنهاية]] |
+| **Guard period** [[فترة الحماية]] | 8.25 | about 30 µs of silence, so that bursts of two phones do not overlap [[حوالي 30 µs سكوت، عشان موبايلين ميدخلوش على بعض]] |
+
+Add them: $2(57)+26+2(1)+2(3)+8.25=156.25$ bits. Without the guard, 148 bits are sent in 546 µs. [[اجمعهم: 156.25 bit. ومن غير الحماية، 148 bit بيتبعتوا في 546 µs.]]
+
+The training bits are in the middle, so that no data bit is far from them. [[الـ training في النص عشان مفيش bit بيانات يبقى بعيد عنه.]]
+
+**Timing advance.** A far phone hears the tower later, and its answer comes back later again. So the tower tells it to send earlier. With this, the guard period can stay small. [[**تقديم التوقيت (timing advance):** الموبايل البعيد بيسمع البرج متأخر، ورده بيوصل متأخر كمان. فالبرج يقوله ابعت بدري شوية. وكده فترة الحماية تفضل صغيرة.]]
+### 3. The speed [[السرعة]]
 ::: rule Speed
 $$R=\frac{156.25}{0.5769\text{ ms}}=270.833\text{ kb/s}\qquad\text{per user}=\frac{270.833}8=33.854\text{ kb/s}$$
-Frame = 8 slots = 1250 bits = **4.615 ms**. Multiframe = 26 frames = **120 ms** (51 for broadcast channels).
+Frame = 8 slots = 1250 bits = **4.615 ms**. Multiframe = 26 frames = **120 ms** (51 frames for the broadcast channels). [[الإطار = 8 فترات = 1250 bit. والإطار المتعدد = 26 إطار (و 51 إطار لقنوات الإذاعة).]]
 :::
-**Transmission chain**: speech encoder (13 kb/s) → channel encoder (22.8) → interleaver → ciphering → burst assembly (33.85) → modulator. Reception is the mirror.
-
-**Power classes**: GSM 900 class 1 to 4 is 2, 0.8, 0.25, 0.13 W in the slides. GSM 1800 class 1 and 2 is 1 and 0.25 W. Why classes: battery, interference, range, design. BTS: 8 classes, 2.5 to 320 W for GSM 900, adjusted in 2 dB steps.
+In the 26 frames, 24 carry speech, one carries the slow control channel (SACCH), and one is empty so that the phone can listen to neighbour cells. [[في الـ 26 إطار: 24 للصوت، وواحد لقناة التحكم البطيئة (SACCH)، وواحد فاضي عشان الموبايل يسمع الخلايا اللي جنبه.]]
 
 ::: easy The numbers are one chain
-You only need two numbers: 156.25 bits and 0.577 ms. Divide them: the rate. Times 8: the frame. Times 26 frames: the multiframe of 120 ms. Everything else follows.
-!ar محتاج رقمين بس: 156.25 bit و 0.577 ms. اقسم = السرعة. اضرب ×8 = الـ frame. اضرب ×26 = الـ multiframe وهي 120 ms.
+You only need two numbers: 156.25 bits and 0.577 ms. Divide them: the rate. Times 8: the frame. Times 26 frames: the multiframe of 120 ms. Everything else follows. [[محتاج رقمين بس: 156.25 bit و 0.577 ms. اقسمهم: السرعة. اضرب الزمن × 8: الإطار. والإطار × 26: الـ 120 ms.]]
 :::
+### 4. From your voice to the air [[من صوتك لحد الهوا]]
+| Step [[الخطوة]] | What it does [[بيعمل إيه]] | Rate after it [[السرعة بعده]] |
+|---|---|---|
+| 1. Speech encoder [[مشفر الصوت]] | turns the voice into few bits [[يحول الصوت لـ bits قليلة]] | **13** kb/s |
+| 2. Channel encoder [[مشفر القناة]] | adds protection bits [[يزود bits حماية]] | **22.8** kb/s |
+| 3. Interleaver [[المبدّل]] | spreads neighbour bits over many bursts [[يفرق الـ bits اللي جنب بعض على bursts كتير]] | 22.8 kb/s |
+| 4. Ciphering [[التشفير السري]] | hides the bits from others [[يخبي الـ bits عن الناس]] | 22.8 kb/s |
+| 5. Burst assembly [[تجميع الـ burst]] | adds training, flags, tail and guard [[يزود training و flags و tail و guard]] | **33.85** kb/s |
+| 6. Modulator [[المضمّن]] | puts 8 users on the carrier [[يحط 8 مستخدمين على الحامل]] | **270.83** kb/s |
+
+The receiver does the same steps in reverse order. [[المستقبِل بيعمل نفس الخطوات بالعكس.]]
+
+**Why interleaving?** If one burst is lost, each word loses only a few bits, and the channel code can repair them. [[**ليه التبديل (interleaving)؟** لو burst ضاع، كل كلمة تخسر bits قليلة بس، وكود القناة يقدر يصلحها.]]
+### 5. Power classes [[فئات القدرة]]
+| Class of the phone [[فئة الموبايل]] | GSM 900 | GSM 1800, 1900 |
+|---|---|---|
+| 1 | 2 W (33 dBm) | 1 W (30 dBm) |
+| 2 | 0.8 W (29 dBm) | 0.25 W (24 dBm) |
+| 3 | 0.25 W (24 dBm) | |
+| 4 | 0.13 W (21 dBm) | |
+
+More power gives more range, but it empties the battery and disturbs other cells. [[قدرة أكتر يعني مدى أبعد، بس بتخلص البطارية وبتشوش على الخلايا التانية.]]
+
+The base station has 8 classes for GSM 900, from 2.5 to 320 W. It changes its power in steps of **2 dB**: at least 6 steps for the coverage, and up to 15 steps for downlink power control. [[البرج له 8 فئات في GSM 900، من 2.5 لـ 320 W. وبيغير قدرته بخطوات **2 dB**: على الأقل 6 خطوات للتغطية، ولحد 15 خطوة للتحكم في القدرة.]]
+!end
+!app slots
 !do burst
 ::: mcq
-Q: The training sequence is used to...
-- encrypt
-* estimate the channel and equalise multipath
-- mark the end
-- carry speech
-> 26 known bits.
-Q: One GSM frame lasts...
+Q: The training sequence is used to... [[الـ training sequence بيستخدم عشان...]]
+- encrypt [[يشفر]]
+* estimate the channel and equalise multipath [[يقدّر القناة ويشيل تعدد المسارات]]
+- mark the end [[يعلّم على النهاية]]
+- carry speech [[يشيل الصوت]]
+> 26 known bits. [[26 bit معروفين.]]
+Q: One GSM frame lasts... [[إطار GSM الواحد مدته...]]
 - 577 µs
 * 4.615 ms
 - 10 ms
 - 120 ms
-> 8 slots of 0.577 ms.
-Q: The guard period is there so that...
-* bursts of different phones do not overlap
-- the speech is encrypted
-- the battery charges
-- the phone can roam
-> The phones are at different distances.
+> 8 slots of 0.577 ms. [[8 فترات كل واحدة 0.577 ms.]]
+Q: The guard period is there so that... [[فترة الحماية موجودة عشان...]]
+* bursts of different phones do not overlap [[bursts الموبايلات المختلفة متدخلش على بعض]]
+- the speech is encrypted [[الصوت يتشفر]]
+- the battery charges [[البطارية تشحن]]
+- the phone can roam [[الموبايل يعمل تجوال]]
+> The phones are at different distances. [[الموبايلات على مسافات مختلفة.]]
 :::
 
 ## Architecture (learn this drawing)
-!ar **الرسمة دي بتيجي.** 3 مجموعات: **RSS** (الموبايل والأبراج)، **NSS** (السنترال وقواعد البيانات)، **OSS** (الصيانة).
-!ar **الطريق:** MS ← BTS ← BSC ← MSC ← GMSC ← PSTN. والوصلات: **Um** ثم **Abis** ثم **A**.
-!ar **قواعد البيانات:** HLR الأصل الدايم. VLR نسخة مؤقتة. AuC للأمان. EIR للأجهزة المسروقة.
-!app call
+!ar **بناء الشبكة (الرسمة دي بتيجي)**
+### 1. Learn the path first [[احفظ الطريق الأول]]
 !fig gsm | Three subsystems. The blocks talk through the Um, Abis and A interfaces.
-| Block | Job in one line |
-|---|---|
-| **MS** = ME + SIM | the phone. ME has the **IMEI**, SIM has the **IMSI** |
-| **BTS** | radio: coding, ciphering, modulation, power control, timing advance |
-| **BSC** | controls many BTSs: radio resources, **handover**, power |
-| **TRAU** | speech 64 ↔ 13 kb/s, rate adaptation for data |
-| **MSC** | switching, routing, paging, handover, **billing** |
-| **GMSC** | the gate to other networks (PSTN) |
-| **HLR** | permanent database, **one per network**: IMSI, MSISDN, services, current location |
-| **VLR** | temporary copy for visitors in the MSC area: TMSI, LAI |
-| **AuC** | Ki and algorithms A3, A8, makes the triples |
-| **EIR** | IMEI lists: **white** (valid), **black** (stolen, barred), **grey** (watched) |
-| **OMC** | fault, configuration, software and performance management |
+!ar 3 أنظمة فرعية. والمربعات بتكلم بعض عن طريق Um و Abis و A.
 
-RSS = MS + BSS (BTS, BSC, TRAU). NSS = MSC, GMSC, HLR, VLR, AuC, EIR. OSS = OMC. **NSS + OSS = core network**.
-
-::: easy A company with reception desks
-BTS = the microphone at the door. BSC = the shift manager of many doors. MSC = the switchboard. HLR = the head office file about you. VLR = the visitor book of this branch: a copy while you are here. EIR = the list of stolen phones. GMSC = the main gate to other companies.
-!ar BTS هو المايك على الباب. BSC مدير كذا باب. MSC هو السنترال. HLR ملفك الأصلي في الإدارة. VLR دفتر الزوار بتاع الفرع. EIR كشف الموبايلات المسروقة. GMSC البوابة للشبكات التانية.
+1. The phone (**MS**) talks to the tower (**BTS**). This link is **Um**, the air. [[الموبايل (**MS**) بيكلم البرج (**BTS**). الوصلة دي اسمها **Um**، وهي الهوا.]]
+2. The BTS talks to its manager, the **BSC**. This link is **Abis**. [[الـ BTS بيكلم مديره **BSC**. الوصلة دي اسمها **Abis**.]]
+3. The BSC talks to the exchange, the **MSC**. This link is **A**. [[الـ BSC بيكلم السنترال **MSC**. الوصلة دي اسمها **A**.]]
+4. The MSC goes out through the gate, the **GMSC**, to the landline network **PSTN**. [[الـ MSC بيخرج من البوابة **GMSC** للشبكة الأرضية **PSTN**.]]
+5. Hang the databases on the MSC: **HLR, VLR, AuC, EIR**. [[علّق قواعد البيانات على الـ MSC: **HLR و VLR و AuC و EIR**.]]
+### 2. The three subsystems [[الأنظمة التلاتة]]
+::: sym
+RSS | Radio subsystem: the phones and the BSS | نظام الراديو: الموبايلات والـ BSS
+BSS | Base station subsystem: BTS, BSC and TRAU | نظام المحطات: BTS و BSC و TRAU
+NSS | Network and switching subsystem: MSC, GMSC, HLR, VLR, AuC, EIR | نظام الشبكة والتحويل: السنترالات وقواعد البيانات
+OSS | Operation subsystem: the OMC | نظام التشغيل: فيه الـ OMC
 :::
+**NSS + OSS = core network.** [[**NSS + OSS = قلب الشبكة (core network).**]]
+### 3. Every block: name and job [[كل مربع: اسمه وشغلته]]
+::: sym
+MS | Mobile station: the phone. It is ME + SIM | المحطة المتنقلة: الموبايل. وهو ME + SIM
+ME | Mobile equipment: the device. It has the IMEI | الجهاز نفسه. جواه الـ IMEI
+SIM | Subscriber identity module: the card. It has the IMSI | وحدة هوية المشترك: الشريحة. جواها الـ IMSI
+BTS | Base transceiver station: the radio of one cell | محطة الإرسال والاستقبال: راديو الخلية
+BSC | Base station controller: manages many BTSs, channels, power and handover | متحكم المحطات: بيدير كذا BTS والقنوات والقدرة والنقل
+TRAU | Transcoder and rate adaptation unit: changes speech between 64 and 13 kb/s | وحدة تحويل الترميز: بتحول الصوت بين 64 و 13 kb/s
+MSC | Mobile switching centre: switching, routing, paging, handover, billing | مركز تحويل المحمول: تحويل وتوجيه ونداء ونقل وفواتير
+GMSC | Gateway MSC: the gate to other networks | البوابة للشبكات التانية
+PSTN | Public switched telephone network: the landlines | شبكة التليفونات الأرضية
+HLR | Home location register: the permanent file of every subscriber | سجل الموقع الأصلي: الملف الدايم لكل مشترك
+VLR | Visitor location register: a temporary copy for the phones in this area | سجل الزوار: نسخة مؤقتة للموبايلات اللي في المنطقة
+AuC | Authentication centre: the secret key Ki and the algorithms A3 and A8 | مركز التحقق: المفتاح السري Ki وخوارزميات A3 و A8
+EIR | Equipment identity register: lists of IMEI numbers | سجل هوية الأجهزة: كشوف أرقام الـ IMEI
+OMC | Operation and maintenance centre: faults, settings, software, statistics | مركز التشغيل والصيانة: أعطال وإعدادات وبرامج وإحصائيات
+:::
+::: easy A company with reception desks
+BTS = the microphone at the door. BSC = the shift manager of many doors. MSC = the switchboard. HLR = the head office file about you. VLR = the visitor book of this branch. EIR = the list of stolen phones. GMSC = the main gate to other companies. [[الـ BTS هو المايك على الباب. الـ BSC مدير كذا باب. الـ MSC هو السنترال. الـ HLR ملفك الأصلي في الإدارة. الـ VLR دفتر زوار الفرع. الـ EIR كشف الموبايلات المسروقة. الـ GMSC البوابة للشركات التانية.]]
+:::
+### 4. HLR against VLR, the favourite question [[الفرق بين HLR و VLR، السؤال المفضل]]
+| | HLR | VLR |
+|---|---|---|
+| **How many** [[كام واحد]] | one for the network [[واحد للشبكة كلها]] | one for each MSC area [[واحد لكل منطقة MSC]] |
+| **Data** [[البيانات]] | **permanent** [[دايمة]] | **temporary** copy [[نسخة مؤقتة]] |
+| **Holds** [[جواه]] | IMSI, MSISDN, services, current VLR and MSC, authentication data [[IMSI و MSISDN وخدماتك، وانت فين دلوقتي، وبيانات التحقق]] | TMSI, LAI, services, idle or busy [[TMSI و LAI وخدماتك، وفاضي ولا مشغول]] |
+| **Why** [[ليه]] | the master file: it routes calls and SMS to you [[الملف الأصلي: بيوصل لك المكالمات والرسايل]] | quick answers near the user [[رد سريع قريب من المستخدم]] |
+
+1. You enter a new MSC area. [[تدخل منطقة MSC جديدة.]]
+2. The VLR of this area copies your file from the HLR. [[الـ VLR بتاع المنطقة ينسخ ملفك من الـ HLR.]]
+3. Each call then asks the near VLR, not the far HLR. [[كل مكالمة بعد كده تسأل الـ VLR القريب، مش الـ HLR البعيد.]]
+4. You leave, and the copy is deleted. [[تمشي، والنسخة تتمسح.]]
+### 5. How authentication works [[التحقق بيحصل إزاي]]
+::: sym
+Ki | Secret key, in the SIM and in the AuC. It never goes over the air | المفتاح السري، في الـ SIM وفي الـ AuC. عمره ما بيتبعت في الهوا
+RAND | Random number from the network | رقم عشوائي من الشبكة
+SRES | Signed response: the answer to the RAND | الرد الموقّع: الإجابة على RAND
+Kc | Key for encrypting the call | مفتاح تشفير المكالمة
+A3, A8, A5 | Algorithms: A3 makes SRES, A8 makes Kc, A5 encrypts | خوارزميات: A3 بيعمل SRES، و A8 بيعمل Kc، و A5 بيشفر
+:::
+1. The network sends RAND to the phone. [[الشبكة تبعت RAND للموبايل.]]
+2. Both sides calculate SRES from RAND and Ki with A3. [[الطرفين يحسبوا SRES من RAND و Ki بـ A3.]]
+3. The phone sends its SRES. If the two are equal, you are real. [[الموبايل يبعت SRES بتاعه. لو الاتنين زي بعض يبقى انت حقيقي.]]
+4. Both sides make Kc with A8, and A5 encrypts the call with it. [[الطرفين يعملوا Kc بـ A8، و A5 يشفر المكالمة بيه.]]
+
+The three values RAND, SRES and Kc are the **triplet**. The AuC makes it when the VLR asks. [[التلات قيم RAND و SRES و Kc اسمهم **triplet (الثلاثية)**. الـ AuC بيعملهم لما الـ VLR يطلب.]]
+
+**EIR** checks the device, not the person. **White list**: valid. **Black list**: stolen and barred. **Grey list**: watched. [[الـ **EIR** بيتأكد من الجهاز مش من الشخص. **القائمة البيضا:** سليم. **السودا:** مسروق وممنوع. **الرمادي:** تحت المراقبة.]]
+### 6. The jobs in full [[الشغل بالتفصيل]]
+- **BTS, eight jobs:** channel coding with interleaving, ciphering, building the burst, modulation, power control, timing advance, frequency hopping, synchronisation. [[**BTS، 8 شغلانات:** تشفير القناة والتبديل، والتشفير السري، وبناء الـ burst، والتضمين، والتحكم في القدرة، وتقديم التوقيت، والقفز الترددي، والتزامن.]]
+- **BSC:** gives and takes radio channels, handover between its BTSs, power and timing advance, switches traffic between BTS and MSC, watches the links, measures the traffic. [[**BSC:** يدي القنوات وياخدها، والنقل بين أبراجه، والقدرة والتوقيت، وتحويل الحركة بين BTS و MSC، ومراقبة الوصلات، وقياس الحركة.]]
+- **Why is there a BSC?** Handovers between two cells of the same BSC are done there, so the MSC is not disturbed. [[**ليه فيه BSC؟** النقل بين خليتين على نفس الـ BSC بيخلص عنده، فمش بيشغل الـ MSC.]]
+- **TRAU:** the MSC is a normal telephone exchange with 64 kb/s, but the radio has 13 or 6.5 kb/s. Signalling passes without change. [[**TRAU:** الـ MSC سنترال عادي بـ 64 kb/s، لكن الراديو 13 أو 6.5 kb/s. والإشارات التحكمية بتعدي زي ما هي.]]
+- **MSC:** switching and routing, signalling with other MSCs, paging, call forwarding, handover between BSCs, charging, traffic measurement. [[**MSC:** تحويل وتوجيه، وإشارات مع MSC تاني، والنداء، وتحويل المكالمات، والنقل بين الـ BSCs، والحساب، وقياس الحركة.]]
+- **OMC:** fault, configuration, software, security and performance management. OMC-B looks after the BSS, OMC-S after the switching part. [[**OMC:** إدارة الأعطال والإعدادات والبرامج والأمان والأداء. الـ OMC-B للـ BSS، والـ OMC-S لجزء التحويل.]]
+!end
 !app build gsm
 ::: mcq
-Q: Which database is there only once per network?
+Q: Which database is there only once per network? [[أنهي قاعدة بيانات موجودة مرة واحدة في الشبكة؟]]
 - VLR
 * HLR
 - BSC
 - BTS
-> The VLR is one per MSC area.
-Q: A stolen phone is blocked by its...
-- IMSI in the HLR
-* IMEI in the EIR
-- TMSI in the VLR
-- MSISDN in the MSC
-> Black list.
-Q: The interface between BTS and BSC is...
+> The VLR is one per MSC area. [[الـ VLR واحد لكل منطقة MSC.]]
+Q: A stolen phone is blocked by its... [[الموبايل المسروق بيتقفل عن طريق...]]
+- IMSI in the HLR [[IMSI في الـ HLR]]
+* IMEI in the EIR [[IMEI في الـ EIR]]
+- TMSI in the VLR [[TMSI في الـ VLR]]
+- MSISDN in the MSC [[MSISDN في الـ MSC]]
+> Black list. [[القائمة السودا.]]
+Q: The interface between BTS and BSC is... [[الوصلة بين BTS و BSC اسمها...]]
 - Um
 * Abis
 - A
 - Iub
-> Um is the air, A goes to the MSC.
-Q: Which block changes speech between 64 and 13 kb/s?
+> Um is the air, A goes to the MSC. [[الـ Um هو الهوا، والـ A رايح للـ MSC.]]
+Q: Which block changes speech between 64 and 13 kb/s? [[أنهي مربع بيحول الصوت بين 64 و 13 kb/s؟]]
 - BTS
 * TRAU
 - HLR
 - EIR
-> The MSC works like a telephone exchange with 64 kb/s.
+> The MSC works like a telephone exchange with 64 kb/s. [[الـ MSC شغال زي سنترال التليفونات بـ 64 kb/s.]]
 :::
 
 ## Identities
-!ar **IMSI** رقم الشريحة: MCC (3) + MNC (2) + MSIN (10). **MSISDN** الرقم اللي بتطلبه: CC + NDC + SN. **LAI** مكانك: MCC + MNC + LAC. **IMEI** رقم الجهاز: 15 رقم.
-!ar **مصر:** MCC = 602 و CC = 20. متلخبطش بينهم: الـ MCC للشبكة، والـ CC للمكالمة.
-::: rule Build the numbers
-$$\text{IMSI}=\text{MCC (3)}+\text{MNC (2)}+\text{MSIN (10)}$$
-$$\text{MSISDN}=\text{CC}+\text{NDC}+\text{SN}\qquad\text{(the number you dial)}$$
-$$\text{LAI}=\text{MCC}+\text{MNC}+\text{LAC}\qquad\text{CGI}=\text{LAI}+\text{CI}$$
-$$\text{IMEI}=\text{TAC (8)}+\text{SN (6)}+\text{CD (1)}=15\text{ digits},\ \texttt{*\#06\#}$$
+!ar **أرقام الهوية: الشخص والجهاز والمكان**
+### 1. What needs a number [[إيه اللي محتاج رقم]]
+Three different things need a number: the **person** (the SIM), the **device**, and the **place**. [[3 حاجات مختلفة محتاجة رقم: **الشخص** (الشريحة)، و**الجهاز**، و**المكان**.]]
+### 2. The numbers and their names [[الأرقام وأساميها]]
+::: sym
+IMSI | International mobile subscriber identity: the name of the SIM inside the network. You never dial it | هوية المشترك الدولية: اسم الشريحة جوه الشبكة. عمرك ما بتطلبه
+MSISDN | Mobile subscriber ISDN number: the number people dial | رقم المشترك: الرقم اللي الناس بتطلبه
+TMSI | Temporary mobile subscriber identity: sent over the air in place of the IMSI, so nobody can follow you | هوية مؤقتة: بتتبعت في الهوا بدل الـ IMSI عشان محدش يتتبعك
+IMEI | International mobile equipment identity: the serial number of the device. `*#06#` shows it | هوية الجهاز الدولية: الرقم المسلسل للجهاز. بيظهر بـ `*#06#`
+MSRN | Mobile station roaming number: a temporary number to route one call to the MSC where you are | رقم التجوال: رقم مؤقت يوصل مكالمة واحدة للـ MSC اللي انت عنده
+LAI | Location area identity: names a group of cells | هوية منطقة الموقع: اسم مجموعة خلايا
+CGI | Cell global identity: names one cell | هوية الخلية العالمية: اسم خلية واحدة
 :::
-| Egypt | MCC | MNC | CC | NDC |
+### 3. The small parts [[الأجزاء الصغيرة]]
+::: sym
+MCC | Mobile country code: 3 digits | كود الدولة للمحمول: 3 أرقام
+MNC | Mobile network code: 2 digits, the operator | كود الشبكة: رقمين، الشركة
+MSIN | Mobile subscriber identification number: 10 digits | رقم تعريف المشترك: 10 أرقام
+CC | Country code for telephone calls | كود الدولة للمكالمات
+NDC | National destination code: the operator in the phone number | كود الشركة في رقم التليفون
+SN | Subscriber number. In the IMEI it means serial number | رقم المشترك. وفي الـ IMEI يعني الرقم المسلسل
+LAC | Location area code | كود منطقة الموقع
+CI | Cell identity | رقم الخلية
+TAC | Type allocation code: 8 digits, type and maker of the phone | كود النوع: 8 أرقام، نوع الموبايل والمصنع
+CD | Check digit: 1 digit | رقم التأكد: رقم واحد
+:::
+### 4. Build the numbers [[كوّن الأرقام]]
+::: rule Build the numbers
+$$\text{IMSI}=\text{MCC}+\text{MNC}+\text{MSIN}\qquad\text{digits: }3+2+10$$
+$$\text{MSISDN}=\text{CC}+\text{NDC}+\text{SN}$$
+$$\text{LAI}=\text{MCC}+\text{MNC}+\text{LAC}\qquad\text{CGI}=\text{LAI}+\text{CI}$$
+$$\text{IMEI}=\text{TAC}+\text{SN}+\text{CD}\qquad\text{digits: }8+6+1=15$$
+Here + means: write the parts one after the other. It is not addition. [[علامة + هنا يعني رص الأجزاء ورا بعض، مش جمع.]]
+:::
+| Egypt [[مصر]] | MCC | MNC | CC | NDC |
 |---|---|---|---|---|
 | Orange | 602 | 01 | 20 | 12 |
 | Vodafone | 602 | 02 | 20 | 10 |
 | Etisalat | 602 | 03 | 20 | 11 |
 
-Other MCC: Germany 262, Canada 302, UAE 424. Other CC: Germany 49, USA 1, UK 44.
+Other MCC: Germany 262, Canada 302, UAE 424. Other CC: Germany 49, USA 1, UK 44. [[أكواد MCC تانية: ألمانيا 262، كندا 302، الإمارات 424. وأكواد CC: ألمانيا 49، أمريكا 1، بريطانيا 44.]]
 
-**Service areas, large to small**: national → PLMN (one operator) → MSC/VLR → location area → cell. The network pages a phone in its whole **location area**.
+::: watch MCC or CC?
+Both mean the country. MCC is for mobile networks (Egypt 602). CC is for telephone calls (Egypt 20). [[الاتنين معناهم الدولة. الـ MCC لشبكات المحمول (مصر 602)، والـ CC للمكالمات (مصر 20).]]
+:::
+**Why two numbers, IMSI and MSISDN?** You can change your SIM and keep your phone number. Only the link between the two in the HLR changes. [[**ليه رقمين، IMSI و MSISDN؟** عشان تقدر تغير الشريحة وتفضل بنفس رقمك. اللي بيتغير هو الربط بينهم في الـ HLR.]]
+### 5. The areas, large to small [[المناطق من الكبير للصغير]]
 !fig areas | Each box is inside the next one.
+!ar كل مربع جوه المربع الأكبر منه.
 
+| Area [[المنطقة]] | Named by [[اسمها بـ]] | Note [[ملاحظة]] |
+|---|---|---|
+| **National** [[الدولة]] | MCC, CC | one country [[دولة واحدة]] |
+| **PLMN** [[شبكة شركة واحدة]] | MNC, NDC | one operator [[شركة واحدة]] |
+| **MSC/VLR area** [[منطقة MSC]] | its address in the HLR [[عنوانها في الـ HLR]] | a base station belongs to one MSC only [[البرج تابع لـ MSC واحد بس]] |
+| **Location area** [[منطقة الموقع]] | LAC, LAI | about 30 cells. From one cell up to the whole MSC area [[حوالي 30 خلية. من خلية واحدة لحد منطقة الـ MSC كلها]] |
+| **Cell** [[الخلية]] | CI, CGI | one BTS [[برج واحد]] |
+
+PLMN means public land mobile network. [[PLMN يعني شبكة المحمول الأرضية العامة.]]
+
+1. While you do nothing, the network knows your location area, not your cell. [[وانت مش بتعمل حاجة، الشبكة عارفة منطقة الموقع بتاعتك، مش الخلية.]]
+2. You enter a new location area: the phone reports it. This is a **location update**, and the VLR is updated. [[تدخل منطقة جديدة: الموبايل يبلغ. ده اسمه **تحديث الموقع (location update)**، والـ VLR بيتحدث.]]
+3. You enter a new VLR area: the HLR is updated too. [[تدخل منطقة VLR جديدة: الـ HLR بيتحدث كمان.]]
+4. A call comes: the network calls you in all cells of the area. This is **paging**. [[تيجي مكالمة: الشبكة تنادي عليك في كل خلايا المنطقة. ده اسمه **النداء (paging)**.]]
+
+Large areas mean more paging. Small areas mean more updates. [[منطقة كبيرة يعني نداء أكتر. منطقة صغيرة يعني تحديثات أكتر.]]
+### 6. What is inside the SIM [[إيه اللي جوه الـ SIM]]
+| Kind [[النوع]] | Data [[البيانات]] |
+|---|---|
+| **Permanent** [[دايم]] | IMSI, Ki, MSISDN |
+| **Temporary** [[مؤقت]] | TMSI, LAI, CGI |
+| **Services** [[خدمات]] | language, phone book, service numbers [[اللغة ودليل الأسماء وأرقام الخدمة]] |
+
+A phone with two SIMs has two IMEIs. [[الموبايل اللي بشريحتين له رقمين IMEI.]]
+!end
 ::: q Try it: build the numbers
-Vodafone Egypt: MCC 602, MNC 02, CC 20, NDC 10. MSIN 1234567890, subscriber number 12345678, location area code 25. Write IMSI, MSISDN, LAI, and the CGI for cell 7.
+Vodafone Egypt: MCC 602, MNC 02, CC 20, NDC 10. MSIN 1234567890, subscriber number 12345678, location area code 25. Write IMSI, MSISDN, LAI, and the CGI for cell 7. [[اكتب IMSI و MSISDN و LAI، والـ CGI للخلية رقم 7.]]
 !hint Write the parts one after the other in the right order.
-!ar رص الأرقام ورا بعض بالترتيب.
+!ar رص الأجزاء ورا بعض بالترتيب الصح.
 ---
-1. IMSI = 602 02 1234567890 → **602021234567890** (15 digits)
-2. MSISDN = 20 10 12345678 → **201012345678**
-3. LAI = 602 02 25 → **6020225**
-4. CGI = LAI + CI → **6020225 7**
+1. IMSI = 602 02 1234567890 → **602021234567890** (15 digits) [[MCC وبعدين MNC وبعدين MSIN. 15 رقم.]]
+2. MSISDN = 20 10 12345678 → **201012345678** [[CC وبعدين NDC وبعدين رقم المشترك.]]
+3. LAI = 602 02 25 → **6020225** [[MCC وبعدين MNC وبعدين LAC.]]
+4. CGI = LAI + CI → **6020225 7** [[الـ LAI وبعده رقم الخلية.]]
 :::
 !do ids
 ::: mcq
-Q: LAI is made of...
+Q: LAI is made of... [[الـ LAI بيتكون من...]]
 - CC + NDC + SN
 * MCC + MNC + LAC
 - MCC + MNC + MSIN
 - TAC + SN + CD
-> Add CI and you get the CGI.
-Q: The number you dial is the...
+> Add CI and you get the CGI. [[زود CI يبقى CGI.]]
+Q: The number you dial is the... [[الرقم اللي بتطلبه اسمه...]]
 - IMSI
 * MSISDN
 - IMEI
 - TMSI
 > CC + NDC + SN.
-Q: TMSI is used to...
-* hide the real identity on the air
-- find a stolen phone
-- count the bill
-- choose the frequency
-> It is temporary and changes.
+Q: TMSI is used to... [[الـ TMSI بيستخدم عشان...]]
+* hide the real identity on the air [[يخبي الهوية الحقيقية في الهوا]]
+- find a stolen phone [[يلاقي موبايل مسروق]]
+- count the bill [[يحسب الفاتورة]]
+- choose the frequency [[يختار التردد]]
+> It is temporary and changes. [[مؤقت وبيتغير.]]
 :::
 
 ## Call sequences
-!ar **من أرضي لموبايل:** PSTN ← GMSC ← يسأل HLR (هو فين؟) ← MSC ← VLR ← paging ← قناة ← كلام.
-!ar **من موبايل لموبايل:** نفس الفكرة، بس MSC-A هو اللي بيسأل الـ HLR. والـ VLR بيدي رقم مؤقت اسمه **MSRN** عشان المكالمة توصل.
-!ar **من موبايل لأرضي:** MSC يتأكد من الرصيد والأمان، وبعدين GMSC ← PSTN.
-**Mobile to mobile**: MS-A → BTS → BSC → MSC-A → **HLR** (where is B?) → VLR-B gives the roaming number **MSRN** → MSC-B → **paging** through BSC and BTS → B answers → traffic channel → talk → MSC releases.
-**Land to mobile**: PSTN dials the MSISDN → **GMSC** → asks the HLR (MAP "send routing information") → serving MSC → VLR → paging in the location area → TCH → talk.
-**Mobile to land**: MS → BTS → BSC → MSC (checks authentication, balance, resources) → GMSC → PSTN → local exchange → rings.
+!ar **خطوات المكالمة بالترتيب**
+### 1. Two questions decide everything [[سؤالين بيحددوا كل حاجة]]
+Every call to a mobile answers two questions. [[أي مكالمة لموبايل بتجاوب على سؤالين.]]
 
-::: easy One question decides everything
-Every call to a mobile starts with one question to the HLR: "Where is he now?" The answer is the MSC area. Then that MSC pages the whole location area: "Are you here?" Learn these two questions and you can write the sequence in any direction.
-!ar أي مكالمة لموبايل بتبدأ بسؤال للـ HLR: "هو فين دلوقتي؟" الإجابة: في منطقة MSC كذا. وبعدين الـ MSC ده ينادي في الـ location area كلها: "انت هنا؟". احفظ السؤالين دول وتكتب أي sequence.
-:::
+1. **Where is he?** Ask the HLR. The answer is an MSC area. [[**هو فين؟** اسأل الـ HLR. الإجابة منطقة MSC.]]
+2. **Is he there now?** Page the whole location area. [[**هو هناك دلوقتي؟** نادي في منطقة الموقع كلها.]]
+
+Learn these two and you can write the sequence in any direction. [[احفظ السؤالين دول وتكتب الخطوات في أي اتجاه.]]
+### 2. Landline to mobile [[من أرضي لموبايل]]
+1. The landline network (PSTN) sees the number and sends the call to the **GMSC**. [[الشبكة الأرضية (PSTN) تشوف الرقم وتبعت المكالمة للـ **GMSC**.]]
+2. The GMSC asks the **HLR**: where is this MSISDN? The message is called "send routing information". [[الـ GMSC يسأل الـ **HLR**: الرقم ده فين؟ الرسالة اسمها "send routing information".]]
+3. The HLR asks the **VLR** of that area. It gives a temporary number, the **MSRN**. [[الـ HLR يسأل الـ **VLR** بتاع المنطقة، فيدي رقم مؤقت اسمه **MSRN**.]]
+4. With the MSRN the GMSC connects the call to the right **MSC**. [[بالـ MSRN، الـ GMSC يوصل المكالمة للـ **MSC** الصح.]]
+5. The MSC asks its VLR for the location area and the TMSI. [[الـ MSC يسأل الـ VLR عن منطقة الموقع والـ TMSI.]]
+6. All towers of the area send a **paging** message on the PCH. [[كل أبراج المنطقة تبعت رسالة **نداء** على PCH.]]
+7. The phone answers on the **RACH** and gets a channel on the **AGCH**. [[الموبايل يرد على **RACH** وياخد قناة على **AGCH**.]]
+8. Authentication and ciphering on the **SDCCH**. [[التحقق والتشفير على **SDCCH**.]]
+9. The phone rings, a traffic channel **TCH** is given, and you talk. [[الموبايل يرن، وتتاخد قناة كلام **TCH**، وتتكلموا.]]
+
+The next part explains the channels PCH, RACH, AGCH, SDCCH and TCH. [[الجزء اللي بعد ده بيشرح القنوات PCH و RACH و AGCH و SDCCH و TCH.]]
+### 3. Mobile to mobile [[من موبايل لموبايل]]
+A is the caller. B is the one he calls. [[A هو اللي بيتصل، و B هو اللي بيتصلوا بيه.]]
+
+1. A dials. The request goes to the BTS. [[A يطلب الرقم، والطلب يروح للـ BTS.]]
+2. BTS → BSC → MSC-A. [[من BTS لـ BSC لـ MSC-A.]]
+3. MSC-A looks at the number. B is not here, so it asks the **HLR**. [[الـ MSC-A يبص على الرقم. B مش عنده، فيسأل الـ **HLR**.]]
+4. The HLR answers which VLR knows B. [[الـ HLR يقول مين الـ VLR اللي عارف B.]]
+5. That VLR gives the roaming number, the **MSRN**. [[الـ VLR ده يدي رقم التجوال **MSRN**.]]
+6. The call goes to MSC-B, which asks its VLR for the state of B. [[المكالمة تروح لـ MSC-B، ويسأل الـ VLR عن حالة B.]]
+7. **Paging** of B through the BSCs and BTSs. [[**نداء** على B عن طريق الـ BSCs والـ BTSs.]]
+8. B answers, and MSC-B sets up a traffic channel. [[B يرد على النداء، و MSC-B يجهز قناة كلام.]]
+9. B rings, and A hears the tone. [[B يرن، و A يسمع النغمة.]]
+10. B picks up: they talk. [[B يفتح ويتكلموا.]]
+11. One hangs up. The MSC releases the channels and writes the bill. [[واحد يقفل. الـ MSC يفضي القنوات ويكتب الفاتورة.]]
+### 4. Mobile to landline [[من موبايل لأرضي]]
+No search is needed, because a landline does not move. [[مش محتاجين بحث، لأن الأرضي مش بيتحرك.]]
+
+1. MS → BTS. [[من الموبايل للبرج.]]
+2. BTS → BSC. [[من البرج للـ BSC.]]
+3. The MSC checks authentication, balance and free resources. [[الـ MSC يتأكد من الهوية والرصيد والقنوات الفاضية.]]
+4. MSC → GMSC. [[من الـ MSC للبوابة.]]
+5. GMSC → PSTN → local exchange. [[من البوابة للشبكة الأرضية للسنترال المحلي.]]
+6. The landline rings. [[الأرضي يرن.]]
+7. They talk, then everything is released. [[يتكلموا، وبعدين كل حاجة تتفضى.]]
+!end
+!app call
 ::: mcq
-Q: A landline calls a mobile. Which block asks the HLR?
+Q: A landline calls a mobile. Which block asks the HLR? [[تليفون أرضي بيتصل بموبايل. مين بيسأل الـ HLR؟]]
 - BSC
 - VLR
 * GMSC
 - BTS
-> The gate asks where the subscriber is.
-Q: Paging is sent in...
-- one cell
-* the whole location area
-- the whole network
-- the next country
-> The network knows the area, not the cell.
-Q: The MSRN is...
-* a temporary number to route the call to the visited MSC
-- the serial number of the phone
-- the number of the SIM
-- a frequency
-> The VLR gives it.
+> The gate asks where the subscriber is. [[البوابة بتسأل المشترك فين.]]
+Q: Paging is sent in... [[النداء (paging) بيتبعت في...]]
+- one cell [[خلية واحدة]]
+* the whole location area [[منطقة الموقع كلها]]
+- the whole network [[الشبكة كلها]]
+- the next country [[الدولة اللي جنبنا]]
+> The network knows the area, not the cell. [[الشبكة عارفة المنطقة مش الخلية.]]
+Q: The MSRN is... [[الـ MSRN هو...]]
+* a temporary number to route the call to the visited MSC [[رقم مؤقت يوصل المكالمة للـ MSC اللي انت عنده]]
+- the serial number of the phone [[الرقم المسلسل للموبايل]]
+- the number of the SIM [[رقم الشريحة]]
+- a frequency [[تردد]]
+> The VLR gives it. [[الـ VLR هو اللي بيديه.]]
 :::
 
 ## Channels
-!ar **Physical channel** هو الـ slot نفسه (العربية). **Logical channel** هو اللي جواه (البضاعة).
-!ar **4 مجموعات:** TCH للكلام. BCH إذاعة لكل الناس (FCCH, SCH, BCCH). CCCH لبداية المكالمة (PCH, RACH, AGCH). DCCH ليك انت لوحدك (SDCCH, SACCH, FACCH).
-!ar **RACH** هي الوحيدة في الـ CCCH اللي طالعة من الموبايل.
-**Physical channel** = one time slot on one carrier (a lorry). **Logical channel** = what is inside (the load).
+!ar **القنوات: الطريق والبضاعة**
+### 1. Physical and logical [[قناة مادية وقناة منطقية]]
+**Physical channel:** one time slot on one carrier. It is a lorry that leaves every 4.615 ms. [[**القناة المادية (physical):** فترة زمنية على حامل. زي عربية نقل بتطلع كل 4.615 ms.]]
+
+**Logical channel:** what is inside the slot today. It is the load of the lorry. [[**القناة المنطقية (logical):** اللي جوه الفترة النهارده. زي بضاعة العربية.]]
+### 2. The four groups [[الأربع مجموعات]]
 !fig gsmch | The logical channel tree.
-| Channel | Direction | For |
+!ar شجرة القنوات المنطقية.
+
+1. **TCH**, traffic channels: your speech. [[**TCH** قنوات الحركة: كلامك.]]
+2. **BCH**, broadcast channels: from the tower to every phone in the cell. [[**BCH** قنوات الإذاعة: من البرج لكل موبايلات الخلية.]]
+3. **CCCH**, common control channels: to start a contact. [[**CCCH** قنوات التحكم المشتركة: لبداية الاتصال.]]
+4. **DCCH**, dedicated control channels: for one phone only. [[**DCCH** قنوات التحكم المخصصة: لموبايل واحد بس.]]
+### 3. Every channel: name and job [[كل قناة: اسمها وشغلتها]]
+| Channel [[القناة]] | Direction [[الاتجاه]] | Job [[الشغل]] |
 |---|---|---|
-| TCH/F, TCH/H | both | speech 13 or 6.5 kb/s (22.8 or 11.4 gross) |
-| FCCH | down | frequency correction |
-| SCH | down | time synchronisation, BSIC |
-| BCCH | down | cell information |
-| PCH | down | paging a mobile |
-| **RACH** | **up** | the mobile asks for a channel |
-| AGCH | down | the answer: here is your channel |
-| SDCCH | both | call setup, authentication, SMS, location update |
-| SACCH | both, slow | measurement reports, power, timing advance |
-| FACCH | both, fast | **handover**. Steals slots from the TCH |
+| **TCH** traffic channel [[قناة الحركة]] | both [[الاتجاهين]] | speech [[الصوت]] |
+| **FCCH** frequency correction channel [[قناة تصحيح التردد]] | down [[نازل]] | tune the frequency [[يظبط التردد]] |
+| **SCH** synchronisation channel [[قناة التزامن]] | down [[نازل]] | time, frame number, BSIC [[الوقت ورقم الإطار و BSIC]] |
+| **BCCH** broadcast control channel [[قناة إذاعة التحكم]] | down [[نازل]] | cell information [[معلومات الخلية]] |
+| **PCH** paging channel [[قناة النداء]] | down [[نازل]] | the network looks for a phone [[الشبكة بتدور على موبايل]] |
+| **RACH** random access channel [[قناة الوصول العشوائي]] | **up** [[طالع]] | the phone asks for a channel [[الموبايل بيطلب قناة]] |
+| **AGCH** access grant channel [[قناة منح الوصول]] | down [[نازل]] | the answer: take this channel [[الرد: خد القناة دي]] |
+| **SDCCH** stand-alone dedicated control channel [[قناة تحكم مخصصة مستقلة]] | both [[الاتجاهين]] | before the call: authentication, SMS, location update [[قبل المكالمة: تحقق ورسايل وتحديث الموقع]] |
+| **SACCH** slow associated control channel [[قناة تحكم مصاحبة بطيئة]] | both [[الاتجاهين]] | during the call: reports, power, timing advance [[أثناء المكالمة: تقارير وقدرة وتوقيت]] |
+| **FACCH** fast associated control channel [[قناة تحكم مصاحبة سريعة]] | both [[الاتجاهين]] | urgent: **handover**. It steals slots from the TCH [[مستعجل: النقل. بتسرق فترات من TCH]] |
 
+**BSIC** (base station identity code) is the short name of the tower on the radio. **RACH** is the only common channel that goes up, and two phones can collide on it. [[**BSIC** هو الاسم القصير للبرج على الراديو. و **RACH** هي القناة المشتركة الوحيدة اللي طالعة، وممكن موبايلين يخبطوا في بعض عليها.]]
+### 4. The story of one call [[قصة مكالمة واحدة]]
+1. You switch the phone on. **FCCH**: this is the frequency. **SCH**: this is the time. **BCCH**: this is the cell. [[تفتح الموبايل. **FCCH:** ده التردد. **SCH:** ده الوقت. **BCCH:** دي الخلية.]]
+2. You call. **RACH**: the phone raises its hand. **AGCH**: take this channel. [[تتصل. **RACH:** الموبايل بيرفع إيده. **AGCH:** خد القناة دي.]]
+3. **SDCCH**: who are you, and who do you call? [[**SDCCH:** انت مين وعايز مين؟]]
+4. **TCH**: talk. [[**TCH:** اتكلم.]]
+5. While you talk, **SACCH** sends slow reports. [[وانت بتتكلم، **SACCH** بتبعت تقارير بطيئة.]]
+6. You move to another cell. **FACCH**: quick, change the cell! [[تروح لخلية تانية. **FACCH:** بسرعة غير الخلية!]]
+### 5. Full rate and half rate [[سرعة كاملة ونص سرعة]]
+**Net** is the speech alone. **Gross** is the speech plus the protection of channel coding. [[**الصافي (net)** هو الصوت لوحده. و**الإجمالي (gross)** هو الصوت مع bits الحماية.]]
+
+| Speech [[الصوت]] | Net [[الصافي]] | Protection [[الحماية]] | Gross [[الإجمالي]] |
+|---|---|---|---|
+| **Full rate, TCH/F** [[سرعة كاملة]] | 13 | 9.8 | **22.8** kb/s |
+| **Half rate, TCH/H** [[نص سرعة]] | 6.5 | 4.9 | **11.4** kb/s |
+
+Half rate uses the slot in every second frame, so two users share it. [[نص السرعة بياخد الفترة إطار آه وإطار لأ، فاتنين بيشاركوا فيها.]]
+### 6. Count the customers of an operator [[عد عملاء شركة]]
 ::: ex Customers of an operator {Chapter 3, example 3.3}
-Two operators share 25 MHz. 200 kHz, N = 7, 3 sectors, 7 traffic channels per carrier, 1000 sites.
+Two operators share 25 MHz. 200 kHz carriers, N = 7, 3 sectors, 7 traffic channels per carrier, 1000 sites. How many users at the same time for one operator? [[شركتين بيقسموا 25 MHz. كل موقع 3 قطاعات، وكل حامل فيه 7 قنوات كلام، و 1000 موقع. كام مستخدم في نفس الوقت للشركة الواحدة؟]]
 ---
-1. Each operator has half of the band: 12.5 MHz
-2. Carriers: $\dfrac{12.5}{0.2}=62.5$, the slide takes **63**
-3. Per site, N = 7: $\dfrac{63}7=\mathbf9$ carriers
-4. Per sector: $\dfrac93=\mathbf3$ carriers
-5. Users of a sector: $3(7)=\mathbf{21}$, of a site: $21(3)=\mathbf{63}$
-6. 1000 sites: $\mathbf{63\,000}$ users at the same time
+1. Each operator has half of the band: 12.5 MHz [[كل شركة ليها نص النطاق.]]
+2. Carriers: $\dfrac{12.5}{0.2}=62.5$, the slide takes **63** [[عدد الحوامل. السلايد خد 63.]]
+3. Per site, N = 7: $\dfrac{63}7=\mathbf9$ carriers [[نصيب الموقع الواحد.]]
+4. Per sector: $\dfrac93=\mathbf3$ carriers [[نصيب القطاع.]]
+5. Users of a sector: $3(7)=\mathbf{21}$, of a site: $21(3)=\mathbf{63}$ [[مستخدمين القطاع، وبعدين الموقع.]]
+6. 1000 sites: $\mathbf{63\,000}$ users at the same time [[1000 موقع.]]
 :::
-
-::: easy The story of one call in channels
-1. FCCH: "this is the frequency". SCH: "this is the time". BCCH: "this is the cell".
-2. RACH: the phone raises its hand. AGCH: "take this channel".
-3. SDCCH: who are you, who do you call?
-4. TCH: talk. SACCH: slow reports while you talk. FACCH: "quick, change the cell!"
-!ar FCCH: ده التردد. SCH: ده الوقت. BCCH: دي الخلية. RACH: الموبايل بيرفع إيده. AGCH: خد القناة دي. SDCCH: انت مين وعايز مين؟ TCH: اتكلم. SACCH: تقارير بطيئة. FACCH: بسرعة غير الخلية!
-:::
+!end
 ::: mcq
-Q: The mobile asks for a channel on...
+Q: The mobile asks for a channel on... [[الموبايل بيطلب قناة على...]]
 - AGCH
 - PCH
 * RACH
 - BCCH
-> The only common control channel in the uplink.
-Q: Which channel carries the handover command?
+> The only common control channel in the uplink. [[قناة التحكم المشتركة الوحيدة في الصاعد.]]
+Q: Which channel carries the handover command? [[أنهي قناة بتشيل أمر النقل (handover)؟]]
 - SACCH
 * FACCH
 - BCCH
 - PCH
-> F for fast: it steals slots of the TCH.
-Q: Authentication and SMS use...
+> F for fast: it steals slots of the TCH. [[الـ F يعني سريعة: بتسرق فترات من TCH.]]
+Q: Authentication and SMS use... [[التحقق والرسايل بيستخدموا...]]
 * SDCCH
 - TCH
 - FCCH
 - AGCH
-> Before the traffic channel is given.
+> Before the traffic channel is given. [[قبل ما تتاخد قناة الكلام.]]
 :::
 
 ## Evolution
-!ar إزاي 2G بقى أسرع: **HSCSD** بيجمع slots. **GPRS** بيبعت packets وضاف **SGSN** و **GGSN**. **EDGE** بيستخدم **8-PSK** يعني 3 bits بدل 1.
-!ar **القانون:** السرعة = عدد الـ slots × سرعة الـ slot.
-| | Generation | How | Top speed |
-|---|---|---|---|
-| **HSCSD** | 2.5G | circuit switched, joins n slots of 14.4 | $8(14.4)=115.2$ kb/s |
-| **GPRS** | 2.5G | **packet** switched, adds **SGSN** and **GGSN**, codes CS-1 to CS-4 | $8(21.4)=171.2$ kb/s |
-| **EDGE** | 2.75G | **8-PSK**, MCS-1 to MCS-9, link adaptation | $8(59.2)=473.6$, practical 384 kb/s |
+!ar **تطور GSM: البيانات بقت أسرع إزاي**
+### 1. The problem [[المشكلة]]
+GSM gives only 9.6 kb/s for data. Three steps made it faster without a new radio network. [[GSM بيدي 9.6 kb/s بس للبيانات. 3 خطوات سرّعوه من غير شبكة راديو جديدة.]]
+### 2. The three steps [[الخطوات التلاتة]]
+1. **HSCSD**: give one user several slots. It is still circuit switched, so you keep the slots even when you load nothing. Expensive. [[**HSCSD:** ندي المستخدم كذا فترة زمنية. لسه دوائر (circuit)، فالفترات محجوزة لك حتى لو مش بتحمل حاجة. غالي.]]
+2. **GPRS**: use packets. Slots are given only when there is data, and up to 8 users can share them. [[**GPRS:** نستخدم packets (حزم). الفترات تتاخد لما يبقى فيه بيانات بس، ولحد 8 مستخدمين يشاركوا فيها.]]
+3. **EDGE**: change the modulation to 8-PSK. It sends 3 bits per symbol in place of 1, but it needs a good signal. [[**EDGE:** نغير التضمين لـ 8-PSK. بيبعت 3 bits في الرمز بدل 1، بس محتاج إشارة كويسة.]]
 
-GPRS codes: CS-1 9.05, CS-2 13.4, CS-3 15.6, CS-4 21.4 kb/s. CS-1 has the most protection, CS-4 none. In EDGE, MCS-1 to 4 use GMSK (8.4 to 17.6) and MCS-5 to 9 use 8-PSK (22.4 to 59.2).
+**Link adaptation** means choosing the scheme after the channel. When the signal is weak, EDGE goes back to GMSK. [[**التكيف مع الوصلة (link adaptation)** يعني نختار الطريقة حسب القناة. لو الإشارة ضعفت، EDGE يرجع لـ GMSK.]]
+### 3. Names [[الأسماء]]
+::: sym
+HSCSD | High-speed circuit-switched data | بيانات دوائر عالية السرعة
+GPRS | General packet radio service | خدمة حزم الراديو العامة
+EDGE | Enhanced data rates for GSM evolution | معدلات بيانات محسنة لتطوير GSM
+SGSN | Serving GPRS support node: finds and serves the phone, like the MSC | عقدة خدمة GPRS: بتلاقي الموبايل وتخدمه، زي الـ MSC
+GGSN | Gateway GPRS support node: the door to the Internet, like the GMSC | عقدة بوابة GPRS: باب الإنترنت، زي الـ GMSC
+CS-1 to CS-4 | Coding schemes of GPRS | طرق تشفير القناة في GPRS
+MCS-1 to MCS-9 | Modulation and coding schemes of EDGE | طرق التضمين والتشفير في EDGE
+8-PSK | Phase shift keying with 8 phases: 3 bits per symbol | إزاحة الطور بـ 8 أطوار: 3 bits في الرمز
+:::
+### 4. Calculate the rate [[احسب السرعة]]
+::: rule Data rate of 2.5G
+$$\text{rate}=\text{number of slots}\times\text{rate of one slot}$$
+The largest number of slots is 8. [[أكبر عدد فترات هو 8.]]
+:::
+| | How [[إزاي]] | Top speed [[أقصى سرعة]] |
+|---|---|---|
+| **HSCSD**, 2.5G | circuit switched, 14.4 per slot [[دوائر، 14.4 للفترة]] | $8(14.4)=115.2$ kb/s |
+| **GPRS**, 2.5G | **packet** switched [[حزم]] | $8(21.4)=171.2$ kb/s |
+| **EDGE**, 2.75G | **8-PSK** | $8(59.2)=473.6$ kb/s. In practice 384 [[عمليا 384]] |
 
+| GPRS | Code rate [[نسبة التشفير]] | kb/s per slot [[kb/s للفترة]] |
+|---|---|---|
+| CS-1 | 1/2 | 9.05 |
+| CS-2 | 2/3 | 13.4 |
+| CS-3 | 3/4 | 15.6 |
+| CS-4 | 1 | 21.4 |
+
+**Code rate** is the part of the bits that is real data. CS-1 has the most protection, for a bad channel. CS-4 has none, for a good channel. [[**نسبة التشفير (code rate)** هي جزء الـ bits اللي بيانات حقيقية. CS-1 أكتر حماية، لقناة وحشة. و CS-4 من غير حماية، لقناة كويسة.]]
+
+| EDGE | Modulation [[التضمين]] | kb/s per slot [[kb/s للفترة]] |
+|---|---|---|
+| MCS-1, 2, 3, 4 | GMSK | 8.4, 11.2, 14.8, 17.6 |
+| MCS-5, 6, 7, 8, 9 | 8-PSK | 22.4, 29.6, 44.8, 54.4, 59.2 |
+### 5. What the operator must add [[الشركة لازم تزود إيه]]
+| | Added to the network [[اللي بيتزود على الشبكة]] |
+|---|---|
+| **HSCSD** | only software [[برامج بس]] |
+| **GPRS** | two routers, **SGSN** and **GGSN**, and software. The interface Gb joins the BSC and the SGSN [[اتنين راوتر SGSN و GGSN وبرامج. والوصلة Gb بين BSC و SGSN]] |
+| **EDGE** | new radio hardware and software [[أجهزة راديو جديدة وبرامج]] |
+!end
 ::: q Try it: slots and rates
-(a) GPRS with 4 slots of CS-3 (b) EDGE with 5 slots of MCS-9 (c) HSCSD with 3 slots.
+(a) GPRS with 4 slots of CS-3 (b) EDGE with 5 slots of MCS-9 (c) HSCSD with 3 slots. [[احسب السرعة في كل حالة.]]
 !hint Number of slots times the rate of one slot.
-!ar اضرب عدد الـ slots في سرعة الـ slot الواحد.
+!ar عدد الفترات × سرعة الفترة الواحدة.
 ---
-1. (a) $4(15.6)=\mathbf{62.4}$ kb/s
-2. (b) $5(59.2)=\mathbf{296}$ kb/s
-3. (c) $3(14.4)=\mathbf{43.2}$ kb/s
+1. (a) $4(15.6)=\mathbf{62.4}$ kb/s [[CS-3 سرعته 15.6.]]
+2. (b) $5(59.2)=\mathbf{296}$ kb/s [[MCS-9 سرعته 59.2.]]
+3. (c) $3(14.4)=\mathbf{43.2}$ kb/s [[HSCSD سرعة الفترة 14.4.]]
 :::
 !do gsm
 ::: mcq
-Q: GPRS with 4 slots of CS-2 gives...
+Q: GPRS with 4 slots of CS-2 gives... [[GPRS بـ 4 فترات من CS-2 يدي...]]
 * 53.6 kb/s
 - 85.6 kb/s
 - 13.4 kb/s
 - 57.6 kb/s
 > $4(13.4)$.
-Q: GPRS adds which two nodes?
+Q: GPRS adds which two nodes? [[GPRS بيزود أنهي عقدتين؟]]
 - MSC and HLR
 * SGSN and GGSN
 - RNC and Node B
 - MME and S-GW
-> Packet switching needs its own routers.
-Q: EDGE is faster because...
-- it uses more carriers
-* 8-PSK carries 3 bits per symbol
-- it has a wider channel
-- it has no coding
-> GMSK carries one.
+> Packet switching needs its own routers. [[تبديل الحزم محتاج راوترات خاصة بيه.]]
+Q: EDGE is faster because... [[EDGE أسرع لأن...]]
+- it uses more carriers [[بيستخدم حوامل أكتر]]
+* 8-PSK carries 3 bits per symbol [[8-PSK بيشيل 3 bits في الرمز]]
+- it has a wider channel [[قناته أعرض]]
+- it has no coding [[من غير تشفير]]
+> GMSK carries one. [[GMSK بيشيل واحد بس.]]
 :::
 
 === lec4 | lectures | Chapter 4 | UMTS (3G) and WCDMA | Chapter 4, 75 slides
@@ -1842,7 +2316,7 @@ Q: Which code changes the bandwidth?
 !ar **الرسمة:** UE ← Node B ← RNC ← Core. والوصلات: **Uu** ثم **Iub** ثم **Iu**. وبين الـ RNCs: **Iur**.
 !ar Node B هو الـ BTS بتاع 3G، والـ RNC هو الـ BSC. الـ core فيه نصين: مكالمات (MSC, GMSC) وداتا (SGSN, GGSN).
 !fig umts | UE, UTRAN and core network, with the interface names.
-| Interface | Between |
+| Interface [[الوصلة]] | Between [[بين]] |
 |---|---|
 | **Cu** | USIM and ME |
 | **Uu** | UE and Node B (radio) |
@@ -1885,11 +2359,11 @@ Q: Data packets go through...
 | DTCH (both), CTCH (down) | traffic |
 | BCCH, PCCH (down), DCCH, CCCH (both) | control |
 
-| Transport | Direction |
+| Transport | Direction [[الاتجاه]] |
 |---|---|
 | DCH | both, dedicated |
-| DSCH, BCH, PCH, FACH | down |
-| RACH, CPCH | **up** |
+| DSCH, BCH, PCH, FACH | down [[نازل]] |
+| RACH, CPCH | **up** [[طالع]] |
 
 ::: easy A letter
 Logical = what you write. Transport = the envelope and the service (normal, express, shared). Physical = the actual van and road. The same letter can travel in different envelopes.
@@ -1921,7 +2395,7 @@ Q: A physical channel in WCDMA is defined by...
 !ar **Open:** في الأول بس، الموبايل بيخمن. **Inner:** الـ Node B بيقول زود أو قلل **1500 مرة في الثانية**. **Outer:** الـ RNC بيغير الهدف نفسه (SIR target) حسب الأخطاء.
 Why: near-far effect, less interference = **more capacity**, battery.
 !fig pc | Inner loop between Node B and UE, outer loop between RNC and Node B.
-| Loop | Who | How often |
+| Loop | Who [[مين]] | How often |
 |---|---|---|
 | **Open** | UE estimates the loss from the downlink pilot, sends, raises the power until it gets an answer | only at the start |
 | **Inner (closed)** | Node B compares SIR with the target, sends **TPC** bits | **1500 times per second** |
@@ -1956,7 +2430,7 @@ Q: The TPC bits are sent by...
 !ar **HSDPA** (3.5G) نزول أسرع لحد 14.4 Mb/s، و **HSUPA** طلوع لحد 5.76.
 !ar **القانون:** $R=\dfrac{3.84\times bits\times rate\times codes}{16}$ والـ SF دايما **16**، والـ TTI = 2 ms.
 !ar **الـ schedulers:** Round Robin بالدور. Max SIR للأقوى. Proportional Fair بين الاتنين.
-| | Release | Generation | Speed |
+| | Release [[الإصدار]] | Generation [[الجيل]] | Speed [[السرعة]] |
 |---|---|---|---|
 | UMTS | R99, R4 | 3G | 2 Mb/s |
 | **HSDPA** | R5 | 3.5G | 14.4 Mb/s down |
@@ -1965,7 +2439,7 @@ Q: The TPC bits are sent by...
 | Dual cell HSPA+ | R8 | 3.9G | 42 Mb/s |
 
 **Six ideas of HSDPA**: adaptive modulation and coding (power fixed, rate changes), fast scheduling in **Node B**, **H-ARQ** with soft combining, short **TTI 2 ms** (was 10), new channels (HS-DSCH, HS-SCCH, HS-PDSCH with **SF 16**, HS-DPCCH), new MAC-hs.
-| Scheduler | Gives the channel to | Result |
+| Scheduler | Gives the channel to | Result [[النتيجة]] |
 |---|---|---|
 | Round Robin | each in turn | fair time, poor speed |
 | Proportional Fair | best **relative** quality | good and fair |
@@ -2055,7 +2529,7 @@ Q: LTE is 3GPP Release...
 !ar **MME** للتحكم. **HSS** بياناتك. **S-GW** طريق الداتا. **P-GW** الباب للإنترنت وبيديك الـ IP.
 !ar **الوصلات:** X2 بين الـ eNBs. S1 بين الـ eNB والـ core.
 !fig lte | Two parts only: E-UTRAN (just eNBs) and the EPC. There is no RNC: its work moved to the eNB.
-| Block | Job |
+| Block [[المربع]] | Job [[الشغل]] |
 |---|---|
 | **eNB** | all radio work: admission, resources, handover, ciphering |
 | **MME** | control plane: authentication, bearers, tracking the idle UE |

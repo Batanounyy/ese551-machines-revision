@@ -1,5 +1,5 @@
 // keeps the site working without internet. A new version of the site replaces the old copy.
-const V='zaker-77170587',Q='?77170587';
+const V='zaker-bfe6f3c6',Q='?bfe6f3c6';
 const CORE=['index.html','plan.html','play.html','me.html','mobile.html','energy.html','cv.html','manifest.webmanifest','assets/katex/katex.min.css','assets/katex/katex.min.js','assets/font.woff2','assets/ar.woff2','assets/icon.svg',...['Main-Regular','Main-Bold','Main-Italic','Math-Italic','AMS-Regular','Size1-Regular','Size2-Regular','Size3-Regular','Size4-Regular'].map(f=>`assets/katex/fonts/KaTeX_${f}.woff2`),...['style.css','plan.js','app.js','home.js','practice.js','apps.js','solve.js','play.js','me.js','mcq.js','search.js'].map(f=>'assets/'+f+Q)];
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(V).then(c=>Promise.allSettled(CORE.map(u=>c.add(new Request(u,{cache:'reload'}))))))});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('zaker-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));

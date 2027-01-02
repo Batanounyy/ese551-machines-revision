@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#14181f" media="(prefers-color-scheme:dark)">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('rev:theme')||'';document.documentElement.style.fontSize=localStorage.getItem('rev:fs')||'';document.documentElement.dataset.ar=localStorage.getItem('rev:arabic')||'off'}catch(e){}</script>
 <link rel="stylesheet" href="assets/katex/katex.min.css">
-<link rel="stylesheet" href="assets/style.css?77170587">
+<link rel="stylesheet" href="assets/style.css?bfe6f3c6">
 </head>
 <body data-course="discrete" data-name="Discrete Maths" class="course discrete">
 <a class="skip" href="#main">Skip to content</a>
@@ -32,10 +32,10 @@
 <li><strong>Precedence:</strong> <span class="m">\neg</span> ثم <span class="m">\land</span> ثم <span class="m">\lor</span> ثم <span class="m">\to</span> ثم <span class="m">\leftrightarrow</span>. يعني <span class="m">p\lor q\to\neg r</span> هي <span class="m">(p\lor q)\to\neg r</span>. الجدول فيه <span class="m">2^n</span> صف.</li>
 <li><strong>Translation:</strong> حدد الـ atomic propositions وادي كل واحدة حرف، بعدين حط الـ connectives.</li>
 <li><strong>Consistent</strong> يعني فيه assignment واحد على الأقل يخلي كل الشروط صح مع بعض.</li>
-<li><strong>Logic circuits:</strong> <bdi dir="ltr">0 = F</bdi> و <bdi dir="ltr">1 = T</bdi>، والـ gates هي NOT و AND و OR. ابني الأقواس الجوه الأول.</li>
-<li><strong>Diagnosis:</strong> افترض كل حاجة ok، لو حصل تناقض مع الـ observations يبقى فيه عطل. الـ diagnosis هو أصغر set من الـ assumables لازم تبقى false. في مثال المحاضرة فيه 7 احتمالات وأولهم <bdi dir="ltr">CB1</bdi> لوحده.</li>
+<li><strong>Logic circuits:</strong> <bdi dir="ltr" class=nb>0 = F</bdi> و <bdi dir="ltr" class=nb>1 = T</bdi>، والـ gates هي NOT و AND و OR. ابني الأقواس الجوه الأول.</li>
+<li><strong>Diagnosis:</strong> افترض كل حاجة ok، لو حصل تناقض مع الـ observations يبقى فيه عطل. الـ diagnosis هو أصغر set من الـ assumables لازم تبقى false. في مثال المحاضرة فيه 7 احتمالات وأولهم <bdi dir="ltr" class=nb>CB1</bdi> لوحده.</li>
 </ul>
-<p><strong>خد بالك:</strong> &quot;p only if q&quot; معناها <span class="m">p\to q</span>، إنما &quot;p if q&quot; معناها <span class="m">q\to p</span>. وفي السلايد 55 مكتوب <bdi dir="ltr">S1</bdi> و <bdi dir="ltr">S2</bdi>، والصح منطقيا <bdi dir="ltr">S1</bdi> و <bdi dir="ltr">S3</bdi>.</p>
+<p><strong>خد بالك:</strong> &quot;p only if q&quot; معناها <span class="m">p\to q</span>، إنما &quot;p if q&quot; معناها <span class="m">q\to p</span>. وفي السلايد 55 مكتوب <bdi dir="ltr" class=nb>S1</bdi> و <bdi dir="ltr" class=nb>S2</bdi>، والصح منطقيا <bdi dir="ltr" class=nb>S1</bdi> و <bdi dir="ltr" class=nb>S3</bdi>.</p>
 </div></details><details class="vids"><summary>Watch it explained <small>4</small></summary><div class="vg"><a class="vid" href="https://www.youtube.com/watch?v=dOZ6Bam4Bks" target="_blank" rel="noopener" data-yt="dOZ6Bam4Bks"><span class="th"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/dOZ6Bam4Bks/mqdefault.jpg"><i></i></span><span class="vl">بالعربي</span><b>Propositional Logic, basic concepts</b><small>Dr. Ahmed Hagag</small></a><a class="vid" href="https://www.youtube.com/watch?v=AVl3wK2yTEc" target="_blank" rel="noopener" data-yt="AVl3wK2yTEc"><span class="th"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/AVl3wK2yTEc/mqdefault.jpg"><i></i></span><span class="vl">In English</span><b>Propositional Logic: The Complete Crash Course</b><small>TrevTutor</small></a></div><details class="more-v"><summary>More videos for this lesson</summary><ul><li><a href="https://www.youtube.com/watch?v=-BxvBFJaN6E" target="_blank" rel="noopener" data-yt="-BxvBFJaN6E">Compound Propositions</a> <small>بالعربي, Dr. Ahmed Hagag</small></li><li><a href="https://www.youtube.com/watch?v=xCDQHgDQEUk" target="_blank" rel="noopener" data-yt="xCDQHgDQEUk">Applications of Propositional Logic</a> <small>بالعربي, Dr. Ahmed Hagag</small></li></ul></details></details><details class="part p3" open><summary><small class="at">Lecture 1, 1 of 13</small><h2 id="lec1.1" tabindex="-1">What the course is about</h2><span class="pr last">Extra</span></summary><div class="pb">
 <p>The main textbook is <strong>Rosen, Discrete Mathematics and its Applications, 8th edition</strong> (Epp is the second book). The course has three goals (slide 12):</p>
 <ul>
@@ -598,11 +598,11 @@
 <ul>
 <li><strong>Tautology</strong> دايما صح، <strong>contradiction</strong> دايما غلط، <strong>contingency</strong> مش ده ولا ده. <span class="m">p\equiv q</span> معناها <span class="m">p\leftrightarrow q</span> tautology، يعني الأعمدة متطابقة.</li>
 <li><strong>أهم قانون:</strong> <span class="m">p\to q\equiv\neg p\lor q</span>. ابدأ بيه وشيل كل الأسهم.</li>
-<li><strong>De Morgan:</strong> الـ <span class="m">\neg</span> بتدخل جوه وتقلب <span class="m">\land</span> لـ <span class="m">\lor</span> والعكس. واحفظ <bdi dir="ltr">Table 7</bdi> و <bdi dir="ltr">Table 8</bdi> بتوع الأسهم والـ biconditional.</li>
+<li><strong>De Morgan:</strong> الـ <span class="m">\neg</span> بتدخل جوه وتقلب <span class="m">\land</span> لـ <span class="m">\lor</span> والعكس. واحفظ <bdi dir="ltr" class=nb>Table 7</bdi> و <bdi dir="ltr" class=nb>Table 8</bdi> بتوع الأسهم والـ biconditional.</li>
 <li>في إثبات الـ laws اكتب قانون واحد في كل سطر واكتب اسمه جنبه، زي مثال <span class="m">\neg(p\lor(\neg p\land q))\equiv\neg p\land\neg q</span>.</li>
 <li><strong>DNF:</strong> OR of ANDs (circuit design). <strong>CNF:</strong> AND of ORs (AI proofs): شيل الأسهم، دخل الـ <span class="m">\neg</span>، وزع الـ OR على الـ AND. ومن الجدول: DNF من صفوف الـ T، و CNF من صفوف الـ F واعكس كل حرف.</li>
 <li><strong>Direct:</strong> افترض <span class="m">p</span> ووصل لـ <span class="m">q</span>. <strong>Contraposition:</strong> افترض <span class="m">\neg q</span> ووصل لـ <span class="m">\neg p</span>. <strong>Contradiction:</strong> افترض <span class="m">p</span> و <span class="m">\neg q</span> مع بعض ووصل لحاجة مستحيلة. <strong>Counterexample</strong> مثال واحد يكفي ينفي &quot;for all&quot; (زي 3 مع مجموع مربعين).</li>
-<li>في إثبات &quot;<bdi dir="ltr">1 = 2</bdi>&quot; الغلطة إننا قسمنا على <span class="m">a-b=0</span>.</li>
+<li>في إثبات &quot;<bdi dir="ltr" class=nb>1 = 2</bdi>&quot; الغلطة إننا قسمنا على <span class="m">a-b=0</span>.</li>
 <li><strong>Induction:</strong> (1) Basis عند أول رقم <span class="m">b</span>. (2) افترض <span class="m">P(k)</span> لـ <span class="m">k\ge b</span>. (3) اثبت <span class="m">P(k+1)</span> <strong>باستخدام</strong> الفرض. (4) اكتب الـ conclusion. زي السلم والدومينو.</li>
 <li>في <span class="m">2^n&lt;n!</span> البداية من <span class="m">n=4</span> لأن الأرقام اللي قبلها غلط.</li>
 </ul>
@@ -2092,7 +2092,7 @@ Things that must match: the number of vertices and edges, the degrees of corresp
 <li><strong>Tree:</strong> connected ومفيهوش simple circuit، يعني فيه path واحد بس بين أي نقطتين. ودايما <span class="m">e=n-1</span>.</li>
 <li><strong>Rooted tree:</strong> تختار root وكل الأسهم بعيد عنه. واعرف: parent, child, siblings, ancestors, descendants, internal vertex (ليها أولاد)، leaf (ملهاش أولاد)، subtree.</li>
 <li><strong>m-ary:</strong> كل internal فيها <span class="m">m</span> أولاد على الأكتر، و <strong>full</strong> لو بالظبط <span class="m">m</span>. والـ <strong>binary</strong> فيها left child و right child و left/right subtree.</li>
-<li>في الـ full m-ary tree: <span class="m">n=mi+1</span> و <span class="m">l=(m-1)i+1</span> و <span class="m">n=i+l</span>، ومنهم تطلع باقي <bdi dir="ltr">Theorem 4</bdi>.</li>
+<li>في الـ full m-ary tree: <span class="m">n=mi+1</span> و <span class="m">l=(m-1)i+1</span> و <span class="m">n=i+l</span>، ومنهم تطلع باقي <bdi dir="ltr" class=nb>Theorem 4</bdi>.</li>
 <li><strong>Level</strong> طول المسار من الـ root، و <strong>height</strong> أكبر level. و <strong>balanced</strong> لو كل الـ leaves في level <span class="m">h</span> أو <span class="m">h-1</span>.</li>
 </ul>
 <p><strong>خد بالك:</strong> الـ height بيبدأ من صفر عند الـ root، والـ leaf هي اللي ملهاش أولاد.</p>
@@ -2305,12 +2305,12 @@ We want trees whose subtrees have paths of about the same length. Level and heig
 <li><strong>Cayley:</strong> الجراف الكامل <span class="m">K_n</span> ليه <span class="m">n^{n-2}</span> spanning tree. لو زودت خط على الشجرة يطلع cycle واحد بالظبط، ولو شيلت خط تتقطع.</li>
 <li><strong>MST:</strong> أرخص spanning tree. <strong>Kruskal:</strong> رتب الخطوط من الأرخص للأغلى، وخد الأرخص طالما مش بيعمل cycle، لحد ما يبقى معاك <span class="m">n-1</span> خط. اكتب جدول: Edge, YES/NO, Reason, Weight.</li>
 <li><strong>Prim:</strong> ابدأ من نقطة، وكل مرة اكتب كل الخطوط الخارجة من الشجرة لنقطة برة، وخد أرخص واحد. Kruskal أحسن للـ sparse و Prim أحسن للـ dense.</li>
-<li>في مثال المحاضرة الاتنين طلعوا MST وزنها <strong>10</strong>: <bdi dir="ltr">CD 1</bdi>, <bdi dir="ltr">BD 2</bdi>, <bdi dir="ltr">AD 3</bdi>, <bdi dir="ltr">BE 4</bdi>.</li>
+<li>في مثال المحاضرة الاتنين طلعوا MST وزنها <strong>10</strong>: <bdi dir="ltr" class=nb>CD 1</bdi>, <bdi dir="ltr" class=nb>BD 2</bdi>, <bdi dir="ltr" class=nb>AD 3</bdi>, <bdi dir="ltr" class=nb>BE 4</bdi>.</li>
 <li><strong>Dijkstra:</strong> المصدر 0 والباقي <span class="m">\infty</span>. كل خطوة: ثبت أقرب نقطة مش visited، وحسن جيرانها: <span class="m">d(v)=\min(d(v),\ d(u)+w)</span>. شغال بس مع أوزان موجبة.</li>
 <li><strong>Bellman-Ford:</strong> بيعدي على كل الخطوط <span class="m">V-1</span> مرة، وبيشتغل مع الأوزان السالبة، ولو لفة زيادة حسنت أي مسافة يبقى فيه <strong>negative cycle</strong>. التعقيد <span class="m">O(VE)</span>.</li>
-<li>في مثال Dijkstra من A: <bdi dir="ltr">B=3</bdi>, <bdi dir="ltr">C=2</bdi>, <bdi dir="ltr">D=5</bdi>, <bdi dir="ltr">E=4</bdi>، وترتيب الزيارة A, C, B, E, D.</li>
+<li>في مثال Dijkstra من A: <bdi dir="ltr" class=nb>B=3</bdi>, <bdi dir="ltr" class=nb>C=2</bdi>, <bdi dir="ltr" class=nb>D=5</bdi>, <bdi dir="ltr" class=nb>E=4</bdi>، وترتيب الزيارة A, C, B, E, D.</li>
 </ul>
-<p><strong>خد بالك:</strong> الـ MST <strong>مش</strong> أقصر طريق. وسلايد 8 ناسية الخط (<bdi dir="ltr">B,E,4</bdi>) في الليستة بس هو مرسوم، فاستخدمه دايمًا.</p>
+<p><strong>خد بالك:</strong> الـ MST <strong>مش</strong> أقصر طريق. وسلايد 8 ناسية الخط (<bdi dir="ltr" class=nb>B,E,4</bdi>) في الليستة بس هو مرسوم، فاستخدمه دايمًا.</p>
 </div></details><details class="vids"><summary>Watch it explained <small>3</small></summary><div class="vg"><a class="vid" href="https://www.youtube.com/watch?v=QJ_MJm92XsQ" target="_blank" rel="noopener" data-yt="QJ_MJm92XsQ"><span class="th"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/QJ_MJm92XsQ/mqdefault.jpg"><i></i></span><span class="vl">بالعربي</span><b>Kruskal algorithm</b><small>Rasmi Bakkar</small></a><a class="vid" href="https://www.youtube.com/watch?v=5Zq_Is25vf8" target="_blank" rel="noopener" data-yt="5Zq_Is25vf8"><span class="th"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/5Zq_Is25vf8/mqdefault.jpg"><i></i></span><span class="vl">In English</span><b>Prim&#x27;s and Kruskal&#x27;s Algorithms</b><small>MarbyMaths</small></a></div><details class="more-v"><summary>More videos for this lesson</summary><ul><li><a href="https://www.youtube.com/watch?v=IdJpOaY99Hs" target="_blank" rel="noopener" data-yt="IdJpOaY99Hs">Dijkstra&#x27;s Algorithm</a> <small>In English, TrevTutor</small></li></ul></details></details><details class="part p2" open><summary><small class="at">Lecture 6, 1 of 9</small><h2 id="lec6.1" tabindex="-1">Spanning trees</h2><span class="pr imp">Important</span></summary><div class="pb">
 <p>This lecture follows Section 10.6 of Epp's book (exercises 10.6.1 to 10.6.20). You can watch every algorithm run on visualgo.net.</p>
 <p>A <strong>spanning tree</strong> of a connected graph <span class="m">G</span> is a subgraph that is a <strong>tree</strong> and contains <strong>every vertex</strong> of <span class="m">G</span>. It has exactly <span class="m">n-1</span> edges.</p>
@@ -3007,7 +3007,7 @@ We want trees whose subtrees have paths of about the same length. Level and heig
 <li><strong>Formal language:</strong> مجموعة strings من alphabet. الـ <strong>syntax</strong> هو شكل الجملة، والـ <strong>semantics</strong> هو معناها، زي <span class="m">x=4\div0</span> شكلها صح ومعناها غلط.</li>
 <li><strong>مع output:</strong> على السهم مكتوب input/output. كل state مع كل input تعمل سهم واحد، يعني <span class="m">n</span> states و inputs اتنين يبقى <span class="m">2n</span> سهم.</li>
 <li><strong>الحل:</strong> اعمل جدول Step, State, Input, Next, Output، وامشي حرف حرف، والـ output يتقري من فوق لتحت. مثال 1(a) على 01110 بيطلع <strong>01010</strong>.</li>
-<li><strong>من غير output (recogniser):</strong> لو وقفت على حالة بدايرتين بعد آخر حرف يبقى الكلمة <strong>accepted</strong>، زي password checker: &quot;<bdi dir="ltr">a1b</bdi>&quot; صح و &quot;ab&quot; و &quot;<bdi dir="ltr">1ab</bdi>&quot; غلط.</li>
+<li><strong>من غير output (recogniser):</strong> لو وقفت على حالة بدايرتين بعد آخر حرف يبقى الكلمة <strong>accepted</strong>، زي password checker: &quot;<bdi dir="ltr" class=nb>a1b</bdi>&quot; صح و &quot;ab&quot; و &quot;<bdi dir="ltr" class=nb>1ab</bdi>&quot; غلط.</li>
 <li><strong>Turing machine</strong> عندها شريط ممكن تكتب عليه وتتحرك يمين وشمال. القاعدة <span class="m">(s,x,s&#x27;,x&#x27;,d)</span>: أنا في <span class="m">s</span> وقريت <span class="m">x</span>، أروح <span class="m">s&#x27;</span> وأكتب <span class="m">x&#x27;</span> وأتحرك <span class="m">d</span>.</li>
 <li>بتقف (halt) لما متلاقيش قاعدة تنفع. مثال المحاضرة بيقلب أول 11 ورا بعض لـ 00.</li>
 <li><strong>الجمع بالـ unary:</strong> 1101 تبقى 1111 يعني 4 مش 3، ودي الـ limitation. في الـ binary الـ carry بيتحفظ في الـ states.</li>
@@ -13152,6 +13152,6 @@ Turing tuple: (state, read, next, write, move). Halt when no rule fits.</p>
 <nav class="tabs" aria-label="Sections"><button type="button" data-tab="start">Roadmap</button><button type="button" data-tab="lectures">Lectures</button><button type="button" data-tab="sheets">Sheets</button><button type="button" data-tab="exam">Exam</button><button type="button" data-tab="rules">Revision</button><button type="button" data-tab="practice">Practice</button></nav>
 <dialog id="drawer" aria-label="Pages"><div class="dh"><strong></strong><button type="button" data-close>Close</button></div><div class="db"></div></dialog>
 <dialog id="search" aria-label="Search"><form method="dialog"><label for="sq">Search all four subjects</label><div class="srow"><input id="sq" type="search" autocomplete="off" placeholder="slip, Dijkstra, S/I, gamma"><button>Close</button></div></form><p id="sn" role="status"></p><ul id="sr"></ul></dialog>
-<script defer src="assets/katex/katex.min.js?77170587"></script><script defer src="assets/plan.js?77170587"></script><script defer src="assets/app.js?77170587"></script><script defer src="assets/practice.js?77170587"></script>
+<script defer src="assets/katex/katex.min.js?bfe6f3c6"></script><script defer src="assets/plan.js?bfe6f3c6"></script><script defer src="assets/app.js?bfe6f3c6"></script><script defer src="assets/practice.js?bfe6f3c6"></script>
 </body>
 </html>

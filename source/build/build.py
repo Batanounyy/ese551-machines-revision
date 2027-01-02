@@ -122,7 +122,7 @@ LABEL={'rule':'Rule','watch':'Watch out','tip':'Tip','idea':'Idea','easy':'In si
 ARR=lambda x:x.replace('←','\u200f←\u200f')
 def ltr(h):
     """Numbers with a unit keep their order inside Arabic: 5 MHz, not MHz 5."""
-    return ''.join(x if x.startswith('<') else re.sub(r'(?:[A-Za-z0-9](?:[A-Za-z0-9 /+×÷=−%°µ-]|[.,](?! ))*)?[A-Za-z0-9%°]',lambda m:f'<bdi dir="ltr">{m.group(0)}</bdi>' if re.search(r'\d',m.group(0)) and re.search(r'[^\d.,]',m.group(0)) else m.group(0),x) for x in re.split(r'(<span class="m.*?</span>|<code>.*?</code>|<[^>]+>|&\w+;)',h,flags=re.S) if x)
+    return ''.join(x if x.startswith('<') else re.sub(r'(?:[A-Za-z0-9](?:[A-Za-z0-9 /+×÷=−%°µ-]|[.,](?! ))*)?[A-Za-z0-9%°]',lambda m:f'<bdi dir="ltr"{" class=nb"*(len(m.group(0))<17)}>{m.group(0)}</bdi>' if re.search(r'\d',m.group(0)) and re.search(r'[^\d.,]',m.group(0)) else m.group(0),x) for x in re.split(r'(<span class="m.*?</span>|<code>.*?</code>|<[^>]+>|&\w+;)',h,flags=re.S) if x)
 def mcq(ls,part=0):
     out='';cur=None;qs=[]
     for l in ls:
@@ -143,7 +143,7 @@ def mcq(ls,part=0):
 def sym(ls):
     """Symbols with their names. Both languages are always visible."""
     name=lambda t:inline(re.sub(r'^(.+?)(?=: |\. |, |، |$)',r'**\1**',t,count=1))
-    R=[[x.strip() for x in l.split(' | ')] for l in ls if l.strip()];unit=any(r[3] for r in R)
+    R=[([x.strip() for x in re.split(r' \|(?: |$)',l)]+[''])[:4] for l in ls if l.strip()];unit=any(r[3] for r in R)
     row=lambda s,e,a,u:f'<tr><td>{inline(s)}</td><td>{name(e)}<span dir="rtl" lang="ar">{ltr(name(a))}</span></td>'+(f'<td>{inline(u)}</td>' if unit else '')+'</tr>'
     return '<div class="tw" tabindex="0"><table class="sym"><thead><tr><th>Symbol</th><th>Name <span lang="ar">الاسم</span></th>'+'<th>Unit</th>'*unit+'</tr></thead><tbody>'+''.join(row(*r) for r in R)+'</tbody></table></div>'
 def qa(ls):
