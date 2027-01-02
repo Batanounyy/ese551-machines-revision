@@ -118,7 +118,7 @@ def figure(svg,cap): return f'<figure>{svg}{f"<figcaption>{inline(cap)}</figcapt
 # the pages name this version, so a phone never mixes new pages with files it saved earlier
 VER=hashlib.sha1(b''.join(f.read_bytes() for f in sorted([*ROOT.glob('*.py'),*ROOT.glob('*.js'),*ROOT.glob('*.css'),*SRC.glob('*.md')]))).hexdigest()[:8]
 CUR=['','','']; MCQ=[]
-LABEL={'rule':'Rule','watch':'Watch out','tip':'Tip','idea':'Idea','easy':'In simple words','steps':'Steps'}
+LABEL={'rule':'Rule','watch':'Watch out','tip':'Tip','idea':'Idea','easy':'In simple words','steps':'Steps','type':'Type'}
 ARR=lambda x:x.replace('←','\u200f←\u200f')
 def ltr(h):
     """Numbers with a unit keep their order inside Arabic: 5 MHz, not MHz 5."""
@@ -373,8 +373,8 @@ def build():
             if v['g']=='lectures': fb,body=parts(cid,v,body); body=fb+v['pre']+body
             else: a,*q=re.split(r'(?=<h2 id=)',body);body=a+''.join(fold(x,where(v,i,len(q))) for i,x in enumerate(q,1))
             if v['id']=='rules': body=body.replace('<span class="tag">Idea</span>','<span class="tag">Steps</span>')
-            toc='<details class="toc"><summary>On this page</summary><ul>'+''.join(f'<li><a href="#{v["id"]}.{i+1}">{h}</a></li>' for i,h in enumerate(hs))+'</ul></details>' if len(hs)>2 and v['id']=='rules' else ''
-            pdf=f'<a class="ghost" href="assets/{cid}-revision-sheet.pdf" download>Download as PDF</a>' if v['id']=='rules' else ''
+            toc='<details class="toc"><summary>On this page</summary><ul>'+''.join(f'<li><a href="#{v["id"]}.{i+1}">{h}</a></li>' for i,h in enumerate(hs))+'</ul></details>' if len(hs)>2 and v['g']=='rules' else ''
+            pdf=f'<a class="ghost" href="assets/{cid}-{v["t"].lower().replace(" ","-")}.pdf" download>Download as PDF</a>' if v['g']=='rules' else ''
             clk='' if v['g']=='start' else f'<button type="button" class="big" data-start="{v["id"]}" data-title="{html.escape(strip(T[v["id"]]))}">Start the clock</button><button type="button" class="tb" data-fs>Full screen</button>'
             sol='<button type="button" class="tb" data-sols aria-pressed="false">Open all solutions</button>' if 'class="sol"' in v['h'] else ''
             views+=f'<article id="v-{v["id"]}" data-g="{v["g"]}" hidden><header class="vh"><h1 tabindex="-1"><span>{name+" " if v["id"]=="rules" else ""}{inline(v["t"])}</span> {inline(v["s"])}</h1><p class="src">{html.escape(v["src"])}</p><div class="vt">{clk}{sol}{pdf}{"" if v["g"]=="start" else f'<label class="done"><input type="checkbox" data-done="{v["id"]}"> Done</label>'}</div></header>{toc}{body}<nav class="pn" aria-label="Pages">{n}</nav></article>\n'

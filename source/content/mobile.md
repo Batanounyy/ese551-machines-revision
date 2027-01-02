@@ -5167,3 +5167,555 @@ BW ÷ 200 kHz = RB → × 12 = subcarriers → × bits (2, 4, 6) → × 14000 �
 ::: watch Check before you hand it in
 S/I left in dB inside the formula · N that is not in the list 1, 3, 4, 7, 9, 12, 13 · calls per hour with minutes · dBm mixed with dBW (+30) · users rounded up · an architecture without the interface names · "compare" answered in lines, not in a table
 :::
+=== sum1 | rules | Chapter 1 summary | Everything in Chapters 1a and 1b on one sheet | Both lectures, Sheets 1 and 2, Midterm 1, 3, 4 and 5, Quiz 1 (2 and 3), Quiz 2 (1)
+Read the explanation and the symbols once. Then keep the rules open and go through the 18 question types. The line **Why** under each step says why you use that step there.
+## Chapter 1a explained
+**The problem.** The frequencies are limited. With one strong tower for a whole city, each channel serves one person in the city.
+
+**The idea.** Use many weak towers. Each one covers a small area, the **cell**. Its signal dies after a few kilometres, so another cell further away can use the same frequency again. This is **frequency reuse**: more users without more bandwidth.
+
+**The cluster.** Take all the channels and share them between $N$ neighbour cells, so that no two of them have the same channels. This group is a **cluster**. Copy it over the whole city. Cells with the same channels are **co-channel cells**, and the distance between them is $D$.
+!fig cluster | A cluster of N = 7 repeated. Cells with the same letter use the same channels.
+**The trade you meet in every question**
+
+| Small N | Large N |
+|---|---|
+| small clusters, so more of them fit: **more capacity** | fewer clusters: less capacity |
+| co-channel cells are near: **more interference** | co-channel cells are far: **better quality** |
+
+So you take the **smallest N that is still clean enough**.
+
+**To find the co-channel cell:** walk $i$ cells straight, turn 60° counter-clockwise, walk $j$ cells. There are six of them around you.
+
+**Why a hexagon?** It fills the map with no gaps and no overlap, its six neighbours are all at the same distance, and it is near to a circle, so you need the fewest cells. Real cells have another shape, the **footprint**.
+
+**Smaller cells give** more capacity, more handoffs, more interference and more complexity, but less transmit power.
+
+| Cell | Size | Where |
+|---|---|---|
+| Macro | up to 20 km | remote areas |
+| Micro | 400 m to 2 km | shopping centres, airports |
+| Pico | 4 to 200 m | inside buildings |
+| Femto | up to 40 m | inside rooms |
+
+**Where is the tower?** Center-excited: in the middle, with an omnidirectional antenna. Edge-excited: on three corners, with sectored antennas.
+
+**Who gets which channel?**
+
+| Assignment | How | Good | Bad |
+|---|---|---|---|
+| **Fixed** (FCA) | each cell owns its channels, and can borrow from a neighbour | simple | calls blocked when all are busy |
+| **Dynamic** (DCA) | the MSC gives a channel for each call | less blocking | heavy load on the MSC |
+| **Hybrid** (HCA) | a fixed set first, then a shared set | good in heavy traffic | more complex |
+
+**The transmitter in order:** format, source coding (fewer bits), encryption (secret), channel coding (extra bits that correct errors), multiplexing, modulation, amplifier and antenna. The receiver does the same backwards.
+
+**Why modulate?** The antenna must be about $\lambda/4$: 75 km at 1 kHz, but 8 cm at 900 MHz. And many users can sit beside each other on different carriers.
+
+| Modulation | What changes | Bits per symbol |
+|---|---|---|
+| ASK, FSK, BPSK | amplitude, frequency, phase | 1 |
+| QPSK | phase, 4 values | 2 |
+| 8-PSK | phase, 8 values | 3 |
+| 16-QAM, 64-QAM | amplitude and phase | 4, 6 |
+
+More bits per symbol is faster, but it needs a stronger signal.
+
+| Mode | Direction | Example |
+|---|---|---|
+| Simplex | one way | radio, TV |
+| Half duplex | two ways, one at a time | walkie-talkie |
+| Full duplex | two ways together, **twice the bandwidth** | mobile phone |
+## Chapter 1b explained
+**Interference** is a signal from another user that enters your receiver. It is the main limit of a cellular system.
+
+| Kind | Cause | Cure |
+|---|---|---|
+| **Near-far** | a near phone covers a far phone in the same cell | power control |
+| **Adjacent channel** | the next frequency leaks through the filter | better filters, channels of one cell far apart |
+| **Co-channel** | another cell uses the same frequency | **distance**, so a larger $N$ |
+
+More power does not cure co-channel interference, because the other cells would do the same.
+
+**The S/I idea.** You stand at the edge of your cell, the worst place. Your signal travels $R$. Each interferer travels about $D$. Six cells in the first ring interfere.
+!fig tier | The six grey cells use the same frequency as the cell in the middle.
+**Handoff.** You move, the signal gets weak at the edge, and the network moves your call to a free channel of the next cell. It starts at the level $P_{HO}$ and must finish before the level $P_{min}$, or the call is lost. The space between the two levels is the **margin** $\Delta P$.
+!fig handoff | The margin gives the MSC the time to finish.
+| Margin | Result |
+|---|---|
+| too large | handoff too early, useless handoffs, load on the MSC |
+| too small | not enough time, the call drops |
+| faster phone | less time, so it needs a **larger** margin |
+
+| Hard handoff | Soft handoff |
+|---|---|
+| break before make | make before break |
+| one tower at a time | two or more towers together |
+| the next cell has another frequency | same frequency |
+| GSM | CDMA, UMTS |
+
+**Soft handoff steps:** the new tower rises above T_ADD and joins the active set. The old one falls below T_DROP and the timer T_TDROP starts. If it does not come back before the timer ends, it leaves.
+
+| Type | From and to | Who does it |
+|---|---|---|
+| Intra-cell | another frequency in the same cell | BSC |
+| Intra-BSS | another cell, same BSC | BSC |
+| Inter-BSS | another BSC, same MSC | MSC |
+| Inter-MSC | another MSC | both MSCs |
+
+**More capacity without new frequencies**
+
+| Method | What happens | Price |
+|---|---|---|
+| **Cell splitting** | $R$ gets smaller, $D/R$ stays. Half the radius gives about 4 times the cells. | more towers and handoffs |
+| **Sectoring** | $R$ stays. 120° leaves 2 interferers of 6, and 60° leaves 1, so $N$ can be smaller. | more antennas, less trunking efficiency |
+| **Microcell zone** | three zones, one base station, the same channel follows the phone. No handoff at the MSC. | three sites for each cell |
+
+!fig sector | With 120° sectors only the two red cells point at the phone.
+**Umbrella cell:** one large cell above many small ones. Fast cars use the large one, so they need few handoffs.
+
+| Repeater | Relay |
+|---|---|
+| amplifies everything, the noise too | decodes, corrects, sends again |
+| SNR is not better | SNR is better |
+| more coverage, **no** more capacity | used at the cell edge |
+
+**Trunking.** Many users share a few channels, because they do not all talk together. If all channels are busy, a new call is **blocked**. The **GoS** is the part of the calls that is blocked in the busiest hour. Smaller is better.
+
+| Erlang B | Erlang C |
+|---|---|
+| a blocked call is lost | a blocked call waits in a queue |
+| probability that a call is refused | probability that you wait longer than a given time |
+
+**Trunking efficiency:** one large group of channels carries more than the same channels in small groups. At 1%, 20 channels carry 12.0 Erlang, but two groups of 10 carry only 8.92.
+## Symbols and their names
+**Cells**
+
+| Symbol | Name | Unit |
+|---|---|---|
+| $R$ | cell radius, centre to corner | km |
+| $d$ | distance between two neighbour cells | km |
+| $D$ | reuse distance, between two co-channel cells | km |
+| $Q$ | co-channel reuse ratio, $D/R$ | none |
+| $N$ | cluster size | cells |
+| $i,\ j$ | steps to the co-channel cell | cells |
+| $1/N$ | reuse factor | none |
+| $A_{cell}$ | area of one cell | km² |
+| $A_{total}$ | area of the city | km² |
+| $S$ | all channels of the operator | channels |
+| $K$ | channels of one cell | channels |
+| $M$ | number of clusters in the city | clusters |
+| $C$ | capacity of the system | channels |
+
+**Interference and power**
+
+| Symbol | Name | Unit |
+|---|---|---|
+| $S/I$ | signal to interference ratio | ratio or dB |
+| $r$ | the needed S/I as a ratio | none |
+| $n$ | path loss exponent: 2 in free space, about 4 in a city | none |
+| $n_0$ | number of interferers in the first ring | cells |
+| $n_1,\ n_2$ | exponent in your cell, exponent of the interferer | none |
+| $P_t,\ P_r$ | transmitted power, received power | W or dBm |
+| $P_0$ | received power at the reference distance | dBm |
+| $d_0$ | reference distance | m or km |
+| $G_b,\ G_m$ | gain of the base station, gain of the mobile | dBi |
+| $\lambda$ | wavelength, $c/f$ | m |
+
+**Handoff**
+
+| Symbol | Name | Unit |
+|---|---|---|
+| $P_{HO}$ | handoff level | dBm |
+| $P_{min}$ | minimum level, below it the call is lost | dBm |
+| $\Delta P$ | handoff margin | dB |
+| $d_{HO}$ | distance where the handoff starts | m |
+| $d_{max}$ | distance where the call is lost | m |
+| $v$ | speed | m/s |
+| $\Delta t$ | time for the handoff | s |
+
+**Trunking**
+
+| Symbol | Name | Unit |
+|---|---|---|
+| $\lambda$ | request rate, calls per hour of one user | calls/h |
+| $H$ | holding time, length of a call | h |
+| $A_u$ | traffic of one user | Erlang |
+| $A$ | traffic one cell can carry | Erlang |
+| $C$ | channels of one cell | channels |
+| GoS, $P_b$ | grade of service, probability of blocking | none |
+
+**Short names**
+
+| Short | Full name |
+|---|---|
+| BS, BTS | base station, base transceiver station: the tower |
+| MS | mobile station: the phone |
+| BSC | base station controller: controls a group of towers |
+| BSS | base station subsystem: one BSC with its towers |
+| MSC, MTSO | mobile switching centre, mobile telephone switching office |
+| CAI | common air interface |
+| FVC, RVC | forward (down) and reverse (up) voice channel |
+| FCC, RCC | forward (down) and reverse (up) control channel |
+| RSSI | received signal strength indicator |
+| FDD, TDD | frequency and time division duplex |
+| EIRP | effective isotropic radiated power |
+| T_ADD, T_DROP, T_TDROP | add threshold, drop threshold, drop timer |
+
+::: watch One letter, two meanings
+- $\lambda$: wavelength in metres, or calls per hour in trunking.
+- $A$: area in km², or traffic in Erlang.
+- $C$: capacity of the system, or channels of one cell in Erlang B.
+- $S$: all channels, or signal power in S/I.
+- $N$: cluster size. $n$: path loss exponent. $n_0$: number of interferers.
+:::
+## All the rules
+::: rule Cells
+$$A_{cell}=\frac{3\sqrt3}2R^2=2.6R^2\qquad d=\sqrt3R\qquad N=i^2+ij+j^2$$
+$$D=\sqrt{3N}\,R\qquad Q=\frac DR=\sqrt{3N}$$
+Valid N: **1, 3, 4, 7, 9, 12, 13, 16, 19, 21, 25, 27, 28**
+:::
+::: rule Channels and capacity
+$$S=\frac{\text{band}}{\text{duplex channel}}\qquad K=\frac SN\qquad M=\frac{A_{total}}{N\,A_{cell}}\qquad C=M\,S$$
+Users at one time = channels × time slots.
+:::
+::: rule Signal to interference
+$$\frac SI=\frac{(\sqrt{3N})^n}{n_0}\qquad N\ge\frac13\,(n_0\,r)^{2/n}\qquad n=4:\ N\ge\sqrt{\frac{6r}9}$$
+$n_0=6$ omnidirectional, $2$ with 120° sectors, $1$ with 60° sectors. S/I is a **ratio** here.
+:::
+::: rule Received power
+$$P_r(d)=P_0-10n\log\frac d{d_0}\qquad d=d_0\,10^{(P_0-P_r)/10n}$$
+Only if you are asked for $P_0$ itself: $P_0=\dfrac{P_tG_bG_m\lambda^2}{(4\pi)^2d_0^2}$, with gains as ratios.
+:::
+::: rule Minimum cell radius, one interferer
+$$k=\sqrt{3N}-1\qquad\frac SI=10n_2\log k+10(n_2{-}n_1)\log R$$
+Here S/I is in **dB**.
+$R$ is in km when $d_0=1$ km.
+:::
+::: rule Handoff
+$$\Delta P=P_{HO}-P_{min}\qquad\Delta t=\frac{d_{max}-d_{HO}}v$$
+:::
+::: rule Cell splitting
+$$P_{t2}=P_{t1}\left(\frac{R_2}{R_1}\right)^n\qquad\text{number of cells}\times\left(\frac{R_1}{R_2}\right)^2$$
+:::
+::: rule Trunking
+$$A_u=\lambda H\qquad N_{users}=\frac A{A_u}\qquad A_{ch}=\frac AC\qquad P_b=\frac{A^C/C!}{\sum_{k=0}^CA^k/k!}$$
+:::
+**Erlang B table.** Row: channels of one **cell**. Column: GoS. The number is $A$ in Erlang.
+
+| Channels | 0.01 | 0.005 | 0.002 | 0.001 |
+|---|---|---|---|---|
+| 5 | 1.36 | 1.13 | 0.900 | 0.762 |
+| 10 | 4.46 | 3.96 | 3.43 | 3.09 |
+| 20 | 12.0 | 11.1 | 10.1 | 9.41 |
+| 24 | 15.3 | 14.2 | 13.0 | 12.2 |
+| 40 | 29.0 | 27.3 | 25.7 | 24.5 |
+| 70 | 56.1 | 53.7 | 51.0 | 49.2 |
+| 100 | 84.1 | 80.9 | 77.4 | 75.2 |
+
+**Table to check your S/I** (six interferers)
+
+| N | Q | dB for n = 4 | dB for n = 3 |
+|---|---|---|---|
+| 3 | 3 | 11.3 | 6.5 |
+| 4 | 3.46 | 13.8 | 8.4 |
+| 7 | 4.58 | 18.7 | 12.1 |
+| 9 | 5.20 | 20.8 | 13.7 |
+| 12 | 6 | 23.3 | 15.6 |
+| 13 | 6.24 | 24.0 | 16.1 |
+| 19 | 7.55 | 27.3 | 18.6 |
+## Conversions and rounding
+Do the conversion **before** you touch the formula.
+
+| From | To | Do this | Example |
+|---|---|---|---|
+| dB | ratio | $10^{dB/10}$ | 18 dB = 63.1 |
+| ratio | dB | $10\log$ | 7.49 = 8.75 dB |
+| W | dBW | $10\log P$ | 20 W = 13 dBW |
+| W | dBm | $10\log(1000P)$ | 20 W = 43 dBm |
+| dBm | W | $10^{dBm/10}\div1000$ | 46 dBm = 39.8 W |
+| dBW | dBm | + 30 | −60 dBW = −30 dBm |
+| dBd | dBi | + 2.14 | 0 dBd = 2.14 dBi |
+| km/h | m/s | ÷ 3.6 | 60 km/h = 16.67 m/s |
+| minutes | hours | ÷ 60 | 2 min = 0.0333 h |
+| seconds | hours | ÷ 3600 | 90 s = 0.025 h |
+| MHz | kHz | × 1000 | 24 MHz = 24 000 kHz |
+| simplex | duplex | × 2 | 25 kHz = 50 kHz |
+| GoS % | table column | ÷ 100 | 0.5% = 0.005 |
+| µW | W | $\times10^{-6}$ | 1 µW = −60 dBW |
+
+| dB | 3 | 6 | 7 | 10 | 12 | 15 | 18 | 20 |
+|---|---|---|---|---|---|---|---|---|
+| ratio | 2 | 4 | 5 | 10 | 15.85 | 31.62 | 63.1 | 100 |
+
+::: rule Adding in dB
+dBm + dB = dBm. dBm − dBm = **dB**. Never add two dBm values: change them to mW first.
+:::
+| Round | What | Reason |
+|---|---|---|
+| **up** | clusters $M$ | the whole city must be covered |
+| **next valid** | cluster size $N$ | a smaller N fails the S/I, and only valid sizes exist |
+| **down** | channels per cell | there is no part of a channel |
+| **down** | users | one more user breaks the GoS |
+## How the questions are built
+A long question is a chain of short ones. Find where the chain starts, then walk.
+
+| Chain | Walk |
+|---|---|
+| **City** | $R$ → cell area → cluster area → $M$ → $C$ |
+| **Band** | MHz → duplex width → $S$ → take control away → $K$ → users |
+| **Interference** | dB → ratio → $N$ → next valid → check in dB |
+| **Radius** | $N$ → $D-R=kR$ → S and I in dB → subtract → $R$ |
+| **Handoff** | levels → two distances → $\Delta d$ → m/s → $\Delta t$ |
+| **Traffic** | $\lambda,H$ → $A_u$ → table $A$ → users per cell → × cells → share |
+| **Everything** | City, then Band, then Traffic |
+
+**See the word, know the type**
+
+| You read | Type |
+|---|---|
+| "can be a cluster size" | 1 |
+| $i$, $j$, "reuse distance", "reuse factor" | 2 |
+| MHz, kHz, simplex, duplex, control channels | 3 |
+| city area, "capacity", "compare N = 4 and N = 7" | 4, 5 |
+| "S/I at least ... dB", "smallest cluster" | 6, 7 |
+| "is it enough?", N is given | 8 |
+| sectors, 120°, 60° | 9 |
+| two exponents, "minimum radius" | 10 |
+| "power at ... is ...", other distances | 11 |
+| "the radius is halved" | 12 |
+| two levels, a speed, "how long does the MSC have" | 13 |
+| "the handoff needs ... seconds" | 14 |
+| calls per hour, minutes, GoS | 15, 16 |
+| area, N, MHz, GoS and traffic together | 17 |
+| S/I and a band or an area together | 18 |
+
+**Write every answer in this form:** given with units, formula, conversion, numbers, result with its unit, then one sentence if it says "compare" or "is it enough".
+## Questions on cells (1a)
+::: type 1. Which cluster size is possible?
+**Seen in:** lecture example 1. **Example:** 3, 8, 15 or 21?
+1. Write $N=i^2+ij+j^2$ *Clusters must fit together without gaps, and only these sizes do.*
+2. List the values: 1, 3, 4, 7, 9, 12, 13, 16, 19, 21 ... *$i$ and $j$ count whole cells, so they are whole numbers.*
+3. Look for the numbers in the list: $\mathbf3$ and $\mathbf{21}$ *A number that is not in the list cannot be built from any $i$ and $j$.*
+:::
+::: type 2. Cluster geometry
+**Seen in:** lecture example 3, Sheet 1.7. **Example:** $i=3$, $j=2$, $R=2$ km.
+1. $N=9+6+4=\mathbf{19}$ *$i$ and $j$ are the way from a cell to its co-channel cell, so they fix the size of the cluster.*
+2. $A_{cell}=2.6(2)^2=\mathbf{10.4}$ km² *A hexagon is six triangles, which gives 2.6 R².*
+3. Cluster: $19(10.4)=\mathbf{197.6}$ km² *A cluster is N equal cells.*
+4. $Q=\sqrt{3(19)}=\mathbf{7.55}$ *This is the distance measured in radii. It depends on N only.*
+5. $D=QR=7.55(2)=\mathbf{15.1}$ km *Multiply by the real radius to get kilometres.*
+6. Reuse factor $=\dfrac1{19}$ *N cells share all the channels, so each one gets 1/N.*
+:::
+::: type 3. Channels per cell from the band
+**Seen in:** Sheet 1.1, 1.2 and 1.7, lecture examples 5 and 6. **Example:** 24 MHz for both directions, simplex channel 30 kHz, 40 control channels in the system, N = 4, 8 time slots.
+1. Duplex channel: $2(30)=60$ kHz *A call needs one channel up and one channel down.*
+2. $S=\dfrac{24\,000}{60}=\mathbf{400}$ channels *This is how many channels fit beside each other in the band. Both must be in kHz.*
+3. Traffic channels: $400-40=\mathbf{360}$ *Control channels do not carry voice.*
+4. $K=\dfrac{360}4=\mathbf{90}$ per cell *A cluster uses each channel once, so its N cells share them.*
+5. Users: $90(8)=\mathbf{720}$ *With 8 time slots, 8 users take turns on one channel.*
+
+**If the question changes**
+
+- "Duplex channel 60 kHz": do not multiply by 2. It is already for two directions.
+- "Uplink 880 to 915, downlink 925 to 960 MHz": use one band only, $35/0.2=175$. The other band is the pair.
+- "10 control channels **per cell**": divide by N first, then subtract 10.
+:::
+::: type 4. Capacity of a city, and compare two clusters
+**Seen in:** Midterm 1, lecture examples 2 and 4, Sheet 1.4. **Example:** 1200 km², R = 1.8 km, 840 channels, N = 4 and N = 7.
+1. $A_{cell}=2.6(1.8)^2=\mathbf{8.42}$ km² *You need the size of one cell to know how many fit. Skip this step if the area is given.*
+2. Cluster, N = 4: $4(8.42)=33.7$ km² *Channels repeat with every cluster, so you count clusters, not cells.*
+3. $M=\dfrac{1200}{33.7}=35.6$, so $\mathbf{36}$ *Round up, because the whole city must be covered.*
+4. $C=36(840)=\mathbf{30\,240}$ channels *Every cluster uses all 840 channels once.*
+5. N = 7: cluster $59$ km², $M=20.3$, so $\mathbf{21}$, and $C=21(840)=\mathbf{17\,640}$ *The same steps with larger clusters, so fewer fit.*
+6. Compare: N = 4 has **more capacity** and **more interference**. N = 7 has less of both. *$Q$ falls from 4.58 to 3.46, so the co-channel cells are nearer.*
+
+**Only the number of cells?** City area ÷ cell area.
+:::
+::: type 5. Users that the network serves at one time
+**Seen in:** Sheet 1.1, 1.2 and 1.3. **Example:** 50 × 30 km, N = 12, R = 5 km, 60 MHz, 200 kHz, 8 slots.
+1. City: $50(30)=1500$ km² *You compare areas, so both must be in km².*
+2. Cluster: $12(2.6)(5)^2=\mathbf{780}$ km² *Cell area times N.*
+3. $M=\dfrac{1500}{780}=1.92$, so $\mathbf2$ *Round up to cover the city.*
+4. $S=\dfrac{60}{0.2}=300$, $K=\dfrac{300}{12}=\mathbf{25}$ *First the channels of the band, then the share of one cell.*
+5. Cell: $25(8)=\mathbf{200}$ users *Each channel has 8 time slots.*
+6. Cluster: $200(12)=2400$. City: $2400(2)=\mathbf{4800}$ users *Go up the same way you came down: cell, cluster, city.*
+:::
+## Questions on interference (1b)
+::: type 6. Smallest cluster from S/I
+**Seen in:** Midterm 3, Quiz 1 question 2, lecture example 7. **Example:** at least 18 dB, $n=3.5$, six interferers, choose from 3, 4, 7, 12.
+1. $r=10^{18/10}=\mathbf{63.1}$ *The formula divides two powers in watts. dB is a logarithm, so it cannot go in.*
+2. $63.1=\dfrac{(\sqrt{3N})^{3.5}}6$ *Your signal travels R, six interferers travel D, and D/R is √(3N).*
+3. $(3N)^{1.75}=6(63.1)=378.6$ *Move the 6 to get N alone. A square root to the power 3.5 is the power 1.75.*
+4. $3N=378.6^{1/1.75}=29.7$ *The opposite power removes the 1.75.*
+5. $N\ge\mathbf{9.9}$ *Divide by 3.*
+6. $\mathbf{N=12}$ *9.9 is not a cluster. A smaller N is not clean enough, and a larger one loses capacity.*
+7. Check: $10\log\dfrac{36^{1.75}}6=\mathbf{19.45}$ dB, more than 18 ✓ *It shows that your N passes, and it finds calculator mistakes.*
+
+**Shortcut for $n=4$:** $N=\sqrt{6r/9}$. AMPS at 18 dB gives 6.49, so 7. GSM at 12 dB gives 3.25, so 4.
+:::
+::: type 7. Test the values of a list
+**Seen in:** Quiz 1 question 3, lecture example 8. **Example:** 15 dB, $n=3$, N from 3, 7, 12, largest capacity.
+1. Start with the smaller values *The largest capacity means the smallest N that passes.*
+2. N = 3: $\dfrac{3^3}6=4.5=\mathbf{6.5}$ dB, no *$Q=\sqrt9=3$. Below 15 dB, so it fails.*
+3. N = 7: $\dfrac{4.583^3}6=16.04=\mathbf{12.05}$ dB, no *Still below 15 dB.*
+4. N = 12: $\dfrac{6^3}6=36=\mathbf{15.56}$ dB, yes *The first value above 15 dB is the answer.*
+5. $\mathbf{N=12}$ *With $n=4$ the answer is 7. A smaller n lets the interference travel further, so the cells must be further apart.*
+:::
+::: type 8. N is given: is the signal good enough?
+**Seen in:** Sheet 1.7 and 1.8. **Example:** $i=1$, $j=2$, $n=2.5$, 15 dB needed.
+1. $N=1+2+4=\mathbf7$ *The formula needs N, and the drawing gives only the steps.*
+2. $Q=\sqrt{21}=4.58$ *How many times further the interferer is than your tower.*
+3. $\dfrac SI=\dfrac{4.58^{2.5}}6=\mathbf{7.49}$ *The advantage of distance, divided by the six interferers.*
+4. $10\log7.49=\mathbf{8.75}$ dB *The target is in dB, so compare in dB.*
+5. $8.75<15$: **not enough** *Always write yes or no with the two numbers.*
+6. What to do: go to type 6 with 15 dB. $N\ge22.15$, so $\mathbf{N=25}$ *Move the interferers further away. The sheet takes 27, but 25 ($i=5$, $j=0$) also passes with 15.66 dB.*
+:::
+::: type 9. What do sectors change?
+**Seen in:** the lecture explains it. It is not in Sheets 1 and 2. **Example:** N = 4, $n=4$.
+1. $(\sqrt{12})^4=144$ *The distances do not change, so this part is the same for all antennas.*
+2. Omnidirectional: $\dfrac{144}6=24=\mathbf{13.8}$ dB *All six co-channel cells reach you.*
+3. 120°: $\dfrac{144}2=72=\mathbf{18.6}$ dB *Only two of them point at you.*
+4. 60°: $\dfrac{144}1=\mathbf{21.6}$ dB *Only one points at you.*
+5. New N for 18 dB with 120°: $\sqrt{\dfrac{2(63.1)}9}=3.74$, so $\mathbf{N=4}$ and not 7 *Use the same rule with 2 in place of 6.*
+6. Each cell gets $\dfrac74=1.75$ times more channels *K = S/N, so a smaller N is the gain in capacity.*
+7. Price: each sector has $K/3$ channels *Small groups carry less traffic. This is the loss of trunking efficiency.*
+:::
+::: type 10. Minimum cell radius
+**Seen in:** lecture example 9, Sheet 1.9 and 1.10. **Example:** N = 12, own cell $n_1=2$, one interferer $n_2=3.5$, 30 dB, $d_0=1$ km.
+1. $D=\sqrt{36}R=6R$ *N gives the distance to the co-channel cell.*
+2. Interferer at $D-R=\mathbf{5R}$ *You stand on the edge nearest to it. This is the worst place.*
+3. $S=P_0-20\log R$ *Your signal travels R and loses $10n_1$ for every 10 times the distance.*
+4. $I=P_0-35\log(5R)=P_0-24.46-35\log R$ *The interferer travels 5R with its own exponent. Split the log to take R out.*
+5. $S-I=24.46+15\log R$ *In dB, dividing becomes subtracting. $P_0$ cancels, so power, gains and frequency are not needed.*
+6. $24.46+15\log R=30$, so $\log R=0.369$ *At the minimum radius the S/I is exactly the target.*
+7. $R=10^{0.369}=\mathbf{2.34}$ km *$10^x$ removes the log. It is in km because $d_0$ is 1 km.*
+
+**Why not the short formula?** It needs the same exponent for the signal and the interference.
+:::
+::: type 11. Received power at another distance
+**Seen in:** Sheet 1.5 and 1.6. **Example:** 1 µW at 0.5 km, $n=3$. Power at 1 km and at 10 km?
+1. $P_0=10\log10^{-6}=\mathbf{-60}$ dBW *The law is a subtraction in dB, so the known power must be in dB.*
+2. $P_r(d)=-60-30\log\dfrac d{0.5}$ *One known point is enough. Frequency and gains are already inside it.*
+3. 1 km: $-60-30\log2=\mathbf{-69.03}$ dBW *Only the ratio of the distances counts.*
+4. 10 km: $-60-30\log20=\mathbf{-99.03}$ dBW *The same line with the ratio 20.*
+5. In dBm add 30: $-39.03$ and $-69.03$ dBm *1 W is 1000 mW, and $10\log1000=30$.*
+:::
+::: type 12. The cell is split
+**Seen in:** the lecture gives the rule. It is not in Sheets 1 and 2. **Example:** R from 2 km to 1 km, $P_{t1}=20$ W, $n=4$.
+1. $P_{t2}=20\left(\dfrac12\right)^4=\mathbf{1.25}$ W *The edge is nearer, and it must receive the same power as before.*
+2. In dB: $10\log16=\mathbf{12}$ dB less *16 is $2^4$.*
+3. Cells: $\left(\dfrac21\right)^2=\mathbf4$ times more *The area goes with R², so four small cells fill one large cell.*
+4. Capacity: about **4 times** *Each new cell uses its K channels again.*
+5. S/I: **no change** *D gets smaller together with R, so D/R stays.*
+:::
+## Questions on handoff (1b)
+::: type 13. How long does the MSC have?
+**Seen in:** Midterm 5, lecture example 10, Sheet 2.1. **Example:** $P_0=5$ dBm at 1 m, $n=3$, $P_{HO}=-85$, $P_{min}=-90$ dBm, 60 km/h. What changes at 100 km/h?
+1. Law: $P_r=5-30\log d$ *The levels are powers, but you need distances. This law joins them.*
+2. Start: $30\log d_{HO}=5-(-85)=90$, $d_{HO}=\mathbf{1000}$ m *The MSC starts to work at this level. Minus a minus is plus.*
+3. Limit: $30\log d_{max}=95$, $d_{max}=\mathbf{1468}$ m *Below $P_{min}$ the call is lost, so this is the last point.*
+4. $\Delta d=1468-1000=468$ m *The phone drives this way while the MSC works.*
+5. $v=\dfrac{60}{3.6}=16.67$ m/s *The distance is in metres, so the speed must be in m/s.*
+6. $\Delta t=\dfrac{468}{16.67}=\mathbf{28.1}$ s *Time is distance over speed.*
+7. At 100 km/h: $\dfrac{468}{27.78}=16.8$ s, so **ΔP must increase** *The MSC needs a fixed time. A faster phone needs a longer way, so the handoff must start earlier.*
+:::
+::: type 14. The time is given, find the margin
+**Seen in:** Sheet 2.2. **Example:** $P_0=0$ dBm at 1 m, $n=3$, $P_{min}=-90$ dBm, 108 km/h, the handoff needs 5 s.
+1. $30\log d_{max}=90$, $d_{max}=\mathbf{1000}$ m *Start from the end: the handoff must be finished here.*
+2. $v=\dfrac{108}{3.6}=30$ m/s, way $=30(5)=150$ m *The phone drives this way during the handoff.*
+3. $d_{HO}=1000-150=\mathbf{850}$ m *Subtract, because the start is nearer to the tower.*
+4. $P_{HO}=0-30\log850=\mathbf{-87.9}$ dBm *Change the distance back to a level.*
+5. $\Delta P=-87.9-(-90)=\mathbf{2.1}$ dB *The margin is the difference of the two levels.*
+:::
+## Questions on traffic (1b)
+::: type 15. Users of one system
+**Seen in:** Midterm 4, lecture example 11, Sheet 2.3 and 2.4. **Example:** 200 cells of 24 channels, 3 calls per hour of 2 minutes, GoS 1%, 800 000 people.
+1. $A_u=3\left(\dfrac2{60}\right)=\mathbf{0.1}$ Erlang *Erlang is hours of talking in one hour, so the minutes must become hours.*
+2. Row 24, column 0.01: $A=\mathbf{15.3}$ Erlang *This is the most traffic that 24 channels carry when 1 call in 100 may be refused. Use the channels of one cell, because a user can only use his own cell.*
+3. $\dfrac{15.3}{0.1}=\mathbf{153}$ users per cell *Traffic of the cell over traffic of one user. Round down, because one more user breaks the GoS.*
+4. $153(200)=\mathbf{30\,600}$ users *All cells are equal, and each has its own channels.*
+5. $\dfrac{30\,600}{800\,000}=\mathbf{3.8}$% *Market share is your users over all the people.*
+:::
+::: type 16. Two or three operators
+**Seen in:** Midterm 4, lecture example 12, Sheet 2.5 and 2.6. **Example:** one million people, GoS 0.5%, 2 calls per hour of 3 minutes.
+1. $A_u=2\left(\dfrac3{60}\right)=\mathbf{0.1}$ Erlang *The users behave the same for all operators, so do this once.*
+2. Make a table, column 0.005 *The steps are the same for each operator, and the examiner sees all of them.*
+
+| | A | B | C |
+|---|---|---|---|
+| Cells | 350 | 90 | 35 |
+| Channels | 24 | 40 | 70 |
+| $A$ from the table | 14.2 | 27.3 | 53.7 |
+| Users per cell | 142 | 273 | 537 |
+| All users | 49 700 | 24 570 | 18 795 |
+| Share | 4.97% | 2.46% | 1.88% |
+
+- Round the users per cell **before** you multiply by the cells. Otherwise you count parts of a user in every cell.
+- Together: $\mathbf{93\,065}$ users, $\mathbf{9.31}$%. Add the users, then divide once.
+:::
+::: type 17. The whole city with Erlang B
+**Seen in:** Quiz 2 question 1, lecture example 13, Sheet 2.7 and 2.8. **Example:** 1300 km², N = 7, R = 2 km, 40 MHz, duplex channel 60 kHz, GoS 1%, 0.03 Erlang per user.
+1. Cluster: $7(2.6)(2)^2=72.8$ km², $M=\dfrac{1300}{72.8}=17.9$, so $\mathbf{18}$ *You need the number of cells, and the area gives it. Round up to cover the city.*
+2. $S=\dfrac{40\,000}{60}=\mathbf{666}$ *The channel is already duplex, so no × 2.*
+3. $K=\dfrac{666}7=\mathbf{95}$ *The Erlang table needs the channels of one cell.*
+4. $A=\mathbf{84.1}$ Erlang *95 is not in the table, so the lecture reads the row 100. Write that you did this. The exact value for 95 is 79.4.*
+5. Total: $84.1(7)(18)=\mathbf{10\,596.6}$ Erlang *There are N × M cells, and each carries A.*
+6. Users: $\dfrac{10\,596.6}{0.03}=\mathbf{353\,220}$ *Total traffic over the traffic of one user.*
+7. Users per channel: $\dfrac{353\,220}{666}=\mathbf{530}$ *Divide by all the channels S, not by K, because the users are of the whole city.*
+:::
+::: type 18. Interference first, then capacity
+**Seen in:** Sheet 1.7 and 1.8 in parts. This one is a practice question of this site. **Example:** 18 MHz per direction, 200 kHz, 8 slots, 15 dB, $n=4$, 900 km², R = 2 km.
+1. $r=10^{1.5}=31.62$, $N=\sqrt{\dfrac{6(31.62)}9}=4.59$, so $\mathbf{N=7}$ *N is not given, and every other step needs it. So interference comes first.*
+2. $S=\dfrac{18}{0.2}=90$ *"Per direction" means the pair has its own 18 MHz, so no × 2.*
+3. $K=\dfrac{90}7=12.9$, so $\mathbf{12}$ *Round down, there is no part of a channel.*
+4. Users of a cell: $12(8)=\mathbf{96}$ *8 time slots.*
+5. $M=\dfrac{900}{7(10.4)}=12.4$, so $\mathbf{13}$ *City over cluster area, round up.*
+:::
+## The same rules backwards
+The exam can give the answer and ask for a number of the question. Most of these are practice ideas of this site, not from the sheets.
+
+| You have | You want | Do this |
+|---|---|---|
+| cell area 8 km² | $R$ | $\sqrt{8/2.6}=1.75$ km |
+| $D=15.1$, $R=2$ | $N$ | $(D/R)^2/3=19$ |
+| $D=12$ km, N = 7 | $R$ | $D/\sqrt{3N}=2.62$ km |
+| capacity 30 240, 840 channels | $M$ | $C/S=36$ |
+| 90 channels per cell, N = 4, duplex 60 kHz | band | $90(4)(60)=21\,600$ kHz |
+| N = 7, S/I = 18.66 dB | $n$ | $\dfrac{2\log(6r)}{\log(3N)}=4$ |
+| $d_{HO}$, $d_{max}$ and the time | largest speed | $v=\Delta d/\Delta t$, then × 3.6 |
+| 150 users of 0.1 Erlang, GoS 1% | channels | 15 Erlang: first row with $A\ge15$ is **24** |
+| $A_u=0.1$, 3 calls per hour | call length | $H=0.1/3$ h = 2 min |
+| 2 channels, $A=1$ Erlang | $P_b$ | $\dfrac{1/2}{1+1+1/2}=0.2$ |
+## Theory questions and what to write
+**Why do we use cells?** The band is limited. Low power and small cells let us use the same frequencies many times, so more users get service without more bandwidth.
+
+**Why can more power not cure co-channel interference?** All cells send the same power, so it cancels in S/I. Only $N$ and $n$ are left in the formula.
+
+**Derive the S/I formula.** $S\propto R^{-n}$. One interferer gives $D^{-n}$, and six give $6D^{-n}$. Divide: $\dfrac SI=\dfrac{(D/R)^n}6$. Then put $D/R=\sqrt{3N}$.
+
+**What happens in a handoff?** The phone and the tower measure the signal. It falls to $P_{HO}$. The MSC finds a better cell and reserves a channel. The phone changes to it. This must end before $P_{min}$.
+
+**Why do handoffs get priority?** A dropped call annoys people more than a blocked one. So the network keeps guard channels or puts handoffs in a queue.
+
+**What is one Erlang?** One channel that is busy for a whole hour.
+
+**What does Erlang B assume?** Random (Poisson) calls, very many users, a finite number of channels, every free channel open to everybody, exponential call length, and a blocked user may try again.
+
+**What must the MSC know for dynamic assignment?** Which channels are busy, where the traffic is, and the RSSI.
+
+**Compare, in a table:** small and large N, fixed and dynamic assignment, hard and soft handoff, splitting and sectoring, repeater and relay, Erlang B and C. All are in the first two parts of this sheet.
+
+**Draw from memory:** the cluster of 7 with $D$, the first ring, the handoff curve with $P_{HO}$, $P_{min}$ and $\Delta P$, and the 120° sectors.
+## Check before you hand it in
+::: watch Marks people lose
+- S/I left in dB inside the formula.
+- An N that is not valid, like 8 or 10.
+- Simplex not multiplied by 2, or duplex multiplied by 2.
+- Control channels: in the system, subtract **before** ÷ N. Per cell, subtract **after**.
+- Minutes not changed to hours, or km/h not changed to m/s.
+- dBm mixed with dBW: the difference is 30.
+- Clusters rounded down, or users rounded up.
+- The Erlang table read with all channels and not with the channels of one cell.
+- "Compare" or "is it enough?" answered with a number only.
+:::
