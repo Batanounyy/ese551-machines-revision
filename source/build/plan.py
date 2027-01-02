@@ -86,7 +86,7 @@ PRIO={
 'lec6':('221121332','Kruskal table with the rejected edges|Prim table|Dijkstra table with the paths'),
 'lec7':('3131122','State table and state diagram, both ways|Trace an input and write the output|Run a Turing machine on a tape')},
 'mobile':{'lec1':('3112','N, D and the frequency reuse|Capacity of a city from start to end|Channels in each cell'),
-'lec1b':('1121','Smallest N from S/I in dB|Handoff time and margin|Number of users with Erlang B|Sectoring against splitting'),
+'lec1b':('1121','Smallest N from S/I in dB [[أصغر حجم مجموعة N من S/I بالـ dB]]|Handoff time and margin [[وقت النقل والهامش]]|Number of users with Erlang B [[عدد المستخدمين بـ Erlang B]]|Sectoring against splitting [[الفرق بين القطاعات وتقسيم الخلايا]]'),
 'lec2':('2311223','Free space loss and received power in dBm|Log-distance model, find n or d|FDMA, TDMA, CDMA in a table'),
 'lec3':('1112213','Draw GSM with the interfaces|Slot, frame and rate numbers|Channel types: what each one does|IMSI, MSISDN, LAI parts'),
 'lec4':('21111222','Processing gain and number of users|Spread, add and despread by hand|OVSF code tree|Draw UMTS with the interfaces|HSDPA throughput'),

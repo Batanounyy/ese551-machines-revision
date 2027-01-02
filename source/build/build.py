@@ -14,6 +14,8 @@ def protect(t):
     def keep(h): st.append(h); return f'\ue000{len(st)-1}\ue001'
     def tex(m,d):
         x=m.group(1).strip(); TEX.append((x,d)); return keep(f'<span class="m{" d" if d else ""}">{html.escape(x)}</span>')
+    # [[...]] right after an English sentence, list item, table cell or answer is its Arabic
+    t=re.sub(r' *\[\[(.+?)\]\]',lambda m:' '+keep(f'<span class="tr" dir="rtl" lang="ar">{ltr(inline(ARR(m.group(1))))}</span>'),t)
     t=re.sub(r'```(\w*)\n(.*?)```',lambda m:'\n\n'+keep(f'<pre tabindex="0"><code>{html.escape(m.group(2))}</code></pre>')+'\n\n',t,flags=re.S)
     t=re.sub(r'`([^`\n]+)`',lambda m:keep(f'<code>{html.escape(m.group(1))}</code>'),t)
     t=re.sub(r'\$\$(.+?)\$\$',lambda m:tex(m,1),t,flags=re.S)
@@ -133,10 +135,17 @@ def mcq(ls,part=0):
     for k,q in enumerate(qs):
         assert sum(o[1] for o in q['o'])==1 and len(q['o'])>=2,q
         one=f'<p class="mq">{inline(q["q"])}</p><div class="opts">'+''.join(f'<button type="button"{" data-ok" if k else ""}>{inline(o)}</button>' for o,k in q['o'])+f'</div><p class="why" hidden>{inline(q["w"].strip())}</p>'
-        qid=hashlib.sha1((CUR[0]+q['q']+str(q['o'])).encode()).hexdigest()[:8]; MCQ.append([CUR[0],CUR[1],qid,one,CUR[2]])
+        en=lambda s:re.sub(r' *\[\[.+?\]\]','',s)   # the id comes from the English only, so answers saved before a translation still count
+        qid=hashlib.sha1((CUR[0]+en(q['q'])+str([(en(o),k) for o,k in q['o']])).encode()).hexdigest()[:8]; MCQ.append([CUR[0],CUR[1],qid,one,CUR[2]])
         pt=tag[k] if k<len(tag) else part
         out+=f'<div class="mcq" data-q="{qid}" data-c="{CUR[0]}"{f' data-p="{pt}"' if pt else ""}>{one}</div>'
     return f'<section class="check"><h3>{"Check this part" if part else "Check yourself"}</h3>{out}</section>'
+def sym(ls):
+    """Symbols with their names. Both languages are always visible."""
+    name=lambda t:inline(re.sub(r'^(.+?)(?=: |\. |, |، |$)',r'**\1**',t,count=1))
+    R=[[x.strip() for x in l.split(' | ')] for l in ls if l.strip()];unit=any(r[3] for r in R)
+    row=lambda s,e,a,u:f'<tr><td>{inline(s)}</td><td>{name(e)}<span dir="rtl" lang="ar">{ltr(name(a))}</span></td>'+(f'<td>{inline(u)}</td>' if unit else '')+'</tr>'
+    return '<div class="tw" tabindex="0"><table class="sym"><thead><tr><th>Symbol</th><th>Name <span lang="ar">الاسم</span></th>'+'<th>Unit</th>'*unit+'</tr></thead><tbody>'+''.join(row(*r) for r in R)+'</tbody></table></div>'
 def qa(ls):
     qs=[]
     for l in ls:
@@ -175,6 +184,7 @@ def blocks(ls,part=0):
             if m and kind in('ex','q'): src=m.group(1);title=title[:m.start()].strip()
             if kind=='mcq': out+=mcq(inner,part or out.count('<h2'))
             elif kind=='qa': out+=qa(inner)
+            elif kind=='sym': out+=sym(inner)
             elif kind in LABEL: out+=f'<aside class="box {kind}"><p class="bt"><span class="tag">{LABEL[kind]}</span> {inline(title)}</p>{blocks(inner)}</aside>'
             elif kind in('ex','q'):
                 k=inner.index('---') if '---' in inner else len(inner)
@@ -188,24 +198,33 @@ LEARN={}
 def learn():
     for ch in re.split(r'^@@ ',(SRC/'learn.md').read_text(),flags=re.M)[1:]:
         k,_,b=ch.partition('\n');LEARN[k.strip()]=[x.split('\n') for x in re.split(r'^%%$',b,flags=re.M)]
-LAYER=(('note','Rules, tables and pictures',1),('more','More from the slides',0),('ex','Solved examples',0),('app','Move it and see',0),('try','Practice',0),('mcq','Check this part',0))
+LAYER=(('note','Rules, tables and pictures','القوانين والجداول والرسومات',1),('more','More from the slides','الزيادة من السلايدات',0),('ex','Solved examples','أمثلة محلولة',0),('app','Move it and see','حرّك وشوف',0),('try','Practice','تدريب',0),('mcq','Check this part','اختبر نفسك في الجزء ده',0))
 def layers(vid,body):
     """A Mobile lecture part opens in layers: the explanation first, then notes, examples, practice and questions."""
     head,*ps=re.split(r'^## ',body,flags=re.M);out=blocks(head.split('\n'))
     for n,p in enumerate(ps,1):
-        t,_,b=p.partition('\n');B=collections.defaultdict(list);ls=b.split('\n');i=0
+        t,_,b=p.partition('\n')
+        flow='';steps=[b] if f'{vid}.{n}' in LEARN else re.split(r'^### ',b,flags=re.M)
+        if steps[1:]:   # written in teaching order: every ### is one step, practice and questions come after the last
+            b=steps[0]
+            for s in steps[1:]:
+                name,_,x=s.partition('\n');x,cut,rest=x.partition('\n!end\n');b+=rest
+                flow+=f'<details class="ly" data-l="note" open><summary>{inline(name)}</summary><div>{blocks(x.split(chr(10)),n)}</div></details>'
+        B=collections.defaultdict(list);ls=b.split('\n');i=0
         while i<len(ls):
             l=ls[i];j=i+1;k='ar' if l.startswith('!ar ') else 'app' if l.startswith('!app ') else 'try' if l.startswith('!do ') else 'note'
             if l.startswith(':::'):
                 while ls[j].strip()!=':::': j+=1
                 j+=1;k={'ex':'ex','q':'try','mcq':'mcq'}.get(l[3:].split()[0],'note')
             B[k]+=ls[i:j];i=j
-        why,more=LEARN.pop(f'{vid}.{n}');B['more']=more
-        out+=f'<h2>{inline(t)}</h2>{blocks(B["ar"])}<div class="learn">{blocks(why)}</div>'
-        for k,name,on in LAYER:
+        if flow: out+=f'<h2>{inline(t)}</h2>{blocks(B["ar"])}{flow}'
+        else:
+            why,more=LEARN.pop(f'{vid}.{n}');B['more']=more
+            out+=f'<h2>{inline(t)}</h2>{blocks(B["ar"])}<div class="learn">{blocks(why)}</div>'
+        for k,name,ar,on in LAYER:
             x=blocks(B[k],n)
             c={'ex':x.count('class="work'),'try':x.count('class="work')+x.count('data-do='),'app':x.count('data-app='),'mcq':x.count('class="mcq"')}.get(k,0)
-            if x: out+=f'<details class="ly" data-l="{k}"{" open" if on else ""}><summary>{name}{f" <small>{c}</small>" if c else ""}</summary><div>{x}</div></details>'
+            if x: out+=f'<details class="ly" data-l="{k}"{" open" if on else ""}><summary>{name}{f" <small>{c}</small>" if c else ""}{inline(f"[[{ar}]]")}</summary><div>{x}</div></details>'
     return out
 def parse(cid):
     V=[];src=(SRC/f'{cid}.md').read_text()
@@ -309,17 +328,18 @@ def plandata(titles):
     v=hashlib.sha1(json.dumps(days).encode()).hexdigest()[:8]
     for d in days: d.append(plan.NOTE[d[0]])
     return dict(exams=plan.EXAMS,start=plan.START,days=days,s=S,v=v,old=old,focus=sorted(plan.FOCUS))
-def fold(x,cls='',chip=''):
+def fold(x,at,cls='',chip=''):
     i,t,rest=re.match(r'<h2 id="([^"]+)" tabindex="-1">(.*?)</h2>(.*)',x,re.S).groups()
-    return f'<details class="part{cls}" open><summary><h2 id="{i}" tabindex="-1">{t}</h2>{chip}</summary><div class="pb">{rest}</div></details>'
+    return f'<details class="part{cls}" open><summary><small class="at">{at}</small><h2 id="{i}" tabindex="-1">{t}</h2>{chip}</summary><div class="pb">{rest}</div></details>'
+where=lambda v,n,of:inline(v['t'])+(f', {n} of {of}' if of>1 else '')
 def parts(c,v,body):
     """Lecture parts with their priority, and the short list of what matters most."""
     pri,must=plan.PRIO[c][v['id']];chunks=re.split(r'(?=<h2 id=)',body)
     assert len(chunks)-1==len(pri),(c,v['id'],len(chunks)-1,len(pri))
     out=chunks[0];links={'1':'','2':'','3':''}
-    for p,x in zip(pri,chunks[1:]):
+    for n,(p,x) in enumerate(zip(pri,chunks[1:]),1):
         k,l=PR[int(p)];i,t=re.match(r'<h2 id="([^"]+)" tabindex="-1">(.*?)</h2>',x,re.S).groups();links[p]+=f'<a href="#{i}">{t}</a>'
-        out+=fold(x,f' p{p}',f'<span class="pr {k}">{l}</span>')
+        out+=fold(x,where(v,n,len(pri)),f' p{p}',f'<span class="pr {k}">{l}</span>')
     rows=''.join(f'<p class="pg"><span class="pr {PR[int(p)][0]}">{PR[int(p)][1]}</span>{l}</p>' for p,l in links.items() if l) if len(pri)>1 else ''
     btn='<button type="button" class="ghost" data-must aria-pressed="false">Show only the Must parts</button>' if '1' in pri and set(pri)!={'1'} else ''
     return f'<details class="focusbox"><summary>What matters most in this lecture</summary><ul>{"".join(f"<li>{inline(m)}</li>" for m in must.split("|"))}</ul>{rows}{btn}</details>',out
@@ -363,7 +383,7 @@ def build():
             def h2(m): cnt[0]+=1; return f'<h2 id="{v["id"]}.{cnt[0]}" tabindex="-1">'
             body=re.sub(r'<h2>',h2,v['h'])
             if v['g']=='lectures': fb,body=parts(cid,v,body); body=fb+v['pre']+body
-            else: a,*q=re.split(r'(?=<h2 id=)',body);body=a+''.join(map(fold,q))
+            else: a,*q=re.split(r'(?=<h2 id=)',body);body=a+''.join(fold(x,where(v,i,len(q))) for i,x in enumerate(q,1))
             if v['id']=='rules': body=body.replace('<span class="tag">Idea</span>','<span class="tag">Steps</span>')
             toc='<details class="toc"><summary>On this page</summary><ul>'+''.join(f'<li><a href="#{v["id"]}.{i+1}">{h}</a></li>' for i,h in enumerate(hs))+'</ul></details>' if len(hs)>2 and v['id']=='rules' else ''
             pdf=f'<a class="ghost" href="assets/{cid}-revision-sheet.pdf" download>Download as PDF</a>' if v['id']=='rules' else ''

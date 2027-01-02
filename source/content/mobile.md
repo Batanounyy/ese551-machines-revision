@@ -292,352 +292,625 @@ Q: Hybrid assignment uses first...
 
 === lec1b | lectures | Chapter 1b | Interference, handoff, capacity and trunking | Chapter 1, slides 67 to 117
 ## Three kinds of interference
-!ar **Near-far:** موبايل قريب بيغطي على موبايل بعيد. الحل **power control**.
-!ar **Adjacent channel:** تردد جنبك بيدخل عليك. الحل filters كويسة ونباعد القنوات.
-!ar **Co-channel:** خلية تانية بنفس ترددك. الحل **المسافة**، يعني $N$ أكبر. زيادة الـ power مش بتحل لأن كله بيزود.
-!ar **القانون:** $\dfrac SI=\dfrac{(\sqrt{3N})^n}{6}$. لازم تحول الـ dB لرقم **الأول**: $10^{dB/10}$، وبعدين خد أول $N$ مسموح أكبر من الناتج.
-| Kind | Cause | Cure |
-|---|---|---|
-| **Near-far** | a near mobile covers a far one in the same cell | **power control** |
-| **Adjacent channel** | imperfect filters let nearby frequencies in | good filters, keep channels apart |
-| **Co-channel** | another cell uses the same frequency | **distance** (larger N). **Raising power does not help** |
+!ar **الأنواع التلاتة للتداخل (interference)**
+### 1. What interference is [[يعني إيه تداخل]]
+Interference is a signal from another user that enters your receiver together with your own signal. [[التداخل (interference) هو إشارة مستخدم تاني بتدخل جهاز الاستقبال بتاعك مع إشارتك.]]
 
-On voice channels it causes cross talk. On control channels it causes missed and blocked calls.
+Noise is different. It comes from nature and from the electronics, so sending with more power beats it. Interference comes from other users, and they can raise their power too. [[الضوضاء (noise) حاجة تانية: بتيجي من الطبيعة ومن الدوائر الإلكترونية، فلو بعت بقدرة أعلى تغلبها. أما التداخل فجاي من ناس تانية، وهما كمان يقدروا يزودوا القدرة.]]
+
+Interference is the main limit of a cellular system. It is worse in cities, because there are many towers and many phones. [[التداخل هو أكبر حاجة بتحد من سعة شبكة المحمول. وبيزيد في المدن لأن الأبراج والموبايلات كتير.]]
+
+**What the user notices** [[**المستخدم بيلاحظ إيه**]]
+
+- On voice channels: cross talk, you hear another call. [[على قنوات الصوت: cross talk، يعني تسمع مكالمة حد تاني.]]
+- On control channels: missed calls and blocked calls. [[على قنوات التحكم (control channels): مكالمات فايتة ومكالمات مرفوضة.]]
+### 2. The three kinds and their cures [[الأنواع التلاتة وعلاج كل نوع]]
+| Kind [[النوع]] | Cause [[السبب]] | Cure [[العلاج]] |
+|---|---|---|
+| **Near-far** [[القريب والبعيد]] | a near phone covers a far phone in the same cell [[موبايل قريب من البرج بيغطي على موبايل بعيد في نفس الخلية]] | **power control** [[التحكم في القدرة]] |
+| **Adjacent channel** [[القناة المجاورة]] | the next frequency leaks in, because filters are not perfect [[التردد اللي جنبك بيتسرب عليك لأن الفلاتر مش مثالية]] | better filters, and keep the channels of one cell far apart [[فلاتر أحسن، ونباعد بين ترددات الخلية الواحدة]] |
+| **Co-channel** [[نفس القناة]] | another cell uses exactly your frequency [[خلية تانية بتستخدم نفس ترددك بالظبط]] | **distance**, which means a larger N [[المسافة، يعني N أكبر]] |
+
+1. **Near-far.** Two phones send to one tower. The near one arrives thousands of times stronger and covers the far one. With power control the tower tells each phone to send just enough, so all phones arrive equally strong. [[**القريب والبعيد:** موبايلين بيبعتوا لنفس البرج. القريب إشارته بتوصل أقوى آلاف المرات فبتغطي على البعيد. مع الـ power control البرج بيقول لكل موبايل يبعت على قد الحاجة بس، فكلهم يوصلوا بنفس القوة.]]
+2. **Adjacent channel.** The signal beside you on the frequency axis passes partly through your filter. So two neighbour channels are never given to the same cell. [[**القناة المجاورة:** الإشارة اللي جنبك على محور التردد جزء منها بيعدي من الفلتر بتاعك. عشان كده مبنديش قناتين جنب بعض لنفس الخلية.]]
+3. **Co-channel.** A filter cannot help, because the frequency is the same. More power does not help, because the other cell would do the same. Only distance helps. [[**نفس القناة:** الفلتر مش هينفع لأن التردد واحد. وزيادة القدرة مش هتنفع لأن الخلية التانية هتعمل زيك. المسافة بس هي الحل.]]
+
+The rest of this part is about co-channel interference, because that is the one you calculate. [[باقي الجزء ده عن تداخل نفس القناة (co-channel)، لأنه هو اللي بييجي عليه مسائل.]]
+### 3. Symbols of this part [[رموز الجزء ده]]
+::: sym
+$S$ | Power of your own signal | قدرة إشارتك انت | W
+$I$ | Power of all the interference together | قدرة التداخل كله مع بعض | W
+$S/I$ | Signal to interference ratio | نسبة الإشارة إلى التداخل | ratio or dB
+$R$ | Cell radius | نصف قطر الخلية | km
+$D$ | Reuse distance: from one cell to the next cell with the same frequency | مسافة إعادة الاستخدام: من الخلية لأقرب خلية بنفس التردد | km
+$Q=D/R$ | Co-channel reuse ratio | نسبة إعادة استخدام القناة | none
+$N$ | Cluster size: how many cells are in one cluster | حجم المجموعة (cluster): عدد الخلايا فيها | cells
+$n$ | Path loss exponent: how fast the signal dies. 2 in open space, about 4 in a city | أُس فقد المسار: الإشارة بتموت بسرعة قد إيه. 2 في المكان المفتوح، وحوالي 4 في المدينة | none
+$n_0$ | Number of interfering cells in the first ring | عدد الخلايا المتداخلة في أول حلقة | cells
+$P_r(d)$ | Received power at the distance $d$ | القدرة المستقبَلة على مسافة $d$ | W
+$d_0$ | Reference distance: a near point where the power is known | المسافة المرجعية: نقطة قريبة القدرة عندها معروفة | m or km
+$P_0$ | Received power at $d_0$ | القدرة المستقبَلة عند $d_0$ | W
+$\propto$ | is proportional to | يتناسب مع | 
+:::
+### 4. The S/I law, step by step [[قانون S/I خطوة بخطوة]]
+!fig tier | Your cell is in the middle. The six grey cells use the same frequency: this is the first ring.
+!ar خليتك في النص. الست خلايا الرمادي بيستخدموا نفس التردد، ودي أول حلقة (first tier).
+
+1. Power falls with distance: $P_r(d)=P_0\left(\dfrac d{d_0}\right)^{-n}$ [[القدرة بتقل مع المسافة، بالقانون ده.]]
+2. You stand at the edge of your cell, the worst place. Your tower is at the distance $R$, so $S\propto R^{-n}$. [[انت واقف على حافة الخلية، أسوأ مكان. برجك على مسافة $R$، يبقى $S\propto R^{-n}$.]]
+3. A tower with the same frequency is at about the distance $D$, so one interferer gives $D^{-n}$. [[أي برج بنفس التردد على مسافة $D$ تقريبا، فالمتداخل الواحد بيدي $D^{-n}$.]]
+4. There are $n_0$ of them, so $I\propto n_0D^{-n}$. [[عددهم $n_0$، يبقى $I\propto n_0D^{-n}$.]]
+5. Divide. All towers send the same power, so $P_0$ and $d_0$ cancel: $\dfrac SI=\dfrac{R^{-n}}{n_0D^{-n}}=\dfrac{(D/R)^n}{n_0}$ [[اقسم. كل الأبراج بتبعت بنفس القدرة، فـ $P_0$ و $d_0$ بيروحوا.]]
+6. From Chapter 1a, $D/R=\sqrt{3N}$. Put it in: $\dfrac SI=\dfrac{(\sqrt{3N})^n}{n_0}$ [[من Chapter 1a عندنا $D/R=\sqrt{3N}$. عوض بيها.]]
+
+Only the cluster size $N$ and the environment $n$ are left. The transmit power is gone, and that is why raising it does not help. [[فاضل بس حجم المجموعة $N$ والبيئة $n$. قدرة الإرسال اختفت من القانون، وعشان كده زيادتها مش بتحل حاجة.]]
 
 ::: rule Signal to interference ratio
-$$\frac SI=\frac{(D/R)^n}{n_0}=\frac{(\sqrt{3N})^n}{n_0}\qquad n_0=6\text{ (first tier)}$$
-$$N\ge\frac13\left(n_0\frac SI\right)^{2/n}$$
-Change dB to a ratio **first**: $\dfrac SI=10^{dB/10}$. Then take the **next valid** N.
+$$\frac SI=\frac{(D/R)^n}{n_0}=\frac{(\sqrt{3N})^n}{n_0}\qquad N\ge\frac13\left(n_0\frac SI\right)^{2/n}$$
+In both formulas S/I is a **ratio**, not dB. [[في القانونين S/I **نسبة عادية (ratio)** مش dB.]]
+
+$n_0=6$ with normal round antennas, $2$ with 120° sectors, $1$ with 60° sectors. [[$n_0=6$ مع الهوائي العادي اللي بيبعت في كل الاتجاهات، و $2$ مع قطاعات 120°، و $1$ مع قطاعات 60°.]]
 :::
+::: easy Where the 6 comes from
+Your signal travels only $R$. Each interferer travels $D$, which is longer. So you win by $(D/R)^n$ against one of them. But six of them are against you, so divide by 6. [[إشارتك بتمشي $R$ بس، وكل متداخل بيمشي $D$ وهي أطول. فإنت أقوى من الواحد فيهم بـ $(D/R)^n$ مرة. بس هما ستة عليك، فاقسم على 6.]]
+
+The cells of the second ring are so far away that we ignore them. [[خلايا الحلقة التانية بعيدة جدا فبنهملها.]]
+:::
+### 5. From dB to the cluster size N [[من الـ dB لحجم المجموعة N]]
+1. Change dB to a ratio: $\dfrac SI=10^{dB/10}$ [[حوّل الـ dB لنسبة عادية.]]
+2. Put it in the formula and find $N$. [[عوض في القانون وهات $N$.]]
+3. Take the **next valid** size: 1, 3, 4, 7, 9, 12, 13, 16, 19, 21. [[خد **أول حجم مسموح بعد الناتج** من الأرقام دي.]]
+
+AMPS (1G) needs 18 dB. GSM (2G) needs about 12 dB. [[نظام AMPS (الجيل الأول) محتاج 18 dB، و GSM (الجيل التاني) محتاج حوالي 12 dB.]]
+
 ::: ex Smallest N {Chapter 1, example 7 and Quiz 1}
-$n=4$, six interferers. AMPS needs 18 dB, GSM needs 12 dB.
+$n=4$, six interferers. AMPS needs 18 dB, GSM needs 12 dB. Find N for each. [[$n=4$ وعندنا ست متداخلين. AMPS محتاج 18 dB و GSM محتاج 12 dB. هات N لكل واحد.]]
 ---
-1. AMPS ratio: $10^{1.8}=63.1$
-2. $n=4$: $63.1=\dfrac{(\sqrt{3N})^4}6=\dfrac{9N^2}6$
-3. $N=\sqrt{\dfrac{6(63.1)}9}=6.49$, next valid size $\mathbf{N=7}$
-4. GSM ratio: $10^{1.2}=15.85$
-5. $N=\sqrt{\dfrac{6(15.85)}9}=3.25$, next valid size $\mathbf{N=4}$
+1. AMPS ratio: $10^{18/10}=10^{1.8}=63.1$ [[نسبة AMPS بعد التحويل من dB.]]
+2. With $n=4$: $63.1=\dfrac{(\sqrt{3N})^4}6=\dfrac{9N^2}6$ [[مع $n=4$ الجذر أُس 4 بيبقى $9N^2$.]]
+3. $N=\sqrt{\dfrac{6(63.1)}9}=6.49$, next valid size $\mathbf{N=7}$ [[الناتج 6.49، وأول حجم مسموح بعده 7.]]
+4. GSM ratio: $10^{12/10}=10^{1.2}=15.85$ [[نسبة GSM.]]
+5. $N=\sqrt{\dfrac{6(15.85)}9}=3.25$, next valid size $\mathbf{N=4}$ [[الناتج 3.25، وأول حجم مسموح بعده 4.]]
 :::
 ::: ex Check the candidates {Chapter 1, example 8}
-15 dB needed. (a) $n=4$ (b) $n=3$. Choose from 3, 7, 12, 13.
+15 dB is needed. (a) $n=4$ (b) $n=3$. Choose N from 3, 7, 12, 13. [[محتاجين 15 dB. مرة $n=4$ ومرة $n=3$. اختار N من 3 و 7 و 12 و 13.]]
 ---
-1. (a) $n=4$, try N = 7: $Q=\sqrt{21}=4.583$, $\dfrac SI=\dfrac{4.583^4}6=73.5=\mathbf{18.66}$ dB
-2. This is above 15 dB, and N = 3 gives only 11.3 dB. So $\mathbf{N=7}$
-3. (b) $n=3$, try N = 7: $\dfrac{4.583^3}6=16.04=\mathbf{12.05}$ dB, too low
-4. Try N = 12: $Q=6$, $\dfrac{6^3}6=36=\mathbf{15.56}$ dB, enough. So $\mathbf{N=12}$
-5. A smaller $n$ means the interference dies more slowly, so the cells must be further apart.
+1. (a) $n=4$, try N = 7: $Q=\sqrt{3(7)}=4.583$, $\dfrac SI=\dfrac{4.583^4}6=73.5=\mathbf{18.66}$ dB [[جرب N = 7 مع $n=4$.]]
+2. This is above 15 dB, and N = 3 gives only 11.3 dB. So $\mathbf{N=7}$ [[أكبر من 15 dB، و N = 3 بتدي 11.3 dB بس. يبقى N = 7.]]
+3. (b) $n=3$, try N = 7: $\dfrac{4.583^3}6=16.04=\mathbf{12.05}$ dB, too low [[مع $n=3$ جرب N = 7: قليل، مش كفاية.]]
+4. Try N = 12: $Q=\sqrt{36}=6$, $\dfrac{6^3}6=36=\mathbf{15.56}$ dB, enough. So $\mathbf{N=12}$ [[جرب N = 12: كفاية، يبقى N = 12.]]
+5. A smaller $n$ means the interference dies more slowly, so the cells must be further apart. [[$n$ أصغر يعني التداخل بيموت أبطأ، فلازم الخلايا تبعد عن بعض أكتر.]]
+:::
+### 6. The smallest cell radius [[أصغر نصف قطر للخلية]]
+Here the signal and the interferer do not have the same exponent, so the short formula does not work. You calculate the two received powers and subtract them. [[هنا الإشارة والتداخل مش ليهم نفس الأُس، فالقانون القصير مينفعش. احسب القدرتين المستقبَلتين واطرحهم.]]
+
+::: sym
+$P_t$ | Transmitted power | القدرة المرسَلة | W
+$G_b$ | Gain of the base station antenna | كسب هوائي المحطة (البرج) | dBi
+$G_m$ | Gain of the mobile antenna | كسب هوائي الموبايل | dBi
+$f$ | Frequency | التردد | Hz
+$\lambda=c/f$ | Wavelength. $c=3\times10^8$ m/s is the speed of light | الطول الموجي. $c$ هي سرعة الضوء | m
+$n_1$ | Path loss exponent in your own cell | أُس فقد المسار جوه خليتك | none
+$n_2$ | Path loss exponent from the interferer to you | أُس فقد المسار من الخلية المتداخلة لحد عندك | none
+$D-R$ | Distance from the interferer to you, when you stand at the edge nearest to it | المسافة من البرج المتداخل لحد عندك، وانت على أقرب حافة ليه | km
 :::
 ::: ex Minimum cell radius {Chapter 1, example 9}
-N = 7, 890 MHz, $P_t=10$ W, gains 6 and 3 dBi, $n_1=2.5$ (own cell), $n_2=4$ (interferer), $S/I\ge26$ dB, one interferer, $d_0=1$ km.
+N = 7, 890 MHz, $P_t=10$ W, $G_b=6$ dBi, $G_m=3$ dBi, $n_1=2.5$, $n_2=4$, $S/I\ge26$ dB, one interferer, $d_0=1$ km. Find the smallest $R$. [[متداخل واحد بس، و $S/I$ لازم يبقى 26 dB على الأقل. هات أصغر $R$.]]
 ---
-1. $\lambda=0.337$ m, $P_r(d_0)=\dfrac{10(4)(2)(0.337)^2}{(4\pi)^2(1000)^2}=5.76\times10^{-8}$ W $=-42.4$ dBm
-2. Own cell at the edge: $-42.4-25\log R$
-3. Interferer at $D-R=4.58R-R=3.6R$: $-42.4-40\log(3.6R)=-42.4-22.25-40\log R$
-4. $S/I=22.25+15\log R=26$, so $R=10^{3.75/15}=\mathbf{1.78}$ km (the slide writes 1.65)
+1. Gains as ratios: 6 dBi is 4, 3 dBi is 2. $\lambda=\dfrac{3\times10^8}{890\times10^6}=0.337$ m [[حوّل الكسب لنسبة: 6 dBi يعني 4، و 3 dBi يعني 2. وبعدين الطول الموجي.]]
+2. Power at 1 km: $P_0=\dfrac{P_tG_bG_m\lambda^2}{(4\pi)^2d_0^2}=\dfrac{10(4)(2)(0.337)^2}{(4\pi)^2(1000)^2}=5.76\times10^{-8}$ W $=-42.4$ dBm [[القدرة المستقبَلة على مسافة 1 km.]]
+3. Your signal at the edge: $S=-42.4-25\log R$ [[إشارتك عند الحافة. الـ 25 هي $10n_1$.]]
+4. Distance of the interferer: $D-R=\sqrt{21}R-R=3.6R$ [[مسافة المتداخل. $\sqrt{21}$ جاية من $\sqrt{3N}$ و N = 7.]]
+5. Interference: $I=-42.4-40\log(3.6R)=-42.4-22.25-40\log R$ [[قدرة التداخل. الـ 40 هي $10n_2$.]]
+6. Subtract: $S-I=22.25+15\log R=26$ [[اطرح. الـ $-42.4$ بيروح من الاتنين.]]
+7. $R=10^{3.75/15}=\mathbf{1.78}$ km (the slide writes 1.65) [[يبقى أصغر نصف قطر 1.78 km. السلايد كاتب 1.65.]]
 
-$P_r(d_0)$ cancels. You only need $n_1$, $n_2$ and $D-R$.
+$P_0$ cancels, so you only need $n_1$, $n_2$ and $D-R$. [[$P_0$ بيروح، فإنت محتاج بس $n_1$ و $n_2$ و $D-R$.]]
 :::
-
-::: easy Where the 6 comes from
-Around your cell there are six co-channel cells at the distance $D$: the first ring. Your signal travels $R$, each interferer travels $D$. The signal wins by $(D/R)^n$ against one of them, and six of them share the harm, so divide by 6.
-**With 120° sectors** the antenna sees only 2 of the 6, so divide by 2. That is why sectoring lets you use a smaller N.
-!ar حواليك 6 خلايا بنفس التردد على مسافة $D$. إشارتك بتمشي $R$ بس، والتداخل بيمشي $D$. فإنت أقوى بنسبة $(D/R)^n$، ونقسم على 6 عشان هما ستة.
-!ar مع **sectoring 120°** الهوائي بيشوف 2 بس من الـ 6، فنقسم على 2 بدل 6.
-:::
+!end
 ::: q Try it: smallest N
-16 dB is needed, $n=3.8$, six interferers. Find N.
+16 dB is needed, $n=3.8$, six interferers. Find N. [[محتاجين 16 dB، و $n=3.8$، وست متداخلين. هات N.]]
 !hint Ratio first, times 6, then the power 2/n, then divide by 3.
-!ar الخطوات: حول الـ dB، اضرب في 6، ارفع للأس $2/n$، واقسم على 3.
+!ar حول الـ dB لنسبة، اضرب في 6، ارفع للأس $2/n$، واقسم على 3.
 ---
-1. Ratio: $10^{1.6}=39.81$
-2. $(3N)^{3.8/2}=6(39.81)=238.9$
-3. $3N=238.9^{1/1.9}=17.85$, so $N\ge5.95$
-4. Next valid size: $\mathbf{N=7}$
-5. Check: $10\log\dfrac{21^{1.9}}{6}=\mathbf{17.3}$ dB, more than 16 ✓
+1. Ratio: $10^{1.6}=39.81$ [[حوّل الـ dB لنسبة.]]
+2. $(3N)^{3.8/2}=6(39.81)=238.9$ [[اضرب في 6.]]
+3. $3N=238.9^{1/1.9}=17.85$, so $N\ge5.95$ [[ارفع للأس $1/1.9$ وبعدين اقسم على 3.]]
+4. Next valid size: $\mathbf{N=7}$ [[أول حجم مسموح بعد 5.95.]]
+5. Check: $10\log\dfrac{21^{1.9}}{6}=\mathbf{17.3}$ dB, more than 16 ✓ [[اتأكد: 17.3 dB أكبر من 16.]]
 :::
 !do minN
 !do minR
 ::: mcq
-Q: Co-channel interference is reduced by...
-- raising the power of all cells
-* increasing the reuse distance
-- a sharper filter
-- shorter calls
-> Raising power raises the interference too.
-Q: Power control is the cure for...
-* the near-far effect
-- co-channel interference
-- shadowing
-- blocking
-> The near mobile is told to speak quietly.
-Q: 20 dB as a ratio is...
+Q: Co-channel interference is reduced by... [[تداخل نفس القناة بيقل لما...]]
+- raising the power of all cells [[نزود قدرة كل الخلايا]]
+* increasing the reuse distance [[نزود مسافة إعادة الاستخدام]]
+- a sharper filter [[نجيب فلتر أدق]]
+- shorter calls [[نقصر المكالمات]]
+> Raising power raises the interference too. [[لو زودت القدرة التداخل كمان هيزيد.]]
+Q: Power control is the cure for... [[التحكم في القدرة (power control) علاج لـ...]]
+* the near-far effect [[تأثير القريب والبعيد]]
+- co-channel interference [[تداخل نفس القناة]]
+- shadowing [[الظل (shadowing)]]
+- blocking [[رفض المكالمات]]
+> The near mobile is told to speak quietly. [[الموبايل القريب بيتقال له يبعت بقدرة أقل.]]
+Q: 20 dB as a ratio is... [[20 dB كنسبة عادية تساوي...]]
 - 20
 - 2
 * 100
 - 1000
 > $10^{20/10}$.
-Q: The formula gives $N\ge7.8$. You choose...
+Q: The formula gives $N\ge7.8$. You choose... [[القانون طلع $N\ge7.8$. تختار...]]
 - 7
 - 8
 * 9
 - 12
-> 8 is not a valid size. The next one is 9.
+> 8 is not a valid size. The next one is 9. [[8 مش حجم مسموح. اللي بعده 9.]]
 :::
 
 ## Handoff
-!ar وانت ماشي الإشارة بتضعف، فالـ MSC ينقل المكالمة لخلية تانية قبل ما تقطع.
-!ar **Hard:** يقطع القديم وبعدين يوصل الجديد (GSM). **Soft:** يوصل الجديد الأول وبعدين يسيب القديم (UMTS).
-!ar **المسألة:** احسب مسافتين. واحدة عند $P_{HO}$ (بداية النقل) وواحدة عند $P_{min}$ (المكالمة تموت). الفرق ÷ السرعة = الوقت.
-!ar **خد بالك:** السرعة km/h اقسمها على 3.6 عشان تبقى m/s.
-!app handoff
-When the signal gets weak at the edge, the MSC gives the call a new channel in the next cell.
-| Hard handoff | Soft handoff |
-|---|---|
-| **break before make** | **make before break** |
-| one base station at a time, short cut | two or more at the same time, no cut |
-| GSM | CDMA / UMTS |
-!fig handoff | The margin gives the MSC time to finish before the signal is lost.
-::: rule Handoff numbers
-$$\Delta P=P_{r,HO}-P_{r,min}\qquad P_r(d)=P_0-10n\log\frac d{d_0}\qquad d=d_0\,10^{\frac{P_0-P_r}{10n}}\qquad\Delta t=\frac{d_{max}-d_{HO}}v$$
-ΔP **too large**: unnecessary handoffs, load on the MSC. ΔP **too small**: not enough time, the call drops. Faster mobile: ΔP must **increase**.
-:::
-::: ex Handoff time {Chapter 1, example 10}
-$P_0=0$ dBm at 1 m, $n=2.5$, $P_{min}=-88$, $P_{HO}=-80$ dBm, 80 km/h.
----
-1. Limit: $-88=0-25\log d_{max}$, so $d_{max}=10^{88/25}=\mathbf{3311}$ m
-2. Handoff: $-80=-25\log d_{HO}$, so $d_{HO}=10^{80/25}=\mathbf{1585}$ m
-3. $\Delta d=3311-1585=1726$ m
-4. $v=\dfrac{80}{3.6}=22.2$ m/s
-5. $\Delta t=\dfrac{1726}{22.2}=\mathbf{77.7}$ s
-6. At 10 m/s the mobile drives a shorter way in the same time, so the margin can **decrease**.
-:::
+!ar **نقل المكالمة من خلية لخلية (handoff أو handover)**
+### 1. What a handoff is [[يعني إيه handoff]]
+You talk while you move. Your signal gets weak at the edge of the cell, so the network moves the call to a free channel in the next cell. This is a **handoff**, also called handover. [[انت بتتكلم وانت ماشي. الإشارة بتضعف عند حافة الخلية، فالشبكة تنقل المكالمة لقناة فاضية في الخلية اللي بعدها. ده اسمه **handoff** أو handover، يعني نقل المكالمة.]]
 
-::: easy Two doors in a corridor
-You walk away from the tower. At the first door ($P_{HO}$) the network starts to find you a new cell. At the second door ($P_{min}$) your call dies. The time between the doors is all the time the network has. A margin of more dB puts the doors further apart. Walking faster gives less time.
-!ar انت ماشي في طرقة فيها بابين. عند الباب الأول ($P_{HO}$) الشبكة تبدأ تدور لك على خلية جديدة. عند الباب التاني ($P_{min}$) المكالمة تقطع. الوقت بين البابين هو كل الوقت اللي مع الشبكة. margin أكبر يعني بابين أبعد، وسرعة أكبر يعني وقت أقل.
+The words you need: [[الكلمات اللي هتحتاجها:]]
+
+::: sym
+BS or BTS | Base station, in full: base transceiver station. It is the tower of one cell | المحطة الأساسية: برج الخلية | 
+BSC | Base station controller: controls a group of towers | متحكم المحطات: بيتحكم في مجموعة أبراج | 
+BSS | Base station subsystem: one BSC with its towers | نظام المحطات: الـ BSC ومعاه الأبراج بتاعته | 
+MSC | Mobile switching centre: controls the whole network and connects the calls | مركز تحويل المحمول (السنترال): بيدير الشبكة ويوصل المكالمات | 
 :::
-::: q Try it: handoff time
-$P_0=2$ dBm at 1 m, $n=2.8$, $P_{HO}=-82$, $P_{min}=-88$ dBm, 90 km/h. How long does the MSC have?
-!hint The same idea as midterm question 5: two distances and a speed in m/s.
-!ar نفس فكرة سؤال الميدتيرم.
+### 2. How it happens, in order [[بيحصل إزاي بالترتيب]]
+1. The phone and the tower measure the signal all the time. [[الموبايل والبرج بيقيسوا الإشارة طول الوقت.]]
+2. The signal falls. The network watches it for a while, because it can be only a short fade. It makes sure that you are really moving away. [[الإشارة تقل. الشبكة تراقبها شوية، لأنها ممكن تكون ضعفت لحظة بس (fading). وتتأكد إنك فعلا بتبعد.]]
+3. The signal reaches the handoff level. The MSC looks for a better cell and reserves a free channel there. [[الإشارة توصل لمستوى النقل. الـ MSC يدور على خلية أحسن ويحجز فيها قناة فاضية.]]
+4. The phone is told to change to the new channel. [[الموبايل يجيله أمر يتحول للقناة الجديدة.]]
+5. All this takes a few seconds. If the signal reaches the minimum level first, the call is lost. [[كل ده بياخد كام ثانية. لو الإشارة وصلت لأقل مستوى قبل ما النقل يخلص، المكالمة تقطع.]]
+
+**Proper handoff:** the change finishes above the minimum level. **Improper handoff:** the level falls below the minimum before the new channel is ready, so the call ends. [[**نقل سليم (proper):** النقل يخلص والإشارة لسه فوق أقل مستوى. **نقل غير سليم (improper):** الإشارة تنزل تحت أقل مستوى قبل ما القناة الجديدة تجهز، فالمكالمة تنتهي.]]
+
+Handoffs get priority, because a dropped call annoys people more than a call that never started. The network keeps some channels only for handoffs (guard channels), or lets handoff requests wait in a queue. [[الـ handoff له أولوية، لأن المكالمة اللي بتقطع بتضايق الناس أكتر من مكالمة مبدأتش. فالشبكة بتسيب قنوات للـ handoff بس (guard channels، قنوات محجوزة)، أو بتخلي طلبات النقل تستنى في طابور.]]
+### 3. Hard or soft [[نقل صلب ولا ناعم]]
+| Hard handoff [[النقل الصلب]] | Soft handoff [[النقل الناعم]] |
+|---|---|
+| **break before make** [[يقطع القديم وبعدين يوصل الجديد]] | **make before break** [[يوصل الجديد وبعدين يقطع القديم]] |
+| one tower at a time, a very short cut [[برج واحد في المرة، وفيه قطع قصير جدا]] | two or more towers at the same time, no cut [[برجين أو أكتر في نفس الوقت، ومفيش قطع]] |
+| the next cell uses another frequency [[الخلية الجديدة على تردد تاني]] | all cells use the same frequency [[كل الخلايا على نفس التردد]] |
+| GSM (2G) | CDMA, UMTS (3G) |
+### 4. Soft handoff step by step [[النقل الناعم خطوة بخطوة]]
+::: sym
+T_ADD | Add threshold: a tower above it is added | حد الإضافة: البرج اللي يعدي فوقه ينضم | dB
+T_DROP | Drop threshold: a tower below it may leave | حد الإسقاط: البرج اللي ينزل تحته ممكن يخرج | dB
+T_TDROP | Drop timer: how long the network waits before the tower leaves | مؤقت الإسقاط: الشبكة تستنى قد إيه قبل ما تخرج البرج | s
+Active set | The list of towers that the phone talks to at the same time | المجموعة النشطة: الأبراج اللي الموبايل بيكلمها في نفس الوقت | 
+:::
+!fig softho | The numbers in the picture are the steps below.
+!ar الأرقام في الرسمة هي نفس أرقام الخطوات اللي تحت.
+
+1. BS2 rises above T_ADD, so it joins the active set. The phone talks to both towers. [[إشارة BS2 تعدي فوق T_ADD فتدخل المجموعة النشطة. الموبايل بيكلم البرجين.]]
+2. BS1 falls below T_DROP, so the timer T_TDROP starts. [[إشارة BS1 تنزل تحت T_DROP فيبدأ المؤقت T_TDROP.]]
+3. If BS1 rises above T_DROP again before the timer ends, the timer is cancelled and BS1 stays. [[لو BS1 رجعت فوق T_DROP قبل ما المؤقت يخلص، المؤقت يتلغي و BS1 تفضل.]]
+4. If the timer ends, BS1 leaves the active set. Only BS2 is left. [[لو المؤقت خلص، BS1 تخرج من المجموعة النشطة ويفضل BS2 بس.]]
+### 5. Four types by the network level [[أربع أنواع حسب مستوى الشبكة]]
+!fig hotypes | The higher the level, the more equipment must help.
+!ar كل ما المستوى يعلى، أجهزة أكتر لازم تشارك في النقل.
+| Type [[النوع]] | From and to [[من فين لفين]] | Who does it [[مين بينفذه]] |
+|---|---|---|
+| **Intra-cell** [[جوه نفس الخلية]] | another frequency in the **same cell**, because of interference on the old one [[تردد تاني في **نفس الخلية** بسبب تداخل على القديم]] | BSC |
+| **Intra-BSS** [[جوه نفس الـ BSC]] | another cell of the **same BSC** [[خلية تانية على **نفس الـ BSC**]] | BSC |
+| **Inter-BSS** [[بين اتنين BSC]] | a cell of **another BSC**, same MSC [[خلية على **BSC تاني** ونفس الـ MSC]] | MSC |
+| **Inter-MSC** [[بين اتنين MSC]] | a cell of **another MSC** [[خلية على **MSC تاني**]] | both MSCs together [[الاتنين MSC مع بعض]] |
+
+**Intra** means inside, **inter** means between. [[كلمة **intra** يعني جوه، و **inter** يعني بين.]]
+### 6. Symbols of the calculation [[رموز المسألة]]
+::: sym
+$P_{HO}$ | Handoff level: the handoff starts here | مستوى بداية النقل | dBm
+$P_{min}$ | Minimum level: below it the call is lost | أقل مستوى: تحته المكالمة تقطع | dBm
+$\Delta P$ | Handoff margin, the safety space. $\Delta$ (delta) means difference | هامش النقل، مساحة الأمان. $\Delta$ (دلتا) يعني فرق | dB
+$P_r(d)$ | Received power at the distance $d$ | القدرة المستقبَلة على مسافة $d$ | dBm
+$P_0$ | Received power at the reference distance $d_0$ | القدرة المستقبَلة عند المسافة المرجعية $d_0$ | dBm
+$d_0$ | Reference distance, usually 1 m | المسافة المرجعية، غالبا 1 m | m
+$n$ | Path loss exponent | أُس فقد المسار | none
+$d_{HO}$ | Distance from the tower where the handoff starts | المسافة من البرج اللي النقل بيبدأ عندها | m
+$d_{max}$ | Largest distance: the call is lost here | أكبر مسافة: المكالمة بتقطع عندها | m
+$\Delta d$ | Distance between the two points | المسافة بين النقطتين | m
+$v$ | Speed of the phone | سرعة الموبايل | m/s
+$\Delta t$ | Time the network has for the handoff | الوقت المتاح للشبكة عشان تنقل | s
+:::
+### 7. The margin and the time [[الهامش والوقت]]
+!fig handoff | The margin ΔP gives the MSC the time Δt to finish before the signal is lost.
+!ar الهامش ΔP بيدي الـ MSC وقت Δt يخلص فيه النقل قبل ما الإشارة تضيع.
+
+1. The margin is the space between the two levels: $\Delta P=P_{HO}-P_{min}$ [[الهامش هو الفرق بين المستويين.]]
+2. The received power falls with distance: $P_r(d)=P_0-10n\log\dfrac d{d_0}$ [[القدرة المستقبَلة بتقل مع المسافة.]]
+3. Turn it around to get the distance of any level: $d=d_0\,10^{(P_0-P_r)/10n}$ [[اعكس القانون عشان تجيب المسافة لأي مستوى.]]
+4. Use it twice: $P_{HO}$ gives $d_{HO}$, and $P_{min}$ gives $d_{max}$. [[استخدمه مرتين: $P_{HO}$ يدي $d_{HO}$، و $P_{min}$ يدي $d_{max}$.]]
+5. Time is distance over speed: $\Delta t=\dfrac{d_{max}-d_{HO}}v$ [[الوقت = المسافة ÷ السرعة.]]
+
+| Margin ΔP [[الهامش]] | What happens [[اللي بيحصل]] |
+|---|---|
+| **too large** [[أكبر من اللازم]] | the handoff starts too early: useless handoffs and load on the MSC [[النقل يبدأ بدري قوي: عمليات نقل ملهاش لازمة وحمل زيادة على الـ MSC]] |
+| **too small** [[أصغر من اللازم]] | not enough time, the call drops [[الوقت مش كفاية والمكالمة تقطع]] |
+
+A faster phone has less time, so it needs a **larger** margin. [[الموبايل الأسرع وقته أقل، فمحتاج هامش **أكبر**.]]
+
+::: rule Handoff numbers
+$$\Delta P=P_{HO}-P_{min}\qquad d=d_0\,10^{(P_0-P_r)/10n}\qquad\Delta t=\frac{d_{max}-d_{HO}}v$$
+The speed must be in m/s: divide km/h by 3.6. [[السرعة لازم تبقى m/s: اقسم km/h على 3.6.]]
+:::
+::: easy Two doors in a corridor
+You walk away from the tower. At the first door ($P_{HO}$) the network starts to find you a new cell. At the second door ($P_{min}$) your call dies. The time between the doors is all the time the network has. [[انت ماشي في طرقة وبتبعد عن البرج. عند الباب الأول ($P_{HO}$) الشبكة تبدأ تدور لك على خلية جديدة. عند الباب التاني ($P_{min}$) المكالمة تقطع. الوقت بين البابين هو كل الوقت اللي مع الشبكة.]]
+
+A larger margin puts the doors further apart. Walking faster gives less time. [[هامش أكبر يعني البابين أبعد عن بعض. ومشي أسرع يعني وقت أقل.]]
+:::
+### 8. Solved example [[مثال محلول]]
+::: ex Handoff time {Chapter 1, example 10}
+$P_0=0$ dBm at $d_0=1$ m, $n=2.5$, $P_{min}=-88$ dBm, $P_{HO}=-80$ dBm, speed 80 km/h. How long does the MSC have? At 10 m/s, should the margin change? [[الـ MSC معاه وقت قد إيه؟ ولو السرعة بقت 10 m/s، الهامش يتغير ولا لأ؟]]
 ---
-1. Handoff point: $28\log d=2+82=84$, $d_{HO}=10^3=\mathbf{1000}$ m
-2. Limit: $28\log d=2+88=90$, $d_{max}=10^{3.214}=\mathbf{1637.9}$ m
-3. Difference: $637.9$ m
-4. Speed: $90/3.6=25$ m/s
-5. $\Delta t=637.9/25=\mathbf{25.5}$ s
+1. Where the call is lost: $-88=0-25\log d_{max}$, so $d_{max}=10^{88/25}=\mathbf{3311}$ m [[المسافة اللي المكالمة بتقطع عندها. الـ 25 هي $10n$.]]
+2. Where the handoff starts: $-80=0-25\log d_{HO}$, so $d_{HO}=10^{80/25}=\mathbf{1585}$ m [[المسافة اللي النقل بيبدأ عندها.]]
+3. Distance between them: $\Delta d=3311-1585=1726$ m [[المسافة بين النقطتين.]]
+4. Speed: $v=\dfrac{80}{3.6}=22.2$ m/s [[حوّل السرعة لـ m/s.]]
+5. Time: $\Delta t=\dfrac{1726}{22.2}=\mathbf{77.7}$ s [[الوقت = المسافة ÷ السرعة.]]
+6. At 10 m/s the phone covers a shorter distance in the same time, so the margin can **decrease**. [[مع 10 m/s الموبايل بيمشي مسافة أقل في نفس الوقت، فالهامش ممكن **يقل**.]]
+:::
+!end
+!app handoff
+::: q Try it: handoff time
+$P_0=2$ dBm at 1 m, $n=2.8$, $P_{HO}=-82$, $P_{min}=-88$ dBm, 90 km/h. How long does the MSC have? [[الـ MSC معاه وقت قد إيه؟]]
+!hint The same idea as midterm question 5: two distances and a speed in m/s.
+!ar نفس فكرة سؤال 5 في الميدتيرم: مسافتين، وسرعة بالـ m/s.
+---
+1. Handoff point: $28\log d=2+82=84$, $d_{HO}=10^3=\mathbf{1000}$ m [[نقطة بداية النقل. الـ 28 هي $10n$.]]
+2. Limit: $28\log d=2+88=90$, $d_{max}=10^{3.214}=\mathbf{1637.9}$ m [[النقطة اللي المكالمة بتقطع عندها.]]
+3. Difference: $637.9$ m [[الفرق بين المسافتين.]]
+4. Speed: $90/3.6=25$ m/s [[السرعة بالـ m/s.]]
+5. $\Delta t=637.9/25=\mathbf{25.5}$ s [[الوقت = المسافة ÷ السرعة.]]
 :::
 !do hand
 !do margin
 ::: mcq
-Q: Soft handoff is...
-- break before make
-* make before break
-- only in GSM
-- without a base station
-> The new link is ready before the old one is cut.
-Q: The margin ΔP is too small. The result is...
-* dropped calls
-- too many handoffs
-- a longer battery life
-- a bigger cell
-> The MSC has no time to finish.
-Q: 72 km/h is...
+Q: Soft handoff is... [[النقل الناعم (soft handoff) هو...]]
+- break before make [[يقطع القديم قبل ما يوصل الجديد]]
+* make before break [[يوصل الجديد قبل ما يقطع القديم]]
+- only in GSM [[في GSM بس]]
+- without a base station [[من غير برج]]
+> The new link is ready before the old one is cut. [[الوصلة الجديدة بتبقى جاهزة قبل ما القديمة تتقطع.]]
+Q: The margin ΔP is too small. The result is... [[الهامش ΔP أصغر من اللازم. النتيجة...]]
+* dropped calls [[مكالمات بتقطع]]
+- too many handoffs [[عمليات نقل كتير زيادة]]
+- a longer battery life [[البطارية تعيش أكتر]]
+- a bigger cell [[خلية أكبر]]
+> The MSC has no time to finish. [[الـ MSC مش بيلحق يخلص النقل.]]
+Q: 72 km/h is... [[72 km/h تساوي...]]
 - 72 m/s
 * 20 m/s
 - 7.2 m/s
 - 259 m/s
-> Divide by 3.6.
-Q: The user drives faster and the MSC needs the same time. ΔP must...
-* increase
-- decrease
-- stay the same
-- become zero
-> In the same time the car goes further.
-Q: A call moves to a cell of another BSC under the same MSC. This handoff is...
-- intra-cell
-- intra-BSS
-* inter-BSS
-- inter-MSC
-> The two cells have different BSCs, so the MSC must help.
-Q: In soft handoff a new base station joins the active set when its signal is...
-- below T_DROP
-* above T_ADD
-- equal to the noise
-- above the old base station by 20 dB
-> T_DROP with its timer is for leaving the set.
-Q: The signal of BS1 rises above T_DROP again before the timer ends. What happens?
-- BS1 is removed
-* the timer is cancelled and BS1 stays
-- the call drops
-- BS2 is removed
-> It was only a short fade.
+> Divide by 3.6. [[اقسم على 3.6.]]
+Q: The user drives faster and the MSC needs the same time. ΔP must... [[المستخدم بقى أسرع والـ MSC محتاج نفس الوقت. الـ ΔP لازم...]]
+* increase [[يزيد]]
+- decrease [[يقل]]
+- stay the same [[يفضل زي ما هو]]
+- become zero [[يبقى صفر]]
+> In the same time the car goes further. [[في نفس الوقت العربية بتمشي مسافة أكبر.]]
+Q: A call moves to a cell of another BSC under the same MSC. This handoff is... [[مكالمة اتنقلت لخلية على BSC تاني ونفس الـ MSC. النوع ده...]]
+- intra-cell [[جوه نفس الخلية]]
+- intra-BSS [[جوه نفس الـ BSC]]
+* inter-BSS [[بين اتنين BSC]]
+- inter-MSC [[بين اتنين MSC]]
+> The two cells have different BSCs, so the MSC must help. [[الخليتين على اتنين BSC مختلفين، فلازم الـ MSC يساعد.]]
+Q: In soft handoff a new base station joins the active set when its signal is... [[في النقل الناعم البرج الجديد يدخل المجموعة النشطة لما إشارته تبقى...]]
+- below T_DROP [[تحت T_DROP]]
+* above T_ADD [[فوق T_ADD]]
+- equal to the noise [[قد الضوضاء]]
+- above the old base station by 20 dB [[أعلى من البرج القديم بـ 20 dB]]
+> T_DROP with its timer is for leaving the set. [[T_DROP والمؤقت بتاعه للخروج من المجموعة.]]
+Q: The signal of BS1 rises above T_DROP again before the timer ends. What happens? [[إشارة BS1 رجعت فوق T_DROP قبل ما المؤقت يخلص. يحصل إيه؟]]
+- BS1 is removed [[BS1 تخرج]]
+* the timer is cancelled and BS1 stays [[المؤقت يتلغي و BS1 تفضل]]
+- the call drops [[المكالمة تقطع]]
+- BS2 is removed [[BS2 تخرج]]
+> It was only a short fade. [[كان ضعف لحظي (fading) وخلاص.]]
 :::
 
 ## More capacity
-!ar 3 طرق لزيادة السعة:
-!ar **Cell splitting:** نقسم الخلية الزحمة لخلايا أصغر. الـ $D/R$ ثابت، بس محتاج أبراج أكتر.
-!ar **Sectoring:** هوائيات موجهة 120° أو 60°. التداخل يقل، فنقدر نستخدم $N$ أصغر.
-!ar **Microcell zone:** 3 مواقع على برج واحد، والقناة تمشي مع الموبايل من غير handoff.
-!ar **Repeater** بيكبر الإشارة والـ noise مع بعض. **Relay** بيفك الإشارة ويصلحها ويبعتها نضيفة.
-| Method | Idea | Price |
-|---|---|---|
-| **Cell splitting** | divide a busy cell into smaller ones. R smaller, **D/R constant** | more base stations, more handoffs |
-| **Sectoring** | three 120° or six 60° directional antennas. R constant, less interference, so smaller N. With 120° only **2** of 6 interferers remain | more antennas and handoffs, less trunking efficiency |
-| **Microcell zone** | three zone sites, one base station. The channel follows the mobile | no handoff at the MSC. Good on highways |
-| **Umbrella cell** | a big cell for fast users above small cells for slow users | |
+!ar **زيادة السعة (capacity): نخدم ناس أكتر بنفس الترددات**
+### 1. The problem and the tools [[المشكلة والحلول]]
+The city grows, but the operator gets no new frequencies. So he changes the cells. [[المدينة بتكبر، بس الشركة مش بتاخد ترددات جديدة. فبتغير شكل الخلايا.]]
 
-**Repeater**: amplifies and re-sends everything, **noise too**: SNR is not better and **no capacity is added**. **Relay** (LTE type 1): decodes, corrects, encodes again, then amplifies: SNR improves.
+1. **Cell splitting** makes the cells smaller. [[**تقسيم الخلايا (cell splitting):** نصغر الخلايا.]]
+2. **Sectoring** gives each tower directional antennas. [[**التقسيم لقطاعات (sectoring):** هوائيات موجهة على كل برج.]]
+3. **Microcell zone** lets the channel follow the phone inside the cell. [[**مناطق داخل الخلية (microcell zone):** القناة تمشي مع الموبايل جوه الخلية.]]
 
-::: easy Which one changes what?
-Splitting makes $R$ smaller and keeps $D/R$. Sectoring keeps $R$ and lowers the interference, so $N$ can be smaller. If you remember only this line you can answer the comparison question.
-!ar الـ splitting بيصغر $R$ ويسيب $D/R$ زي ما هي. الـ sectoring بيسيب $R$ ويقلل التداخل فنصغر $N$. السطر ده لوحده يحل سؤال المقارنة.
+**Trunking efficiency** appears below. It means: one big group of channels serves more people than the same channels in small separate groups. Part 4 shows it with numbers. [[تحت هتقابل كلمة **trunking efficiency**، يعني كفاءة المشاركة: مجموعة قنوات كبيرة واحدة بتخدم ناس أكتر من نفس القنوات لو اتقسمت مجموعات صغيرة. Part 4 بيوضحها بالأرقام.]]
+### 2. Symbols of this part [[رموز الجزء ده]]
+::: sym
+$R$ | Cell radius | نصف قطر الخلية | km
+$D$ | Reuse distance | مسافة إعادة الاستخدام | km
+$D/R$ | Reuse ratio. It decides the S/I | نسبة إعادة الاستخدام، وهي اللي بتحدد S/I | none
+$N$ | Cluster size | حجم المجموعة (cluster) | cells
+$R_1,\ R_2$ | Radius before and after splitting | نصف القطر قبل التقسيم وبعده | km
+$P_{t1},\ P_{t2}$ | Transmitted power before and after splitting | القدرة المرسَلة قبل التقسيم وبعده | W
+$n$ | Path loss exponent | أُس فقد المسار | none
+$n_0$ | Number of interferers: 6, 2 or 1 | عدد الخلايا المتداخلة: 6 أو 2 أو 1 | cells
+SNR | Signal to noise ratio | نسبة الإشارة إلى الضوضاء | ratio or dB
 :::
+### 3. Cell splitting [[تقسيم الخلايا]]
+A busy cell is replaced by smaller cells. Each has its own tower, with a lower antenna and less power. [[الخلية الزحمة نبدلها بخلايا أصغر. كل واحدة ليها برج خاص بيها، بهوائي أوطى وقدرة أقل.]]
+
+1. Half the radius gives a quarter of the area. So about **4 times** as many cells fit in the same place, and the capacity is about 4 times higher. [[لما نصف القطر يبقى النص، المساحة تبقى الربع. فحوالي **4 أضعاف** الخلايا تدخل في نفس المكان، والسعة تبقى حوالي 4 أضعاف.]]
+2. $D$ gets smaller together with $R$. So **$D/R$ stays constant**, and S/I does not change. [[$D$ بتصغر مع $R$. يبقى **$D/R$ ثابتة**، و S/I مش بيتغير.]]
+3. The edge must still receive the same power, so the tower sends less: $P_{t2}=P_{t1}\left(\dfrac{R_2}{R_1}\right)^n$ [[حافة الخلية لازم توصلها نفس القدرة، فالبرج يبعت أقل بالقانون ده.]]
+4. With $n=4$ and half the radius: $\left(\dfrac12\right)^4=\dfrac1{16}$, which is 12 dB less. [[مع $n=4$ ونصف القطر بقى النص: القدرة تبقى $\dfrac1{16}$، يعني أقل بـ 12 dB.]]
+
+**Not all cells split on one day.** During the change the channels are in two groups: one for the small cells (slow users) and one for the large cells (fast users). At the start the small group has few channels. At the end the large group has none. [[**الخلايا مش بتتقسم كلها في يوم واحد.** وقت التغيير القنوات بتبقى مجموعتين: واحدة للخلايا الصغيرة (المستخدم البطيء) وواحدة للخلايا الكبيرة (المستخدم السريع). في الأول مجموعة الصغيرة فيها قنوات قليلة، وفي الآخر مجموعة الكبيرة متبقاش فيها حاجة.]]
+
+**Price:** more towers, more handoffs, and the channel assignment is complicated. [[**التمن:** أبراج أكتر، وعمليات نقل أكتر، وتوزيع القنوات بيبقى معقد.]]
+### 4. Sectoring [[التقسيم لقطاعات]]
+The cell keeps its size. The round antenna is replaced by three directional antennas of 120°, or six of 60°. [[الخلية بتفضل بنفس الحجم. الهوائي اللي بيبعت في كل الاتجاهات بنبدله بـ 3 هوائيات موجهة كل واحد 120°، أو 6 كل واحد 60°.]]
+
+!fig sector | The phone is in the yellow sector. Only the two red cells point their antenna at it.
+!ar الموبايل في القطاع الأصفر. الخليتين الحمر بس هما اللي هوائيهم موجه ناحيته.
+
+1. With 120° only **2** of the 6 interferers remain. With 60° only **1**. [[مع 120° بيفضل **2** بس من الـ 6 متداخلين. ومع 60° بيفضل **1**.]]
+2. So S/I becomes $6/2=3$ times better, which is 4.8 dB. [[يبقى S/I يتحسن 3 مرات، يعني 4.8 dB.]]
+3. With a better S/I the operator can use a **smaller N**. Each cell then gets more channels, and that is the extra capacity. [[لما S/I يتحسن الشركة تقدر تستخدم **N أصغر**. فكل خلية تاخد قنوات أكتر، وهي دي زيادة السعة.]]
+
+**Good:** less interference without changing the transmitted power. [[**الميزة:** تداخل أقل من غير ما نغير القدرة المرسَلة.]]
+
+**Price:** more antennas, more handoffs, more load on switching, and **less trunking efficiency**, because the channels of the cell are divided between the sectors. [[**التمن:** هوائيات أكتر، وعمليات نقل أكتر، وحمل أكتر على التحويل، و**كفاءة مشاركة أقل** لأن قنوات الخلية بتتقسم على القطاعات.]]
+### 5. Microcell zone [[مناطق داخل الخلية]]
+1. Three zone sites stand at the edge of the cell. They share **one** base station, joined by coaxial cable, fibre or microwave. [[3 مواقع عند حافة الخلية، وليهم محطة **واحدة** مشتركة، متوصلين بيها بكابل محوري أو ألياف ضوئية أو microwave.]]
+2. The zone with the strongest signal serves the phone. The channel is active **only in that zone**. [[المنطقة صاحبة أقوى إشارة هي اللي تخدم الموبايل. والقناة شغالة **في المنطقة دي بس**.]]
+3. When the phone moves to another zone, the base station switches the **same channel** to that zone. So the MSC does no handoff. [[لما الموبايل يروح لمنطقة تانية، المحطة تنقل **نفس القناة** للمنطقة دي. فالـ MSC مش بيعمل handoff.]]
+
+**Good:** less co-channel interference, no loss of trunking efficiency, low power. It is used on highways, in city corridors and in places that are hard to reach. [[**الميزة:** تداخل أقل، ومن غير ما نخسر كفاءة المشاركة، وقدرة قليلة. بيتستخدم على الطرق السريعة وممرات المدن والأماكن الصعبة.]]
+### 6. Umbrella cell [[الخلية المظلة]]
+One large cell lies above many small ones. Fast cars use the large cell, so they need few handoffs. People who walk use the small cells, and that gives high capacity. [[خلية كبيرة فوق خلايا صغيرة كتير. العربيات السريعة تستخدم الكبيرة فتحتاج handoff قليل. والناس اللي ماشية تستخدم الصغيرة، وده بيدي سعة عالية.]]
+
+The antennas stand in the same place, with different heights and power levels. [[الهوائيات في نفس المكان، بس بارتفاعات وقدرات مختلفة.]]
+### 7. Repeater or relay [[مكرر ولا مرحّل]]
+| | Repeater [[المكرر]] | Relay, LTE type 1 [[المرحّل]] |
+|---|---|---|
+| **What it does** [[بيعمل إيه]] | amplifies everything and sends it again [[بيكبر كل حاجة ويبعتها تاني]] | decodes, corrects the errors, encodes again, then sends [[بيفك الشفرة، ويصلح الأخطاء، ويشفر تاني، وبعدين يبعت]] |
+| **Noise** [[الضوضاء]] | is amplified too [[بتكبر هي كمان]] | is removed [[بتتشال]] |
+| **SNR** | not better [[مش بيتحسن]] | better [[بيتحسن]] |
+| **Used in** [[مكانه]] | buildings, valleys, tunnels [[المباني والوديان والأنفاق]] | the edge of the cell [[حافة الخلية]] |
+
+A repeater is a loudspeaker: it repeats the noise too. A relay is a person who listens, understands and speaks again. [[الـ repeater زي مكبر الصوت: بيعلي الصوت والدوشة مع بعض. والـ relay زي واحد سمع وفهم وقال الكلام تاني بنفسه.]]
+
+A repeater extends the **coverage**. It adds **no capacity**. It works in both directions and on the whole band. A distributed antenna system (**DAS**) spreads the signal inside a building, and it also helps coverage only. [[الـ repeater بيزود **التغطية** ومش بيزود **السعة**. بيشتغل في الاتجاهين وعلى النطاق كله. ونظام الهوائيات الموزعة (**DAS**) بينشر الإشارة جوه المبنى، وهو كمان للتغطية بس.]]
+
+**Steps of the relay:** RF down-conversion → demodulate and decode → encode and modulate → up-conversion → power amplifier. It works in half or full duplex, on the same carrier (inband) or another one (outband). [[**خطوات الـ relay:** ينزل التردد، يفك التضمين والشفرة، يشفر ويضمّن تاني، يرفع التردد، وبعدين مكبر القدرة. بيشتغل half أو full duplex، وعلى نفس الحامل (inband) أو حامل تاني (outband).]]
+### 8. Compare them in one table [[قارن بينهم في جدول واحد]]
+| Method [[الطريقة]] | What changes, what stays [[إيه بيتغير وإيه بيفضل]] | Price [[التمن]] |
+|---|---|---|
+| **Cell splitting** [[تقسيم الخلايا]] | $R$ and $D$ get smaller. $D/R$ and the trunking efficiency stay. [[$R$ و $D$ يصغروا. $D/R$ وكفاءة المشاركة زي ما هم.]] | more towers and handoffs [[أبراج وعمليات نقل أكتر]] |
+| **Sectoring** [[القطاعات]] | less interference, so $N$ gets smaller. $R$ stays. [[تداخل أقل، فـ $N$ تصغر. $R$ زي ما هو.]] | less trunking efficiency, more antennas and handoffs [[كفاءة مشاركة أقل، وهوائيات ونقل أكتر]] |
+| **Microcell zone** [[مناطق داخل الخلية]] | less interference. The channel and the trunking efficiency stay. [[تداخل أقل. القناة وكفاءة المشاركة زي ما هم.]] | three sites for each cell [[3 مواقع لكل خلية]] |
+
+::: easy The one line to remember
+Splitting makes $R$ smaller and keeps $D/R$. Sectoring keeps $R$ and lowers the interference, so $N$ can be smaller. [[الـ splitting بيصغر $R$ ويسيب $D/R$ زي ما هي. الـ sectoring بيسيب $R$ زي ما هو ويقلل التداخل، فنقدر نصغر $N$.]]
+:::
+!end
 ::: q Try it: what does sectoring gain?
-N = 4, $n=4$. S/I with an omnidirectional antenna and with 120° sectors?
+N = 4, $n=4$. S/I with an omnidirectional antenna and with 120° sectors? [[احسب S/I مع هوائي بيبعت في كل الاتجاهات (omnidirectional)، ومع قطاعات 120°.]]
 !hint The same formula twice: divide by 6 once and by 2 once.
-!ar نفس القانون، بس مرة نقسم على 6 ومرة على 2.
+!ar نفس القانون مرتين: مرة نقسم على 6 ومرة على 2.
 ---
-1. $(\sqrt{12})^4=144$
-2. Omnidirectional: $144/6=24=\mathbf{13.8}$ dB
-3. 120° sectors: $144/2=72=\mathbf{18.6}$ dB
-4. Now N = 4 passes the 18 dB of AMPS, which needed N = 7 before.
+1. $(\sqrt{3N})^n=(\sqrt{12})^4=144$ [[البسط واحد في الحالتين.]]
+2. Omnidirectional: $144/6=24=\mathbf{13.8}$ dB [[الهوائي العادي: اقسم على 6.]]
+3. 120° sectors: $144/2=72=\mathbf{18.6}$ dB [[قطاعات 120°: اقسم على 2.]]
+4. Now N = 4 passes the 18 dB of AMPS, which needed N = 7 before. [[دلوقتي N = 4 تكفي الـ 18 dB بتاعة AMPS، وكانت محتاجة N = 7 قبل كده.]]
 :::
 !do sir
 ::: mcq
-Q: In cell splitting, the ratio D/R...
-* stays constant
-- doubles
-- halves
-- becomes 1
-> The geometry is only scaled.
-Q: A repeater...
-- adds capacity
-- improves SNR
-* extends coverage but amplifies the noise too
-- decodes and corrects errors
-> The relay is the one that decodes.
-Q: 120° sectoring leaves how many of the six interferers?
+Q: In cell splitting, the ratio D/R... [[في تقسيم الخلايا، النسبة D/R...]]
+* stays constant [[بتفضل ثابتة]]
+- doubles [[بتبقى الضعف]]
+- halves [[بتبقى النص]]
+- becomes 1 [[بتبقى 1]]
+> The geometry is only scaled. [[الرسمة كلها صغرت بنفس النسبة.]]
+Q: A repeater... [[الـ repeater (المكرر)...]]
+- adds capacity [[بيزود السعة]]
+- improves SNR [[بيحسن SNR]]
+* extends coverage but amplifies the noise too [[بيزود التغطية بس بيكبر الضوضاء كمان]]
+- decodes and corrects errors [[بيفك الشفرة ويصلح الأخطاء]]
+> The relay is the one that decodes. [[اللي بيفك الشفرة هو الـ relay.]]
+Q: 120° sectoring leaves how many of the six interferers? [[قطاعات 120° بتسيب كام من الست متداخلين؟]]
 - 6
 - 3
 * 2
 - 1
-> With 60° only one is left.
-Q: Which device cleans the signal before it sends it again?
-- repeater
-* relay
-- duplexer
-- antenna
-> It decodes and corrects first.
-Q: Which method loses some trunking efficiency?
-- cell splitting
-* sectoring
-- microcell zone
-- repeater
-> The channels of the cell are divided between the sectors.
+> With 60° only one is left. [[مع 60° بيفضل واحد بس.]]
+Q: Which device cleans the signal before it sends it again? [[أنهي جهاز بينضف الإشارة قبل ما يبعتها تاني؟]]
+- repeater [[المكرر]]
+* relay [[المرحّل]]
+- duplexer [[مفرّق الإرسال والاستقبال]]
+- antenna [[الهوائي]]
+> It decodes and corrects first. [[بيفك الشفرة ويصلح الأول.]]
+Q: Which method loses some trunking efficiency? [[أنهي طريقة بتخسر شوية من كفاءة المشاركة؟]]
+- cell splitting [[تقسيم الخلايا]]
+* sectoring [[القطاعات]]
+- microcell zone [[المناطق]]
+- repeater [[المكرر]]
+> The channels of the cell are divided between the sectors. [[قنوات الخلية بتتقسم على القطاعات.]]
 :::
 
 ## Trunking
-!ar مش كل الناس بتتكلم في نفس الوقت، فقنوات قليلة تكفي ناس كتير. ده الـ **trunking**.
-!ar **الخطوات:** احسب $A_u=\lambda H$ (بالساعات) ← اعرف القنوات في الخلية ← هات $A$ من جدول Erlang B ← اقسم $A/A_u$ وقرب **لتحت** ← اضرب في عدد الخلايا.
-!ar **GoS** = احتمال إن المكالمة تترفض في ساعة الزحمة. **Erlang B:** المكالمة المرفوضة تضيع. **Erlang C:** تستنى في طابور.
-!app trunk
-A few channels are shared by many users, because not everybody calls at once.
-::: rule Traffic
-$$A_u=\lambda H\ \text{Erlang}\qquad A=N_{users}A_u\qquad N_{users}=\frac A{A_u}$$
-$\lambda$ calls per **hour**, $H$ duration in **hours**. One Erlang = one channel busy for one hour.
-$$P_b=\frac{A^C/C!}{\sum_{k=0}^CA^k/k!}=\text{GoS (Erlang B)}$$
-:::
-**Erlang B**: blocked calls are **cleared** (lost). **Erlang C**: blocked calls are **delayed** (queue). GoS = probability of blocking in the busiest hour.
+!ar **المشاركة في القنوات (trunking): ناس كتير على قنوات قليلة**
+### 1. The idea [[الفكرة]]
+A cell with 24 channels can serve 150 people, because they do not all talk at the same moment. Sharing a few channels between many users is called **trunking**. [[خلية فيها 24 قناة تقدر تخدم 150 واحد، لأنهم مش بيتكلموا كلهم في نفس اللحظة. مشاركة قنوات قليلة بين ناس كتير اسمها **trunking**.]]
 
-| Channels | GoS 0.01 | 0.005 | 0.002 | 0.001 |
+A user gets a channel when he calls, and gives it back when he finishes. [[المستخدم ياخد قناة لما يتصل، ويرجعها لما يخلص.]]
+
+There is one risk: you call, and all channels are busy. Then your call is **blocked**. This part calculates how many users you can accept and still keep blocking rare. [[فيه مشكلة واحدة: تتصل وتلاقي كل القنوات مشغولة، فمكالمتك **تترفض (blocked)**. الجزء ده بيحسب تقدر تقبل كام مستخدم ويفضل الرفض قليل.]]
+### 2. Words and symbols [[الكلمات والرموز]]
+::: sym
+$\lambda$ | Request rate: calls per hour of one user. The letter is lambda | معدل الطلب: عدد مكالمات المستخدم في الساعة. الحرف اسمه لامدا | calls/h
+$H$ | Holding time: average length of a call | زمن المكالمة: متوسط مدة المكالمة | h
+$A_u$ | Traffic of one user | حركة (حمل) مستخدم واحد | Erlang
+$A$ | Traffic intensity of one cell: how busy its channels are | كثافة الحركة في الخلية: القنوات مشغولة قد إيه | Erlang
+$N_{users}$ | Number of users in one cell | عدد المستخدمين في الخلية | users
+$C$ | Number of channels in one cell | عدد القنوات في الخلية | channels
+$A_{ch}$ | Traffic of one channel, from 0 to 1 | حركة القناة الواحدة، من 0 لـ 1 | Erlang
+GoS | Grade of service: the part of the calls that is blocked in the busiest hour | درجة الخدمة: نسبة المكالمات اللي بتترفض في ساعة الذروة | none
+$P_b$ | Probability of blocking. It is the GoS of Erlang B | احتمال رفض المكالمة، وهو نفسه GoS في Erlang B | none
+:::
+**Set-up time:** the time to give a free channel to a user who asks. **Load:** the traffic of the whole system. [[**زمن التجهيز (set-up time):** الوقت اللي الشبكة بتاخده عشان تدي قناة لحد طلبها. **الحمل (load):** حركة النظام كله.]]
+### 3. Traffic in Erlang [[الحركة بالـ Erlang]]
+1. Traffic of one user is how often he calls times how long he talks: $A_u=\lambda H$ [[حركة المستخدم الواحد = بيتصل كام مرة × بيتكلم قد إيه.]]
+2. Traffic of the cell is the sum over all its users: $A=N_{users}A_u$ [[حركة الخلية = مجموع كل المستخدمين.]]
+3. So the number of users is $N_{users}=\dfrac A{A_u}$ [[يبقى عدد المستخدمين = حركة الخلية ÷ حركة الواحد.]]
+4. Traffic of one channel: $A_{ch}=\dfrac AC$ [[حركة القناة الواحدة = حركة الخلية ÷ عدد القنوات.]]
+
+**One Erlang** is one channel that is busy for the whole hour. Busy for 30 minutes of an hour is 0.5 Erlang. [[**واحد Erlang** يعني قناة مشغولة الساعة كلها. ولو مشغولة 30 دقيقة من الساعة يبقى 0.5 Erlang.]]
+
+::: watch Time must be in hours
+$\lambda$ is per hour, so $H$ must be in hours too. 2 calls per hour of 3 minutes: $A_u=2\times\dfrac3{60}=0.1$ Erlang. [[$\lambda$ في الساعة، يبقى $H$ لازم بالساعات كمان. مكالمتين في الساعة كل واحدة 3 دقايق: $A_u=0.1$ Erlang.]]
+:::
+::: easy Erlang is hours of talking per hour
+You talk 3 times an hour, 2 minutes each. That is 6 minutes of 60, so 0.1 of the hour: 0.1 Erlang. Ten people like you fill one channel completely. [[بتتكلم 3 مرات في الساعة، كل مرة دقيقتين. يعني 6 دقايق من 60، يعني 0.1 من الساعة: 0.1 Erlang. عشرة زيك يملوا قناة كاملة.]]
+:::
+### 4. Blocking: Erlang B and Erlang C [[رفض المكالمات: Erlang B و Erlang C]]
+| | Erlang B | Erlang C |
+|---|---|---|
+| **A blocked call** [[المكالمة المرفوضة]] | is **cleared**: it is lost [[**تضيع**]] | is **delayed**: it waits in a queue [[**تستنى** في طابور]] |
+| **It answers** [[بيجاوب على]] | what is the probability that a call is refused? [[احتمال إن المكالمة تترفض كام؟]] | what is the probability that the caller waits longer than a given time? [[احتمال إن المتصل يستنى أكتر من وقت معين كام؟]] |
+
+This course calculates with **Erlang B**. [[المادة دي بتحسب بـ **Erlang B**.]]
+
+::: rule Erlang B
+$$P_b=\frac{A^C/C!}{\sum_{k=0}^CA^k/k!}=\text{GoS}$$
+$C!$ is the factorial of $C$: $4!=4\times3\times2\times1$. $\sum$ means add all the terms, from $k=0$ to $k=C$. [[$C!$ يعني مضروب $C$ (factorial). و $\sum$ (سيجما) يعني اجمع كل الحدود من $k=0$ لحد $k=C$.]]
+:::
+GoS = 1% means one call in a hundred is refused in the busiest hour. **A smaller GoS is a better service.** [[GoS = 1% يعني مكالمة من كل 100 بتترفض في ساعة الذروة. **كل ما GoS يقل الخدمة أحسن.**]]
+
+**What Erlang B assumes** [[**فروض Erlang B**]]
+
+1. Calls arrive at random (Poisson) and do not depend on each other. [[المكالمات بتيجي عشوائي (توزيع Poisson) ومش معتمدة على بعض.]]
+2. There are very many users, but a finite number of channels. [[المستخدمين كتير جدا، بس عدد القنوات محدود.]]
+3. Every free channel can be used by everybody. [[أي قناة فاضية متاحة لأي حد.]]
+4. Long calls are less probable than short ones (exponential). [[المكالمات الطويلة أقل احتمالا من القصيرة (توزيع أُسي).]]
+5. A blocked user goes back to the pool and may try again at any time. [[اللي مكالمته اترفضت يرجع مع الباقي ويقدر يحاول تاني في أي وقت.]]
+### 5. The table instead of the formula [[الجدول بدل القانون]]
+The formula is long, so you read a table. Go to the row of your channels and the column of your GoS. The number there is $A$, the **traffic the cell can carry** in Erlang. [[القانون طويل، فبنقرا من جدول. روح لصف عدد القنوات وعمود الـ GoS. الرقم اللي هناك هو $A$، يعني **الحركة اللي الخلية تستحملها** بالـ Erlang.]]
+
+| Channels $C$ [[القنوات]] | GoS 0.01 | 0.005 | 0.002 | 0.001 |
 |---|---|---|---|---|
+| 2 | 0.153 | 0.105 | 0.065 | 0.046 |
+| 4 | 0.869 | 0.701 | 0.535 | 0.439 |
 | 5 | 1.36 | 1.13 | 0.900 | 0.762 |
 | 10 | 4.46 | 3.96 | 3.43 | 3.09 |
 | 20 | 12.0 | 11.1 | 10.1 | 9.41 |
 | 24 | 15.3 | 14.2 | 13.0 | 12.2 |
+| 30 | 20.34 | 19.03 | 17.5 | 16.68 |
+| 31 | 21.19 | 19.85 | 18.2 | 17.44 |
 | 40 | 29.0 | 27.3 | 25.7 | 24.5 |
+| 41 | 29.89 | 28.23 | 26.5 | 25.24 |
 | 70 | 56.1 | 53.7 | 51.0 | 49.2 |
 | 100 | 84.1 | 80.9 | 77.4 | 75.2 |
 
 ::: tip Not in the table?
-Practice has an **Erlang B calculator** for any number of channels.
+Practice has an **Erlang B calculator** for any number of channels. [[في Practice فيه **حاسبة Erlang B** لأي عدد قنوات.]]
 :::
+### 6. Solve any question of this type [[حل أي مسألة من النوع ده]]
+1. Traffic of one user: $A_u=\lambda H$, in hours. [[حركة المستخدم، والوقت بالساعات.]]
+2. Channels of one cell: $C$. If it is not given, divide all channels by $N$ (the cluster size). [[عدد قنوات الخلية. لو مش معطى، اقسم كل القنوات على $N$ (حجم المجموعة).]]
+3. Read $A$ from the table. [[اقرا $A$ من الجدول.]]
+4. Users of one cell: $A/A_u$, and round **down**. [[مستخدمين الخلية: اقسم وقرب **لتحت**.]]
+5. Multiply by the number of cells. [[اضرب في عدد الخلايا.]]
+
 ::: ex Users per cell {Chapter 1, example 11}
-$A_u=0.1$, GoS 0.5%: 5, 10, 20, 100 channels.
+$A_u=0.1$ Erlang, GoS 0.5%. How many users for 5, 10, 20 and 100 channels? [[كام مستخدم مع 5 و 10 و 20 و 100 قناة؟]]
 ---
-1. Users $=\dfrac A{A_u}$ with $A$ from the column 0.005
-2. 5 channels: $\dfrac{1.13}{0.1}=11.3$, so $\mathbf{11}$
-3. 10 channels: $\dfrac{3.96}{0.1}=39.6$, so $\mathbf{39}$
-4. 20 channels: $\dfrac{11.1}{0.1}=\mathbf{111}$ (the slide writes 110)
-5. 100 channels: $\dfrac{80.9}{0.1}=\mathbf{809}$
-6. Always round **down**: one more user would break the GoS.
+1. Users $=\dfrac A{A_u}$, with $A$ from the column 0.005 [[خد $A$ من عمود 0.005.]]
+2. 5 channels: $\dfrac{1.13}{0.1}=11.3$, so $\mathbf{11}$ [[5 قنوات.]]
+3. 10 channels: $\dfrac{3.96}{0.1}=39.6$, so $\mathbf{39}$ [[10 قنوات. قرب لتحت، مش 40.]]
+4. 20 channels: $\dfrac{11.1}{0.1}=\mathbf{111}$ (the slide writes 110) [[20 قناة. السلايد كاتب 110.]]
+5. 100 channels: $\dfrac{80.9}{0.1}=\mathbf{809}$ [[100 قناة.]]
+6. Always round **down**: one more user would break the GoS. [[دايما قرب **لتحت**: مستخدم واحد زيادة هيخلي الرفض أكتر من المسموح.]]
 :::
 ::: ex Three operators {Chapter 1, example 12}
-2 million people. A: 394 cells, 20 channels. B: 98 cells, 70. C: 49 cells, 100. GoS 1%, 2 calls per hour, 3 minutes.
+2 million people. A: 394 cells of 20 channels. B: 98 cells of 70. C: 49 cells of 100. GoS 1%, 2 calls per hour of 3 minutes. Users of each operator, and its share of the city? [[2 مليون نسمة وتلات شركات. احسب مستخدمين كل شركة ونسبتها من المدينة.]]
 ---
-1. $A_u=2(3/60)=0.1$ Erlang
-2. A: $12/0.1=120$ users per cell, $\times394=\mathbf{47280}$ (2.36%)
-3. B: $561(98)=\mathbf{54978}$ (2.75%). C: $841(49)=\mathbf{41209}$ (2.06%)
-4. Total **143467**, **7.17%**
+1. One user: $A_u=2\left(\dfrac3{60}\right)=0.1$ Erlang [[حركة المستخدم الواحد.]]
+2. A: $\dfrac{12}{0.1}=120$ users per cell, $120(394)=\mathbf{47280}$ users, $\dfrac{47280}{2\times10^6}=2.36\%$ [[الشركة A: مستخدمين الخلية × عدد الخلايا، وبعدين اقسم على عدد السكان.]]
+3. B: $\dfrac{56.1}{0.1}=561$, $561(98)=\mathbf{54978}$ users, $2.75\%$ [[الشركة B بنفس الطريقة.]]
+4. C: $\dfrac{84.1}{0.1}=841$, $841(49)=\mathbf{41209}$ users, $2.06\%$ [[الشركة C بنفس الطريقة.]]
+5. All three: $\mathbf{143467}$ users, $\mathbf{7.17\%}$ [[التلاتة مع بعض.]]
 :::
 ::: ex The whole city {Chapter 1, example 13}
-1300 km², N = 7, R = 2 km, 40 MHz, duplex 60 kHz, GoS 1%, $A_u=0.03$.
+1300 km², N = 7, R = 2 km, 40 MHz, duplex channel 60 kHz, GoS 1%, $A_u=0.03$ Erlang. Find the clusters, the channels per cell and the users. [[هات عدد المجموعات، وقنوات الخلية، وعدد المستخدمين.]]
 ---
-1. $A_{cell}=10.4$, cluster 72.8 km², $1300/72.8\approx\mathbf{18}$ clusters
-2. $40000/60=666$ channels, $666/7=\mathbf{95}$ per cell
-3. The slide reads the 100-channel row: $A=84.1$ Erlang per cell (exact value for 95: 79.4)
-4. Total $84.1(7)(18)=\mathbf{10596.6}$ Erlang, users $=\dfrac{10596.6}{0.03}=\mathbf{353220}$
-5. Users per channel $=353220/666=\mathbf{530}$ · at one time with 8 slots: $95(8)(7)(18)=\mathbf{95760}$
+1. Area of a cell: $2.6R^2=2.6(4)=10.4$ km². Area of a cluster: $7(10.4)=72.8$ km² [[مساحة الخلية، وبعدها مساحة المجموعة.]]
+2. Clusters: $\dfrac{1300}{72.8}=17.9\approx\mathbf{18}$ [[عدد المجموعات، وقرب لفوق عشان تغطي المدينة كلها.]]
+3. Channels: $\dfrac{40000}{60}=666$ in all, $\dfrac{666}7=\mathbf{95}$ per cell [[كل القنوات، وبعدين نصيب الخلية.]]
+4. The slide reads the row of 100 channels: $A=84.1$ Erlang per cell (the exact value for 95 is 79.4) [[السلايد قرا صف 100 قناة. القيمة الدقيقة لـ 95 هي 79.4.]]
+5. Whole city: $84.1(7)(18)=\mathbf{10596.6}$ Erlang [[حركة المدينة كلها: الخلية × 7 × عدد المجموعات.]]
+6. Users: $\dfrac{10596.6}{0.03}=\mathbf{353220}$ [[عدد المستخدمين.]]
+7. Users per channel: $\dfrac{353220}{666}=\mathbf{530}$ [[عدد المستخدمين لكل قناة.]]
+8. At one time, with 8 time slots in GSM: $95(8)(7)(18)=\mathbf{95760}$ calls [[أقصى عدد مكالمات في نفس الوقت، مع 8 فترات زمنية (time slots) في GSM.]]
 :::
+### 7. Why one big group is better [[ليه مجموعة كبيرة واحدة أحسن]]
+20 channels at GoS 1% carry 12.0 Erlang. Two separate groups of 10 carry only $2\times4.46=8.9$ Erlang. The channels are the same, but in a big group it is easier to find a free one. [[20 قناة عند GoS 1% بيستحملوا 12.0 Erlang. لو قسمتهم مجموعتين كل واحدة 10، يستحملوا 8.9 بس. القنوات هي هي، بس في المجموعة الكبيرة أسهل تلاقي قناة فاضية.]]
 
-::: easy Erlang is hours of talking per hour
-You talk 3 times an hour, 2 minutes each: 6 minutes in 60, so 0.1 of the hour. That is 0.1 Erlang. Ten people like you fill one channel completely. The table says how much talking a group of channels can carry before too many calls are refused.
-!ar الـ Erlang = كام ساعة كلام في كل ساعة. لو بتتكلم 3 مرات كل مرة دقيقتين يبقى 6 دقايق من 60 = 0.1 Erlang. والجدول بيقولك مجموعة القنوات دي تستحمل كام Erlang قبل ما الرفض يزيد.
+This is **trunking efficiency**. Sectoring divides the channels of a cell into groups, so it loses a little of it. [[دي هي **كفاءة المشاركة (trunking efficiency)**. الـ sectoring بيقسم قنوات الخلية مجموعات، فبيخسر شوية منها.]]
+
+::: watch The same letter with two meanings
+- $\lambda$: **wavelength** in metres in part 1, **calls per hour** here. [[$\lambda$: **طول موجي** بالمتر في Part 1، و**مكالمات في الساعة** هنا.]]
+- $A$: **area** in Chapter 1a, **traffic** in Erlang here. [[$A$: **مساحة** في Chapter 1a، و**حركة** بالـ Erlang هنا.]]
+- $C$: **capacity of the system** in Chapter 1a, **channels of one cell** here. [[$C$: **سعة النظام** في Chapter 1a، و**قنوات الخلية** هنا.]]
+- $N$: **cluster size**. $N_{users}$: **number of users**. [[$N$: **حجم المجموعة**. و $N_{users}$: **عدد المستخدمين**.]]
+- $n$: **path loss exponent**. $n_0$: **number of interferers**. [[$n$: **أُس فقد المسار**. و $n_0$: **عدد المتداخلين**.]]
 :::
+!end
+!app trunk
 ::: q Try it: users of one cell
-40 channels, GoS 0.5%, every user makes 2 calls per hour of 90 seconds. How many users per cell, and in 60 cells?
+40 channels, GoS 0.5%, every user makes 2 calls per hour of 90 seconds. How many users per cell, and in 60 cells? [[كام مستخدم في الخلية، وكام في 60 خلية؟]]
 !hint 90 seconds must become hours before you multiply.
-!ar خد بالك: 90 ثانية لازم تبقى ساعات.
+!ar الـ 90 ثانية لازم تبقى ساعات قبل ما تضرب.
 ---
-1. $H=90/3600=0.025$ h, $A_u=2(0.025)=\mathbf{0.05}$ Erlang
-2. Table, 40 channels, 0.005: $A=\mathbf{27.3}$ Erlang
-3. $27.3/0.05=\mathbf{546}$ users per cell
-4. $546(60)=\mathbf{32760}$ users
+1. $H=90/3600=0.025$ h, $A_u=2(0.025)=\mathbf{0.05}$ Erlang [[حوّل الثواني لساعات، وبعدين حركة المستخدم.]]
+2. Table, 40 channels, 0.005: $A=\mathbf{27.3}$ Erlang [[من الجدول: صف 40 وعمود 0.005.]]
+3. $27.3/0.05=\mathbf{546}$ users per cell [[مستخدمين الخلية الواحدة.]]
+4. $546(60)=\mathbf{32760}$ users [[اضرب في عدد الخلايا.]]
 :::
 !do erl
 !do cityT
 ::: mcq
-Q: A user makes 3 calls per hour of 4 minutes each. $A_u=$
+Q: A user makes 3 calls per hour of 4 minutes each. $A_u=$ [[مستخدم بيعمل 3 مكالمات في الساعة كل واحدة 4 دقايق. حركته كام؟]]
 - 12 E
 - 0.75 E
 * 0.2 E
 - 0.02 E
 > $3(4/60)$.
-Q: Erlang C is for systems where a blocked call...
-- is lost
-* waits in a queue
-- is sent to another operator
-- pays more
-> B cleared, C delayed.
-Q: 24 channels, GoS 1%, $A_u=0.1$. Users per cell?
+Q: Erlang C is for systems where a blocked call... [[Erlang C للأنظمة اللي المكالمة المرفوضة فيها...]]
+- is lost [[تضيع]]
+* waits in a queue [[تستنى في طابور]]
+- is sent to another operator [[تروح لشركة تانية]]
+- pays more [[تدفع أكتر]]
+> B cleared, C delayed. [[في B بتضيع، وفي C بتستنى.]]
+Q: 24 channels, GoS 1%, $A_u=0.1$. Users per cell? [[24 قناة، GoS 1%، و $A_u=0.1$. كام مستخدم في الخلية؟]]
 - 24
 * 153
 - 240
 - 15
 > $15.3/0.1$.
-Q: GoS of 0.01 means...
-* 1 call in 100 is blocked in the busy hour
-- 1% of the channels are busy
-- 99% of the calls are blocked
-- the call lasts 1% of an hour
-> A smaller GoS is a better service.
-Q: Which is an assumption of Erlang B?
-- blocked calls wait in a queue
-* calls arrive at random and do not depend on each other
-- every user has his own channel
-- all calls have the same length
-> Poisson arrivals. Waiting belongs to Erlang C.
+Q: GoS of 0.01 means... [[GoS = 0.01 يعني...]]
+* 1 call in 100 is blocked in the busy hour [[مكالمة من كل 100 بتترفض في ساعة الذروة]]
+- 1% of the channels are busy [[1% من القنوات مشغولة]]
+- 99% of the calls are blocked [[99% من المكالمات بتترفض]]
+- the call lasts 1% of an hour [[المكالمة مدتها 1% من الساعة]]
+> A smaller GoS is a better service. [[كل ما GoS يقل الخدمة أحسن.]]
+Q: Which is an assumption of Erlang B? [[أنهي واحد من فروض Erlang B؟]]
+- blocked calls wait in a queue [[المكالمات المرفوضة بتستنى في طابور]]
+* calls arrive at random and do not depend on each other [[المكالمات بتيجي عشوائي ومش معتمدة على بعض]]
+- every user has his own channel [[كل مستخدم له قناة لوحده]]
+- all calls have the same length [[كل المكالمات نفس المدة]]
+> Poisson arrivals. Waiting belongs to Erlang C. [[الوصول عشوائي (Poisson). والانتظار بتاع Erlang C.]]
 :::
 
 === lec2 | lectures | Chapter 2 | Propagation, path loss, access and generations | Chapter 2, the propagation lecture and Sheet 3

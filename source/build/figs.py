@@ -359,6 +359,21 @@ def _():
     for y,n in((h,'P handoff'),(m,'P min')):o+=L(40,y,345,y,c=mu,w=1.2,d='5 4')+T(48,y-4,n,a='start',z=12)
     xa,xb=44+296*inv(h),44+296*inv(m);o+=C(xa,h,4.5,f=bad)+C(xb,m,4.5,f=bad)+L(xa,h,xa,170,c=bad,w=1.2,d='3 3')+L(xb,m,xb,170,c=bad,w=1.2,d='3 3')+L(xa,180,xb,180,c=bad,ar=2)+T((xa+xb)/2,197,'Δd = v Δt',b=1,f=bad)
     return o+T(62,24,'BS1',b=1,f=ac,a='start')+T(338,24,'BS2',b=1,f=ok,a='end')+L(150,h,150,m,c=bad,ar=2)+T(158,129,'ΔP',a='start',b=1,f=bad)+T(60,190,'distance',z=12,f=mu)
+RING=[(180+92*math.cos(math.radians(30+60*k)),118+92*math.sin(math.radians(30+60*k))) for k in range(6)]
+@fig('tier',236,'Your cell and the six cells of the first ring that use the same frequency')
+def _():
+    o=C(180,118,92,f='none',st=mu,w=1.2).replace('<circle','<circle stroke-dasharray="4 5"')+hexa(180,118,25,hl)
+    for x,y in RING: o+=hexa(x,y,25,'var(--line)')
+    x,y=RING[5];px,py=180-25,118
+    return o+A(180,118,x,y,c=bad,w=2.6)+H((180+x)/2-4,(118+y)/2-9,'D',f=bad,b=1,z=16)+L(180,118,px,py,w=2.6,c=ac)+H(168,110,'R',f=ac,b=1,z=15)+C(px,py,4.5,f=ac)+T(px-9,py+5,'phone',a='end',z=12.5,f=ac,b=1)+C(180,118,4,f='var(--ink)')+T(180,160,'tower',z=12)
+@fig('sector',236,'120 degree sectors: only two of the six cells send towards the phone')
+def _():
+    def cut(x,y,f): return P(f'M{x:.1f} {y:.1f}L{x+12.5:.1f} {y-21.65:.1f}L{x+25:.1f} {y:.1f}L{x+12.5:.1f} {y+21.65:.1f}Z',f=f,w=1.2)+L(x,y,x-25,y,w=1)
+    o=hexa(180,118,25,'var(--card)')+cut(180,118,hl)
+    for k,(x,y) in enumerate(RING):
+        on=k in(2,3);o+=hexa(x,y,25,'var(--card)')+cut(x,y,bad if on else 'var(--line)')
+        if on: d=math.hypot(180-x,118-y);o+=A(x+(180-x)*27/d,y+(118-y)*27/d,180-(180-x)*22/d,118-(118-y)*22/d,c=bad,w=2.4)
+    return o+C(194,118,4.5,f=ac)+T(212,123,'phone',a='start',z=12.5,f=ac,b=1)
 @fig('fading',180,'Path loss, shadowing and multipath')
 def _():
     a=lambda t:26+110*t;b=lambda t:a(t)+13*math.sin(9*t+1);c=lambda t:b(t)+7*math.sin(95*t)*math.sin(31*t+.5)
@@ -476,7 +491,7 @@ def _():
     for y,n in((58,'T_ADD'),(116,'T_DROP')): o+=L(36,y,348,y,c=mu,w=1.2,d='5 4')+T(42,y-5,n,a='start',z=12,f=mu,b=1)
     o+=PL([(X(t/60),26+118*(t/60)**1.6) for t in range(61)],c=ac,w=2.6)+PL([(X(t/60),150-125*(t/60)**.8) for t in range(61)],c=ok,w=2.6)
     a,d,e=X(.682),X(.844),X(.96)
-    for k,(x,y) in enumerate(((a,58),(d,116),(e,26+118*.96**1.6))): o+=L(x,y,x,176,c=bad,w=1.2,d='3 3')+C(x,y,9,f='var(--card)',st=bad,s=str(k+1),z=12,b=1)
+    for k,(x,y) in enumerate(((a,58),(d,116),(e,26+118*.96**1.6))): o+=L(x,y,x,176,c=bad,w=1.2,d='3 3')+C(x,y,9,f='var(--card)',st=bad,s='124'[k],z=12,b=1)
     o+=T((d+e)/2,163,'timer',z=11.5,f=bad,b=1)+T(70,20,'BS1',a='start',b=1,f=ac)+T(338,18,'BS2',a='end',b=1,f=ok)
     o+=T(36,200,'active set:',a='start',z=12,b=1)+T(160,200,'BS1',z=12.5,b=1,f=ac)+T((a+e)/2,200,'BS1 + BS2',z=12.5,b=1)+T(e+6,216,'BS2',z=12.5,b=1,f=ok)
     return o+L(a,186,a,206,c=mu,w=1.2)+L(e,186,e,206,c=mu,w=1.2)
