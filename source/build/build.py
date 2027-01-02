@@ -376,7 +376,8 @@ def build():
             else: a,*q=re.split(r'(?=<h2 id=)',body);body=a+''.join(fold(x,where(v,i,len(q))) for i,x in enumerate(q,1))
             if v['id']=='rules': body=body.replace('<span class="tag">Idea</span>','<span class="tag">Steps</span>')
             toc='<details class="toc"><summary>On this page</summary><ul>'+''.join(f'<li><a href="#{v["id"]}.{i+1}">{h}</a></li>' for i,h in enumerate(hs))+'</ul></details>' if len(hs)>2 and v['g']=='rules' else ''
-            pdf=f'<a class="ghost" href="assets/{cid}-{v["t"].lower().replace(" ","-")}.pdf" download>Download as PDF</a>' if v['g']=='rules' else ''
+            pdf=f'<a class="ghost" href="assets/{cid}-{v["t"].lower().replace(" ","-")}.pdf" download>Download as PDF</a>' if v['g']=='rules' and v['id'] not in plan.SKIP[cid] else ''
+            if cid=='mobile' and v['g']=='rules': pdf+='<a class="ghost" href="assets/mobile-revision-book.pdf" download>The whole course as a book (PDF)</a>'
             clk='' if v['g']=='start' else f'<button type="button" class="big" data-start="{v["id"]}" data-title="{html.escape(strip(T[v["id"]]))}">Start the clock</button><button type="button" class="tb" data-fs>Full screen</button>'
             sol='<button type="button" class="tb" data-sols aria-pressed="false">Open all solutions</button>' if 'class="sol"' in v['h'] else ''
             views+=f'<article id="v-{v["id"]}" data-g="{v["g"]}" hidden><header class="vh"><h1 tabindex="-1"><span>{name+" " if v["id"]=="rules" else ""}{inline(v["t"])}</span> {inline(v["s"])}</h1><p class="src">{html.escape(v["src"])}</p><div class="vt">{clk}{sol}{pdf}{"" if v["g"]=="start" else f'<label class="done"><input type="checkbox" data-done="{v["id"]}"> Done</label>'}</div></header>{toc}{body}<nav class="pn" aria-label="Pages">{n}</nav></article>\n'

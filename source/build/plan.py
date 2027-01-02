@@ -2,7 +2,7 @@
 EXAMS={'discrete':'2026-12-30','mobile':'2027-01-04','energy':'2027-01-09','cv':'2027-01-18'}
 # subjects that get the most hours, marked Focus on the site
 FOCUS={'mobile','cv'}
-SKIP={'energy':{'lec3','sheet3'},'cv':{'oldai'},'discrete':{'method','proofs'},'mobile':set()}
+SKIP={'energy':{'lec3','sheet3'},'cv':{'oldai'},'discrete':{'method','proofs'},'mobile':{'sum2','sum3','sum4','sum5'}}
 # step: title, Arabic, priority 1 must / 2 important / 3 last, hours, pages, why
 ROAD={
 'discrete':('Lectures in order, 1 to 7, each with its sheet on the same day. Graphs and machines (Lectures 4 to 7) were more than half of the last final, so they get the most time.','المحاضرات بالترتيب من 1 لـ 7، وكل محاضرة معاها الشيت بتاعها في نفس اليوم. الـ graphs والـ machines (محاضرات 4 لـ 7) كانوا أكتر من نص الفاينال اللي فات، فواخدين أكبر وقت.',[
@@ -25,7 +25,7 @@ ROAD={
  ('Group 5: UMTS','الأكواد وعدد المستخدمين، أكتر جزء فيه مسائل',1,3.25,['lec4','q5','sheet5'],'The chapter with the most calculation questions, and it was not in the midterm.'),
  ('Group 6, second half: LTE','الـ resource block والسرعات و IFFT',1,2,['lec5','q6'],'There is no sheet for it, so solve every type on the page.'),
  ('Mock final and real exams','امتحان تجريبي، وبعده الميدتيرم والكويزات',1,2.75,['midterm','quiz1','quiz2','suggest'],'<a href="#exams">Mock 1</a> first: 40 marks, four large questions. Then the real papers: the lecturer repeats lecture examples with the same numbers.'),
- ('Last night and the morning','ورقة المراجعة والرسومات التلاتة',1,.75,['rules','sum1','morning'],'Draw GSM, UMTS and LTE once from memory, then sleep.')]),
+ ('Last night and the morning','ورقة المراجعة والرسومات التلاتة',1,.75,['rules','sum1','sum2','sum3','sum4','sum5','morning'],'Draw GSM, UMTS and LTE once from memory, then sleep.')]),
 'energy':('Lectures in order, skipping transformers. Follow the published marks: induction 14, magnetism 10, synchronous 8, DC 8.','المحاضرات بالترتيب من غير الـ transformers. وامشي على توزيع الدرجات: induction 14، magnetism 10، synchronous 8، DC 8.',[
  ('Magnetic circuits','الدواير المغناطيسية: 10 درجات بخطوات ثابتة',1,2.5,['lec1','sheet1'],'10 marks with hysteresis and Faraday, and the same six steps.'),
  ('Hysteresis and Faraday only','من المحاضرة دي الجزئين دول بس',1,.5,['lec2'],'Stop when the ideal transformer starts.'),
