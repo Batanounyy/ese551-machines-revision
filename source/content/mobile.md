@@ -1,93 +1,162 @@
 === lec1 | lectures | Chapter 1a | Wireless basics, cells and clusters | Chapter 1, slides 1 to 66, and the introduction
 ## The system in one line
-!ar الرحلة: المرسل بيجهز الكلام ويحوله لموجة، الموجة تعدي في الهوا، والمستقبل يعمل نفس الخطوات بالعكس.
-!ar **Source coding** بيقلل عدد الـ bits. **Channel coding** بيزود bits عشان يصلح الأخطاء. **Modulation** بتركب الرسالة على موجة عالية التردد.
-!ar **الأنواع:** Simplex اتجاه واحد (راديو). Half duplex اتجاهين بس بالدور (walkie-talkie). Full duplex اتجاهين مع بعض (الموبايل).
-!ar **الـ dB:** لوغاريتم عشان الأرقام الكبيرة تبقى صغيرة. $P_{dBm}=P_{dBW}+30$.
-**Transmitter → channel → receiver.** The transmitter formats, source encodes, encrypts, channel encodes, multiplexes, modulates and amplifies. The receiver does the opposite in reverse order.
+!ar **النظام كله في سطر: مرسِل، وقناة، ومستقبِل**
+### 1. The journey of your voice [[رحلة صوتك]]
+Every wireless system is: **transmitter → channel → receiver**. [[أي نظام لاسلكي هو: **مرسِل (transmitter)**، وبعده **قناة (channel)**، وبعدها **مستقبِل (receiver)**.]]
 
-| Term | Meaning |
-|---|---|
-| source coding | removes redundancy: **fewer bits** |
-| channel coding | adds controlled redundancy: **corrects errors** |
-| modulation | puts the message on a high-frequency carrier |
-| transducer | changes one form of energy to another (microphone) |
-| modem | modulator + demodulator, the "brain" |
-| attenuation | the signal gets weaker with distance |
+Your voice cannot travel far by itself. So the phone prepares it in steps and sends a high-frequency wave. The receiver undoes every step in reverse order. [[صوتك لوحده مش بيوصل بعيد. فالموبايل بيجهزه بخطوات ويبعته على موجة عالية التردد. والمستقبِل يعكس كل خطوة بالترتيب العكسي.]]
 
-**Wired**: secure, fast, little noise, but no mobility. **Wireless**: mobility and flexibility, but more noise, interference and security risk.
+!fig chain | Green blocks are essential. The others are optional. The receiver has the same blocks in reverse order.
+!ar المربعات الخضرا أساسية والباقي اختياري. والمستقبِل فيه نفس المربعات بالعكس.
 
-### Digital modulation
-| Type | What changes | Bits per symbol |
+1. **Format**: the microphone makes an electrical signal, and it is turned into bits. [[**التنسيق (format):** المايك يعمل إشارة كهربية، وتتحول لـ bits.]]
+2. **Source coding** removes what is not needed, so there are **fewer bits**. [[**تشفير المصدر (source coding):** يشيل الزيادة، فعدد الـ bits **يقل**.]]
+3. **Encryption** hides the bits from other people. [[**التشفير السري (encryption):** يخبي الـ bits عن الناس.]]
+4. **Channel coding** adds extra bits with a fixed rule. If noise flips a bit, the receiver finds and **corrects** it. [[**تشفير القناة (channel coding):** يزود bits بقاعدة ثابتة. لو الضوضاء قلبت bit، المستقبِل يلاقيه **ويصلحه**.]]
+5. **Multiplexing** puts several users or streams on one link. [[**التجميع (multiplexing):** كذا مستخدم أو تيار على وصلة واحدة.]]
+6. **Modulation** writes the bits on a high-frequency carrier wave. [[**التضمين (modulation):** يكتب الـ bits على موجة حاملة عالية التردد.]]
+7. **Amplifier and antenna** send it. [[**المكبر والهوائي** يبعتوها.]]
+### 2. Why modulate at all [[ليه التضمين أصلا]]
+1. An antenna must be about a quarter of a wavelength long. At 1 kHz that is 75 km. At 900 MHz it is 8 cm. [[الهوائي لازم يبقى طوله حوالي ربع الطول الموجي. عند 1 kHz ده 75 km. وعند 900 MHz ده 8 سم.]]
+2. Many users can sit beside each other on different carriers. [[ناس كتير تقدر تشتغل جنب بعض على حوامل مختلفة.]]
+### 3. Digital modulation [[التضمين الرقمي]]
+One **symbol** is one shape of the wave. With $M$ different shapes you send $\log_2M$ bits each time. [[**الرمز (symbol)** هو شكل واحد من الموجة. لو عندك $M$ شكل مختلف بتبعت $\log_2M$ bits في المرة.]]
+
+| Type [[النوع]] | What changes [[إيه اللي بيتغير]] | Bits per symbol [[bits في الرمز]] |
 |---|---|---|
-| ASK | amplitude | 1 |
-| FSK | frequency | 1 |
-| BPSK | phase (0°, 180°) | 1 |
-| QPSK | phase (4 values) | 2 |
-| 8-PSK | phase (8 values) | 3 |
-| 16-QAM, 64-QAM | amplitude and phase | 4, 6 |
+| **ASK** amplitude shift keying [[إزاحة السعة]] | amplitude [[السعة]] | 1 |
+| **FSK** frequency shift keying [[إزاحة التردد]] | frequency [[التردد]] | 1 |
+| **BPSK** binary phase shift keying [[إزاحة الطور الثنائية]] | phase, 2 values [[الطور، قيمتين]] | 1 |
+| **QPSK** quadrature phase shift keying [[إزاحة الطور الرباعية]] | phase, 4 values [[الطور، 4 قيم]] | 2 |
+| **8-PSK** [[إزاحة الطور بـ 8 قيم]] | phase, 8 values [[الطور، 8 قيم]] | 3 |
+| **16-QAM, 64-QAM** quadrature amplitude modulation [[تضمين السعة التعامدي]] | amplitude and phase [[السعة والطور]] | 4, 6 |
 
-### Transmission modes
-| Mode | Direction | Example |
+**Fast or safe?** More bits per symbol is faster, but the shapes are closer together, so noise confuses them more easily. Fast modulation needs a strong signal. [[**سرعة ولا أمان؟** bits أكتر في الرمز يعني أسرع، بس الأشكال بتبقى قريبة من بعض فالضوضاء تلخبطها. التضمين السريع محتاج إشارة قوية.]]
+
+**QPSK phases in this course:** 11 is $\pi/4$, 01 is $3\pi/4$, 00 is $5\pi/4$, 10 is $7\pi/4$. QPSK sends twice the bits of BPSK in the same bandwidth, and its receiver is more complex. [[**زوايا QPSK في المادة:** 11 هي $\pi/4$، و 01 هي $3\pi/4$، و 00 هي $5\pi/4$، و 10 هي $7\pi/4$. الـ QPSK بيبعت ضعف bits الـ BPSK في نفس العرض، ومستقبِله أعقد.]]
+### 4. Transmission modes [[أنواع الإرسال]]
+| Mode [[النوع]] | Direction [[الاتجاه]] | Example [[مثال]] |
 |---|---|---|
-| Simplex | one way only | FM radio, TV, pager |
-| Half duplex | two ways, **not at the same time** (switch, TDD) | walkie-talkie |
-| Full duplex | two ways at the same time (duplexer, FDD) | mobile phone. Takes twice the bandwidth |
+| **Simplex** [[اتجاه واحد]] | one way only [[اتجاه واحد بس]] | FM radio, TV, pager [[راديو وتلفزيون]] |
+| **Half duplex** [[نصف مزدوج]] | two ways, **not at the same time** [[اتجاهين، **بس بالدور**]] | walkie-talkie [[جهاز لاسلكي]] |
+| **Full duplex** [[مزدوج كامل]] | two ways at the same time. It takes **twice the bandwidth** [[اتجاهين مع بعض. بياخد **ضعف العرض**]] | mobile phone [[الموبايل]] |
 
-### Power units
-::: rule dB family
-$$\text{dB}=10\log\frac{P_{out}}{P_{in}}\qquad P_{dBm}=10\log\frac{P}{1\text{ mW}}\qquad P_{dBW}=10\log\frac{P}{1\text{ W}}\qquad P_{dBm}=P_{dBW}+30$$
-dBi is gain against an isotropic antenna, dBd against a dipole: $0\text{ dBd}=2.14\text{ dBi}$. dBc is relative to the carrier.
+**How?** Half duplex uses a **switch**. Full duplex uses a **duplexer**, with two frequencies (**FDD**) or two time slots that change very quickly (**TDD**). [[**إزاي؟** الـ half duplex بيستخدم **مفتاح (switch)**. والـ full duplex بيستخدم **duplexer**، بترددين (**FDD**) أو بفترتين زمن بيتبدلوا بسرعة (**TDD**).]]
+### 5. Power units: the dB family [[وحدات القدرة: عيلة الـ dB]]
+**Why dB?** Signals change by factors of millions. The logarithm turns these into small numbers, and turns multiplication into addition. [[**ليه dB؟** الإشارات بتتغير ملايين المرات. اللوغاريتم بيخلي الأرقام صغيرة، وبيحول الضرب لجمع.]]
+
+::: sym
+dB | Decibel: compares two powers. It has no unit | ديسيبل: مقارنة بين قدرتين. مالوش وحدة
+dBm | Power compared with 1 mW | قدرة مقارنة بـ 1 mW
+dBW | Power compared with 1 W | قدرة مقارنة بـ 1 W
+dBi | Antenna gain compared with an isotropic antenna | كسب الهوائي مقارنة بالهوائي المثالي
+dBd | Antenna gain compared with a dipole | كسب الهوائي مقارنة بالـ dipole (ثنائي القطب)
+dBc | Power compared with the carrier | قدرة مقارنة بالحامل
+$P_{in},\ P_{out}$ | Power before and after | القدرة قبل وبعد
 :::
-
+::: rule dB family
+$$\text{dB}=10\log\frac{P_{out}}{P_{in}}\qquad P_{dBm}=10\log\frac{P}{1\text{ mW}}\qquad P_{dBW}=10\log\frac{P}{1\text{ W}}$$
+$$P_{dBm}=P_{dBW}+30\qquad 0\text{ dBd}=2.14\text{ dBi}$$
+To go back: ratio $=10^{dB/10}$ [[عشان ترجع للرقم العادي: النسبة $=10^{dB/10}$]]
+:::
 ::: easy The dB without fear
-Learn four numbers and you can do most conversions in your head:
+Learn four numbers and you can do most conversions in your head. [[احفظ 4 أرقام وتعمل معظم التحويلات في دماغك.]]
 
-| dB | times |
+| dB | times [[مرة]] |
 |---|---|
 | 0 | 1 |
 | 3 | 2 |
 | 7 | 5 |
 | 10 | 10 |
 
-Add dB when you multiply: 13 dB = 10 + 3, so $10\times2=20$ times. Minus means divide: −3 dB is half.
-!ar احفظ 4 أرقام بس: 3 dB يعني ×2، و 7 dB يعني ×5، و 10 dB يعني ×10. والجمع في الـ dB هو ضرب في الأرقام العادية. يعني 13 dB = 10 + 3 = 20 مرة.
+Add dB when you multiply: 13 dB = 10 + 3, so $10\times2=20$ times. Minus means divide: −3 dB is half. [[الجمع في الـ dB هو ضرب في الأرقام العادية: 13 dB يعني 20 مرة. والسالب يعني قسمة: −3 dB يعني النص.]]
 :::
+| Power [[القدرة]] | 2.5 nW | 250 nW | 25 µW | 1 mW | 2.5 mW | 250 mW |
+|---|---|---|---|---|---|---|
+| dBm | −56 | −36 | −16 | 0 | +4 | +24 |
+### 6. Words that can be asked as definitions [[كلمات ممكن تيجي تعريفات]]
+::: sym
+Information | What the user wants to send: voice, picture, data | المعلومات: اللي المستخدم عايز يبعته، صوت أو صورة أو بيانات
+Signal | The electrical form of the information | الإشارة: الشكل الكهربي للمعلومات
+Transducer | Changes one form of energy to another, like a microphone | محوّل الطاقة: بيحول شكل طاقة لشكل تاني، زي المايك
+Modem | Modulator and demodulator, the "brain" | مودم: مضمّن وفاك تضمين، "المخ"
+Antenna | A metal part that sends and receives electromagnetic waves | الهوائي: قطعة معدن بتبعت وتستقبل موجات كهرومغناطيسية
+Channel | The path between transmitter and receiver | القناة: الطريق بين المرسِل والمستقبِل
+Attenuation | The signal gets weaker with distance | التوهين: الإشارة بتضعف مع المسافة
+Distortion | The shape of the signal changes, because the channel treats frequencies differently | التشوه: شكل الإشارة بيتغير، لأن القناة بتعامل كل تردد بطريقة
+Repeater | Receives, amplifies and sends on | المكرر: يستقبل ويكبر ويبعت
+Synchronisation | Transmitter and receiver work with the same timing | التزامن: المرسِل والمستقبِل شغالين بنفس التوقيت
+:::
+### 7. Wired or wireless [[سلكي ولا لاسلكي]]
+| | Good [[الميزة]] | Bad [[العيب]] |
+|---|---|---|
+| **Wired** [[سلكي]] | secure, fast, little interference and attenuation [[آمن وسريع وتداخل وتوهين قليل]] | no mobility, many cables, hard to find the broken one [[مفيش حركة، وأسلاك كتير، وصعب تلاقي المقطوع]] |
+| **Wireless** [[لاسلكي]] | mobility, bring your own device, easy to change by software [[حركة، وتستخدم جهازك، وسهل يتغير بالبرامج]] | easier to attack, slower through walls, more noise and interference [[أسهل في الاختراق، وأبطأ خلف الحيطان، وضوضاء وتداخل أكتر]] |
+
+- **Wired channels:** parallel wires, twisted pair, coaxial cable, optical fibre. [[**قنوات سلكية:** أسلاك متوازية، وزوج مجدول، وكابل محوري، وألياف ضوئية.]]
+- **Wireless channels:** ground wave, sky wave, space wave, satellite. [[**قنوات لاسلكية:** موجة أرضية، وسماوية، وفضائية، وقمر صناعي.]]
+- **Wireless systems:** TV and radio, cordless phone, satellite, radar, mobile, GPS, WPAN (Bluetooth), WLAN (WiFi), WWAN (WiMAX). [[**أنظمة لاسلكية:** تلفزيون وراديو، وتليفون لاسلكي، وأقمار، ورادار، ومحمول، و GPS، و Bluetooth، و WiFi، و WiMAX.]]
+### 8. Extra details of the slides [[تفاصيل زيادة من السلايدات]]
+**The modulation formulas** [[**قوانين التضمين**]]
+
+$$\text{ASK: }s_i=\sqrt{\tfrac{2E_i}T}\cos(\omega_0t+\phi)\qquad\text{BPSK: }s_i=\sqrt{\tfrac{2E_b}{T_b}}\cos(\omega_0t+\pi(i-1))$$
+
+::: sym
+$s_i$ | Signal number $i$ | الإشارة رقم $i$
+$E_i,\ E_b$ | Energy of the symbol, energy of the bit | طاقة الرمز، وطاقة الـ bit
+$T,\ T_b$ | Time of the symbol, time of the bit | زمن الرمز، وزمن الـ bit
+$\omega_0$ | Angular frequency of the carrier. The letter is omega | التردد الزاوي للحامل. الحرف اسمه أوميجا
+$\phi$ | Phase of the wave. The letter is phi | طور الموجة. الحرف اسمه فاي
+:::
+In FSK the frequency $\omega_i$ has $M$ different values. 8-QAM has 2 amplitudes and 4 phases. [[في FSK التردد $\omega_i$ له $M$ قيمة مختلفة. والـ 8-QAM له سعتين و 4 أطوار.]]
+
+**Inside a phone radio (transceiver):** three stages, **RF, IF, baseband**. [[**جوه راديو الموبايل (transceiver):** 3 مراحل: **RF** تردد راديوي، و **IF** تردد متوسط، و **baseband** نطاق أساسي.]]
+
+- **Receiver:** antenna → duplexer or switch → band-pass filter → low-noise amplifier (LNA) → mixer → IF filter → automatic gain control → demodulator and A/D → baseband. [[**المستقبِل بالترتيب:** هوائي، duplexer أو مفتاح، مرشح، مكبر قليل الضوضاء (LNA)، خلاط (mixer)، مرشح IF، تحكم تلقائي في الكسب، فك التضمين وتحويل لرقمي، baseband.]]
+- **Transmitter:** baseband → D/A → modulator → up-converter → power amplifier → band-pass filter → antenna. [[**المرسِل بالترتيب:** baseband، تحويل لتناظري، مضمّن، رفع التردد، مكبر قدرة، مرشح، هوائي.]]
+
+| Mode [[النوع]] | Good [[الميزة]] | Bad [[العيب]] |
+|---|---|---|
+| **Half duplex** [[نصف مزدوج]] | a switch loses less signal than a duplexer [[المفتاح بيضيع إشارة أقل]] | the receiver hears the strong signals of others [[المستقبِل بيسمع إشارات غيره القوية]] |
+| **Full duplex** [[مزدوج كامل]] | both talk together, both directions are separated [[الاتنين يتكلموا مع بعض والاتجاهين مفصولين]] | needs twice the bandwidth [[محتاج ضعف العرض]] |
+
+**Antenna words:** main lobe, minor lobes, half-power beamwidth (where the power falls 3 dB), first-null beamwidth. **EIRP** (effective isotropic radiated power) is the power an isotropic antenna would need to give the same signal. [[**كلمات الهوائي:** الفص الرئيسي (main lobe)، والفصوص الجانبية، وعرض شعاع نصف القدرة (القدرة تقل 3 dB)، وعرض أول صفر. و **EIRP** هي القدرة اللي الهوائي المثالي محتاجها عشان يدي نفس الإشارة.]]
+!end
 ::: q Try it: power units
-(a) 5 W in dBm and dBW (b) 46 dBm in W (c) A signal of 30 dBm loses 100 dB. Received power in dBm and in W?
+(a) 5 W in dBm and dBW (b) 46 dBm in W (c) A signal of 30 dBm loses 100 dB. Received power in dBm and in W? [[(أ) 5 W بالـ dBm والـ dBW. (ب) 46 dBm بالـ W. (ج) إشارة 30 dBm خسرت 100 dB، القدرة المستقبَلة كام؟]]
 !hint 1 mW is 0 dBm and 1 W is 30 dBm. Losses in dB are subtracted.
-!ar حول بين الوحدات. افتكر: 1 mW = 0 dBm و 1 W = 30 dBm.
+!ar افتكر: 1 mW = 0 dBm و 1 W = 30 dBm. والفقد بالـ dB بيتطرح.
 ---
-1. (a) $10\log\dfrac{5}{0.001}=\mathbf{37}$ dBm, and $10\log5=\mathbf7$ dBW. The difference is 30 ✓
-2. (b) $10^{46/10}=39811$ mW $=\mathbf{39.8}$ W
-3. (c) $30-100=\mathbf{-70}$ dBm $=10^{-7}$ mW $=\mathbf{10^{-10}}$ W
+1. (a) $10\log\dfrac{5}{0.001}=\mathbf{37}$ dBm, and $10\log5=\mathbf7$ dBW. The difference is 30 ✓ [[مرة على 1 mW ومرة على 1 W. والفرق 30.]]
+2. (b) $10^{46/10}=39811$ mW $=\mathbf{39.8}$ W [[ارجع من dBm لـ mW، وبعدين لـ W.]]
+3. (c) $30-100=\mathbf{-70}$ dBm $=10^{-7}$ mW $=\mathbf{10^{-10}}$ W [[اطرح الفقد، وبعدين حوّل.]]
 :::
 ::: mcq
-Q: 20 W in dBm is...
+Q: 20 W in dBm is... [[20 W بالـ dBm تساوي...]]
 - 13
 - 23
 * 43
 - 20
 > $10\log20000$.
-Q: A walkie-talkie is...
-- simplex
-* half duplex
-- full duplex
+Q: A walkie-talkie is... [[الـ walkie-talkie نوعه...]]
+- simplex [[اتجاه واحد]]
+* half duplex [[نصف مزدوج]]
+- full duplex [[مزدوج كامل]]
 - FDD
-> Two ways but one at a time.
-Q: 17 dB is a ratio of...
+> Two ways but one at a time. [[اتجاهين بس بالدور.]]
+Q: 17 dB is a ratio of... [[17 dB نسبة قد إيه؟]]
 - 17
 * 50
 - 34
 - 170
-> 10 + 7 dB is $10\times5$.
-Q: Which block adds extra bits on purpose?
-- source coder
-* channel coder
-- modulator
-- amplifier
-> The extra bits correct errors.
-Q: 16-QAM carries how many bits in one symbol?
+> 10 + 7 dB is $10\times5$. [[10 + 7 يعني $10\times5$.]]
+Q: Which block adds extra bits on purpose? [[أنهي مربع بيزود bits قاصد؟]]
+- source coder [[مشفر المصدر]]
+* channel coder [[مشفر القناة]]
+- modulator [[المضمّن]]
+- amplifier [[المكبر]]
+> The extra bits correct errors. [[الـ bits الزيادة بتصلح الأخطاء.]]
+Q: 16-QAM carries how many bits in one symbol? [[الـ 16-QAM بيشيل كام bit في الرمز؟]]
 - 2
 - 3
 * 4
@@ -96,198 +165,303 @@ Q: 16-QAM carries how many bits in one symbol?
 :::
 
 ## Cells
-!ar بدل برج واحد قوي لكل المدينة، نحط أبراج كتير ضعيفة. كل برج يغطي **خلية**، ونقدر نكرر نفس الترددات في خلايا بعيدة.
-!ar **الخلية الأصغر:** سعة أكبر و handoff أكتر وتداخل أكتر، بس power أقل.
-!ar **ليه سداسي؟** بيغطي المساحة من غير فراغات ولا تداخل، وبأقل عدد خلايا، والمسافة لكل الجيران متساوية.
-!ar **4 قنوات في الهوا:** FVC و RVC للصوت، و FCC و RCC للتحكم. Forward يعني من البرج للموبايل.
-One powerful transmitter serves few users. Many low-power transmitters, each covering a **cell**, let the same frequencies be used again and again.
+!ar **الخلايا (cells)**
+### 1. The problem and the idea [[المشكلة والفكرة]]
+The frequencies are limited. With one strong tower for a whole city, each channel can be used by **one** person in the city. The first car phones worked like that: few users and a long waiting list. [[الترددات محدودة. مع برج واحد قوي للمدينة كلها، كل قناة يستخدمها شخص **واحد** في المدينة. تليفونات العربيات الأولى كانت كده: مستخدمين قليلين وقايمة انتظار طويلة.]]
 
-| Cell | Diameter | Where |
-|---|---|---|
-| Macro | up to 20 km | remote areas |
-| Micro | 400 m to 2 km | shopping centres, airports |
-| Pico | 4 to 200 m | inside buildings |
-| Femto | up to 40 m | inside rooms |
+**The idea:** use many weak towers. Each one covers a small area, the **cell**. Its signal dies after a few kilometres, so the same frequency can be used again in another cell further away. This is **frequency reuse**. [[**الفكرة:** أبراج كتير ضعيفة. كل برج يغطي مساحة صغيرة اسمها **خلية (cell)**. إشارته بتموت بعد كام كيلو، فنقدر نستخدم نفس التردد تاني في خلية بعيدة. ده اسمه **إعادة استخدام التردد (frequency reuse)**.]]
 
-::: rule Smaller cells give
-**More** capacity, handoffs, complexity and interference. **Less** transmit power in the mobile and the base station.
-:::
-**Why a hexagon?** Circles leave gaps or overlap. Triangles and squares do not have equal distance to all neighbours. The hexagon covers the area with no gaps, no overlap and the fewest cells.
-
-- **Center-excited**: base station in the middle, omnidirectional antenna. **Edge-excited**: on three of the six corners, sectored antennas.
-- **Four channels** of the air interface: FVC and RVC (forward and reverse voice), FCC and RCC (forward and reverse control). Forward = downlink.
+So there are more users **without more bandwidth**. [[يبقى مستخدمين أكتر **من غير عرض نطاق زيادة**.]]
 
 ::: easy Think of street lamps
-One stadium lamp lights the city but nobody can use a second colour near it. Many small street lamps each light one street, so the same colour can be used again a few streets away. The lamp is the base station, the colour is the frequency.
-!ar تخيل كشاف استاد واحد بدل عواميد نور كتير. العواميد الصغيرة كل واحد ينور شارعه، فنقدر نستخدم نفس اللون تاني بعد كام شارع. اللون هو التردد والعمود هو البرج.
+One stadium lamp lights the city but nobody can use a second colour near it. Many small street lamps each light one street, so the same colour can be used again a few streets away. The lamp is the base station, the colour is the frequency. [[كشاف استاد واحد بينور المدينة، بس محدش يقدر يستخدم لون تاني جنبه. عواميد صغيرة كتير كل واحد ينور شارعه، فنفس اللون يتستخدم تاني بعد كام شارع. العمود هو البرج، واللون هو التردد.]]
 :::
+### 2. What is in a cell [[إيه اللي جوه الخلية]]
+::: sym
+BS | Base station: the tower, with a transmitter, a receiver and a control unit | المحطة الأساسية: البرج، فيه مرسِل ومستقبِل ووحدة تحكم
+MS | Mobile station: the phone | المحطة المتنقلة: الموبايل
+MTSO | Mobile telephone switching office: connects all the base stations | مكتب تحويل المحمول: بيوصل كل الأبراج ببعض
+CAI | Common air interface: the standard between tower and phone | وصلة الهوا المشتركة: القاعدة بين البرج والموبايل
+FVC | Forward voice channel: voice, tower to phone | قناة الصوت الأمامية: صوت من البرج للموبايل
+RVC | Reverse voice channel: voice, phone to tower | قناة الصوت العكسية: صوت من الموبايل للبرج
+FCC | Forward control channel: control, tower to phone | قناة التحكم الأمامية: تحكم من البرج للموبايل
+RCC | Reverse control channel: control, phone to tower | قناة التحكم العكسية: تحكم من الموبايل للبرج
+:::
+**Forward** = downlink, from the tower to the phone. **Reverse** = uplink, from the phone to the tower. [[**Forward** يعني نازل، من البرج للموبايل. و **Reverse** يعني صاعد، من الموبايل للبرج.]]
+
+Two phones never talk directly. Everything goes through the base station. [[موبايلين عمرهم ما بيكلموا بعض على طول. كل حاجة بتعدي على البرج.]]
+### 3. Four sizes of cells [[أربع أحجام]]
+| Cell [[الخلية]] | Diameter [[القطر]] | Where [[فين]] |
+|---|---|---|
+| **Macro** [[كبيرة]] | up to 20 km [[لحد 20 km]] | remote areas [[المناطق البعيدة]] |
+| **Micro** [[صغيرة]] | 400 m to 2 km [[من 400 m لـ 2 km]] | shopping centres, airports [[المولات والمطارات]] |
+| **Pico** [[أصغر]] | 4 to 200 m [[من 4 لـ 200 m]] | inside buildings [[جوه المباني]] |
+| **Femto** [[الأصغر]] | up to 40 m [[لحد 40 m]] | inside rooms [[جوه الأوض]] |
+
+::: rule Smaller cells give
+**More** capacity, handoffs, complexity and interference. **Less** transmit power in the phone and the tower. [[**أكتر:** السعة، والـ handoff، والتعقيد، والتداخل. **أقل:** قدرة الإرسال في الموبايل والبرج.]]
+:::
+1. More cells fit in the city, so each frequency is used more often: more **capacity**. [[خلايا أكتر في المدينة، فكل تردد بيتكرر أكتر: **سعة** أكتر.]]
+2. The phone crosses borders more often: more **handoffs**. [[الموبايل بيعدي حدود أكتر: **handoff** أكتر.]]
+3. Cells with the same frequency are nearer: more **interference**. [[الخلايا اللي بنفس التردد أقرب: **تداخل** أكتر.]]
+4. The tower is near: **less power**, and the battery lives longer. [[البرج قريب: **قدرة أقل**، والبطارية تعيش أكتر.]]
+### 4. Why a hexagon [[ليه شكل سداسي]]
+For planning we need a shape that fills the map with no gaps and no overlap. [[للتخطيط محتاجين شكل يملا الخريطة من غير فراغات ومن غير تداخل.]]
+
+| Shape [[الشكل]] | Neighbours [[الجيران]] | Problem [[المشكلة]] |
+|---|---|---|
+| **Circle** [[دايرة]] | equal distances [[مسافات متساوية]] | gaps (dead zones) or overlap [[فراغات (مناطق ميتة) أو تداخل]] |
+| **Square** [[مربع]] | 4 at $d$ and 4 at $1.41d$ [[4 على مسافة $d$ و 4 على $1.41d$]] | distances are not equal [[المسافات مش متساوية]] |
+| **Hexagon** [[سداسي]] | **6 at the same $d$** [[**6 على نفس المسافة $d$**]] | none [[مفيش]] |
+
+For the same radius the hexagon is also the nearest to a circle, so we need the **fewest cells**. [[ولنفس نصف القطر السداسي أقرب شكل للدايرة، فبنحتاج **أقل عدد خلايا**.]]
+
+**Real cells are not hexagons.** The real shape is the **footprint**. It depends on the ground, the buildings and the place of the antenna. [[**الخلايا الحقيقية مش سداسية.** الشكل الحقيقي اسمه **footprint (البصمة)**. بيعتمد على الأرض والمباني ومكان الهوائي.]]
+### 5. Where is the tower [[البرج فين]]
+- **Center-excited:** in the middle, with an **omnidirectional** antenna (it sends in all directions). [[**في المركز (center-excited):** في النص، بهوائي **omnidirectional** (بيبعت في كل الاتجاهات).]]
+- **Edge-excited:** on three of the six corners, with **sectored** antennas that look into the cell. [[**على الحافة (edge-excited):** على 3 من الـ 6 أركان، بهوائيات **قطاعية (sectored)** بتبص جوه الخلية.]]
+!end
 ::: mcq
-Q: Making the cells smaller gives...
-- fewer handoffs
-* more capacity and more handoffs
-- more power in the mobile
-- less interference
-> The mobile crosses borders more often.
-Q: Which cell is for one room?
+Q: Making the cells smaller gives... [[لما نصغر الخلايا...]]
+- fewer handoffs [[الـ handoff يقل]]
+* more capacity and more handoffs [[السعة والـ handoff يزيدوا]]
+- more power in the mobile [[قدرة الموبايل تزيد]]
+- less interference [[التداخل يقل]]
+> The mobile crosses borders more often. [[الموبايل بيعدي حدود أكتر.]]
+Q: Which cell is for one room? [[أنهي خلية لأوضة واحدة؟]]
 - macro
 - micro
 - pico
 * femto
-> Up to 40 m.
-Q: Edge-excited cells use...
-- omnidirectional antennas
-* sectored antennas
-- satellite dishes
-- no antennas
-> The base stations stand on three corners and look into the cell.
+> Up to 40 m. [[لحد 40 m.]]
+Q: Edge-excited cells use... [[الخلايا edge-excited بتستخدم...]]
+- omnidirectional antennas [[هوائيات بتبعت في كل الاتجاهات]]
+* sectored antennas [[هوائيات قطاعية]]
+- satellite dishes [[أطباق أقمار صناعية]]
+- no antennas [[من غير هوائيات]]
+> The base stations stand on three corners and look into the cell. [[الأبراج على 3 أركان وبتبص جوه الخلية.]]
 :::
 
 ## Clusters and frequency reuse
-!ar **الـ cluster:** مجموعة $N$ خلية بتقسم كل القنوات $S$ عليها مرة واحدة. بعدها نكرر الـ cluster.
-!ar **الحل دايما بالترتيب ده:** مساحة الخلية ← مساحة الـ cluster ← عدد الـ clusters ← السعة.
-!ar $N$ لازم تتكتب على شكل $i^2+ij+j^2$. وعشان تلاقي الخلية اللي عليها نفس التردد: امشي $i$ خلايا، لف 60 درجة عكس عقارب الساعة، وامشي $j$.
-!ar **خد بالك:** عدد الـ clusters بيتقرب **لفوق**، والقنوات في الخلية **لتحت**.
-!app cells
+!ar **المجموعات وإعادة استخدام التردد (هنا مسائل سؤال 1)**
+### 1. The idea [[الفكرة]]
+1. Take all the channels that the operator owns. [[خد كل القنوات اللي الشركة عندها.]]
+2. Share them between $N$ neighbour cells, so that no two of them have the same channels. These $N$ cells are one **cluster**. [[قسمهم على $N$ خلية جنب بعض، ومفيش اتنين معاهم نفس القنوات. الـ $N$ خلية دول اسمهم **مجموعة (cluster)**.]]
+3. Copy the cluster over the whole city. [[كرر المجموعة على المدينة كلها.]]
+
 !fig cluster | A cluster of N = 7 repeated. Cells with the same letter use the same channels.
+!ar مجموعة N = 7 متكررة. الخلايا اللي بنفس الحرف بتستخدم نفس القنوات.
+
+Cells with the same letter are **co-channel cells**. [[الخلايا اللي بنفس الحرف اسمها **خلايا نفس القناة (co-channel cells)**.]]
+### 2. Symbols of this part [[رموز الجزء ده]]
+::: sym
+$R$ | Cell radius: from the centre to a corner | نصف قطر الخلية: من المركز للركن | km
+$d$ | Distance between the centres of two neighbour cells | المسافة بين مركزين خليتين جنب بعض | km
+$D$ | Reuse distance: between the centres of two co-channel cells | مسافة إعادة الاستخدام: بين مركزين خليتين بنفس القنوات | km
+$N$ | Cluster size: how many cells are in one cluster | حجم المجموعة: عدد الخلايا في المجموعة | cells
+$i,\ j$ | Whole numbers: steps from a cell to its co-channel cell | أرقام صحيحة: خطوات من الخلية للخلية اللي بنفس القنوات | cells
+$Q$ | Co-channel reuse ratio, $D/R$ | نسبة إعادة استخدام القناة | none
+$1/N$ | Reuse factor: the share of the channels that one cell gets | معامل إعادة الاستخدام: نصيب الخلية من القنوات | none
+$A_{cell}$ | Area of one cell | مساحة الخلية | km²
+$A_{total}$ | Area of the whole city | مساحة المدينة كلها | km²
+$S$ | All the channels of the operator | كل قنوات الشركة | channels
+$K$ | Channels of one cell | قنوات الخلية الواحدة | channels
+$M$ | Number of clusters in the city | عدد المجموعات في المدينة | clusters
+$C$ | Capacity: all channels in the whole city, with the repeats | السعة: كل القنوات في المدينة كلها بالتكرار | channels
+:::
+### 3. The geometry [[الهندسة]]
 ::: rule Geometry (know all of these)
 $$A_{cell}=\frac{3\sqrt3}2R^2=2.6R^2\qquad d=\sqrt3R\qquad N=i^2+ij+j^2$$
-$$D=\sqrt{3N}\,R\qquad Q=\frac DR=\sqrt{3N}\qquad\text{reuse factor}=\frac1N$$
-Valid N: **1, 3, 4, 7, 9, 12, 13, 16, 19, 21, 25, 27, 28**
+$$D=\sqrt{3N}\,R\qquad Q=\frac DR=\sqrt{3N}$$
+Valid $N$: **1, 3, 4, 7, 9, 12, 13, 16, 19, 21, 25, 27, 28** [[القيم المسموحة لـ $N$.]]
 :::
-**To find a co-channel cell**: move $i$ cells along a chain of hexagons, turn 60° counter-clockwise, move $j$ cells.
+**Where they come from** [[**القوانين دي جاية منين**]]
+
+1. Area: a hexagon is six triangles, so $6\times\tfrac12R^2\sin60°=2.6R^2$. [[المساحة: السداسي 6 مثلثات.]]
+2. Valid $N$: clusters must fit together without gaps. That works only for $N=i^2+ij+j^2$. [[قيم $N$: المجموعات لازم تركب في بعض من غير فراغات. ده بيحصل بس مع $N=i^2+ij+j^2$.]]
+3. Reuse distance, by the cosine rule with 120°: $D^2=d^2(i^2+ij+j^2)=3R^2N$, so $D=\sqrt{3N}R$. [[مسافة إعادة الاستخدام: من قاعدة جيب التمام بزاوية 120°.]]
+
+| $i,j$ | 1,0 | 1,1 | 2,0 | 2,1 | 3,0 | 2,2 | 3,2 |
+|---|---|---|---|---|---|---|---|
+| $N$ | 1 | 3 | 4 | 7 | 9 | 12 | 19 |
+| $Q$ | 1.73 | 3 | 3.46 | 4.58 | 5.2 | 6 | 7.55 |
+### 4. Find the co-channel cell [[لاقي الخلية اللي بنفس القنوات]]
+1. Start in your cell. Walk $i$ cells straight. [[ابدأ من خليتك. امشي $i$ خلايا على خط مستقيم.]]
+2. Turn **60° counter-clockwise**. [[لف **60° عكس عقارب الساعة**.]]
+3. Walk $j$ cells. You are in the nearest co-channel cell. [[امشي $j$ خلايا. انت دلوقتي في أقرب خلية بنفس القنوات.]]
+
+There are six of them around you, all at the distance $D$. [[فيه 6 منهم حواليك، كلهم على مسافة $D$.]]
+
+**To draw a cluster of 7 in the exam:** draw a flower, 1 cell in the middle and 6 around it, with the letters A to G. Copy the same flower beside it without gaps. Mark two cells with the same letter and the distance $D$ between them. [[**عشان ترسم مجموعة 7 في الامتحان:** ارسم وردة، خلية في النص و 6 حواليها، بالحروف من A لـ G. كرر نفس الوردة جنبها من غير فراغات. وحدد خليتين بنفس الحرف والمسافة $D$ بينهم.]]
+### 5. The capacity [[السعة]]
 ::: rule Capacity
-$$K=\frac SN\text{ channels per cell}\qquad M=\frac{A_{total}}{N A_{cell}}\text{ clusters}\qquad C=MS=MKN$$
-All the channels $S$ are used once in **every cluster**.
+$$K=\frac SN\qquad M=\frac{A_{total}}{N A_{cell}}\qquad C=MS=MKN$$
+Round $M$ **up** and the channels per cell **down**. [[قرب عدد المجموعات **لفوق**، والقنوات في الخلية **لتحت**.]]
 :::
-| Small N | Large N |
+**Always solve in this order** [[**حل دايما بالترتيب ده**]]
+
+1. Area of a cell: $2.6R^2$. [[مساحة الخلية.]]
+2. Area of a cluster: $N\times A_{cell}$. [[مساحة المجموعة.]]
+3. Number of clusters: $M$. [[عدد المجموعات.]]
+4. Capacity: $C=MS$. [[السعة.]]
+
+::: easy What the formulas say
+$S$ is the box of all channels. A cluster opens the box **once** and shares it between its $N$ cells. If the city holds $M$ clusters, the box is used $M$ times. That is all of $C=MS$. [[$S$ هو صندوق كل القنوات. المجموعة بتفتح الصندوق **مرة** وتقسمه على $N$ خلية. لو المدينة فيها $M$ مجموعة، يبقى استخدمنا الصندوق $M$ مرة. وده كل معنى $C=MS$.]]
+:::
+### 6. Small N or large N [[N صغيرة ولا كبيرة]]
+| Small N [[N صغيرة]] | Large N [[N كبيرة]] |
 |---|---|
-| more clusters, **more capacity** | fewer clusters, less capacity |
-| small Q, **more interference** | large Q, **better quality** |
+| more clusters, **more capacity** [[مجموعات أكتر و**سعة أكتر**]] | fewer clusters, less capacity [[مجموعات أقل وسعة أقل]] |
+| small Q, **more interference** [[Q صغيرة و**تداخل أكتر**]] | large Q, **better quality** [[Q كبيرة و**جودة أحسن**]] |
 
+The engineer takes the **smallest N that is still clean enough**. Chapter 1b shows how to calculate "clean enough". [[المهندس بياخد **أصغر N لسه نضيفة كفاية**. و Chapter 1b بيوريك تحسب "نضيفة كفاية" إزاي.]]
+
+N = 1 was not possible in 2G because of the interference. 3G solves it with codes. GSM normally uses 7. [[N = 1 مكانتش تنفع في 2G بسبب التداخل. والـ 3G حلها بالأكواد. والـ GSM عادة بيستخدم 7.]]
+### 7. Solved examples [[أمثلة محلولة]]
 ::: ex Which cluster sizes are possible? {Chapter 1, example 1}
-3, 8, 15, 21, 23, 30, 47
+Which of these can be a cluster size: 3, 8, 15, 21, 23, 30, 47? [[أنهي رقم من دول ينفع يبقى حجم مجموعة؟]]
 ---
-A cluster size must be $N=i^2+ij+j^2$ with whole numbers.
-
-1. Write the possible values: $(1,0)=1$, $(1,1)=3$, $(2,0)=4$, $(2,1)=7$, $(3,0)=9$, $(2,2)=12$, $(3,1)=13$, $(4,0)=16$, $(3,2)=19$, $(4,1)=21$, $(5,0)=25$, $(3,3)=27$, $(4,2)=28$, $(5,1)=31$ ...
-2. Look for the numbers of the question in this list.
-3. Only $\mathbf3$ ($i=1,j=1$) and $\mathbf{21}$ ($i=4,j=1$) are there. 8, 15, 23, 30 and 47 are not possible.
+1. The size must be $N=i^2+ij+j^2$ with whole numbers. [[لازم $N=i^2+ij+j^2$ بأرقام صحيحة.]]
+2. Write the possible values: $(1,0)=1$, $(1,1)=3$, $(2,0)=4$, $(2,1)=7$, $(3,0)=9$, $(2,2)=12$, $(3,1)=13$, $(4,0)=16$, $(3,2)=19$, $(4,1)=21$, $(5,0)=25$, $(3,3)=27$, $(4,2)=28$, $(5,1)=31$, $(6,0)=36$, $(4,3)=37$, $(5,2)=39$, $(6,1)=43$, $(4,4)=48$. Stop here, because 48 is past 47. [[اكتب القيم الممكنة بالترتيب، واقف لما تعدي 47.]]
+3. Look for the numbers of the question in this list. [[دور على أرقام السؤال في القايمة.]]
+4. Only $\mathbf3$ ($i=1,j=1$) and $\mathbf{21}$ ($i=4,j=1$) are there. The others are not possible. [[بس 3 و 21 موجودين. الباقي مينفعش.]]
 :::
 ::: ex Number of cells, reuse distance {Chapter 1, examples 2 and 3}
-(a) 1000 km², R = 2 km: how many cells? (b) N = 19, R = 2 km: D, and is there another shape?
+(a) 1000 km², R = 2 km: how many cells? (b) N = 19, R = 2 km: find D. Is there another shape? [[(أ) كام خلية؟ (ب) هات D. وهل فيه شكل تاني؟]]
 ---
-1. (a) Cell: $A_{cell}=2.6R^2=2.6(4)=\mathbf{10.4}$ km²
-2. Cells: $\dfrac{1000}{10.4}=\mathbf{96}$. The slide writes 96. To cover everything you need 97.
-3. (b) $D=\sqrt{3N}R=\sqrt{57}(2)=7.55(2)=\mathbf{15.1}$ km
-4. Another shape: yes. Use $i=2,j=3$ instead of $i=3,j=2$, or turn clockwise. N is the same.
+1. (a) Cell: $A_{cell}=2.6R^2=2.6(4)=\mathbf{10.4}$ km² [[مساحة الخلية.]]
+2. Cells: $\dfrac{1000}{10.4}=\mathbf{96}$. The slide writes 96. To cover everything you need 97. [[عدد الخلايا. السلايد كاتب 96، وعشان تغطي المدينة كلها محتاج 97.]]
+3. (b) $D=\sqrt{3N}R=\sqrt{57}(2)=\mathbf{15.1}$ km [[مسافة إعادة الاستخدام.]]
+4. Another shape: yes. Use $i=2,j=3$ instead of $i=3,j=2$, or turn clockwise. N is the same. [[أيوه فيه شكل تاني: اعكس $i$ و $j$، أو لف مع عقارب الساعة. و N زي ما هي.]]
 :::
 ::: ex System capacity {Chapter 1, example 4}
-1001 channels, N = 7, area 2100 km², cell 6 km².
+1001 channels, N = 7, area 2100 km², cell 6 km². Find K, M and the capacity. [[هات قنوات الخلية، وعدد المجموعات، والسعة.]]
 ---
-1. Channels of a cell: $K=\dfrac SN=\dfrac{1001}7=\mathbf{143}$
-2. Cluster: $7(6)=42$ km²
-3. Clusters: $M=\dfrac{2100}{42}=\mathbf{50}$
-4. Capacity: $C=MS=50(1001)=\mathbf{50\,050}$ channels
+1. Channels of a cell: $K=\dfrac SN=\dfrac{1001}7=\mathbf{143}$ [[قنوات الخلية.]]
+2. Cluster: $7(6)=42$ km² [[مساحة المجموعة.]]
+3. Clusters: $M=\dfrac{2100}{42}=\mathbf{50}$ [[عدد المجموعات.]]
+4. Capacity: $C=MS=50(1001)=\mathbf{50\,050}$ channels [[السعة.]]
 :::
 ::: ex With control channels and time slots {Chapter 1, examples 5 and 6}
-(a) 30 MHz, N = 12, simplex channel 25 kHz, 10 control channels per cell, R = 5 km, 8 users per channel. (b) 12.5 MHz, duplex 30 kHz, 20 control channels in the system, N = 9, cell 8 km², area 3600 km².
+(a) 30 MHz, N = 12, simplex channel 25 kHz, 10 control channels per cell, R = 5 km, 8 users per channel. Find D and the calls in a cell. (b) 12.5 MHz, duplex 30 kHz, 20 control channels in the system, N = 9, cell 8 km², area 3600 km². Find R, D, the cells and the calls in a cell. [[(أ) هات D والمكالمات في الخلية. (ب) هات R و D وعدد الخلايا والمكالمات في الخلية.]]
 ---
 **(a)**
 
-1. $D=\sqrt{3(12)}R=6(5)=\mathbf{30}$ km
-2. Duplex channel: $2(25)=50$ kHz, $S=\dfrac{30\,000}{50}=600$ channels
-3. Per cell: $\dfrac{600}{12}=50$
-4. 10 of them are control channels **in each cell**: $50-10=\mathbf{40}$ for traffic
-5. Calls at one time: $40(8)=\mathbf{320}$
+1. $D=\sqrt{3(12)}R=6(5)=\mathbf{30}$ km [[مسافة إعادة الاستخدام.]]
+2. Duplex channel: $2(25)=50$ kHz, $S=\dfrac{30\,000}{50}=600$ channels [[القناة المزدوجة ضعف الـ simplex. وبعدين كل القنوات.]]
+3. Per cell: $\dfrac{600}{12}=50$ [[نصيب الخلية.]]
+4. 10 of them are control channels **in each cell**: $50-10=\mathbf{40}$ for traffic [[منهم 10 تحكم **في كل خلية**، يبقى 40 للكلام.]]
+5. Calls at one time: $40(8)=\mathbf{320}$ [[كل قناة فيها 8 مستخدمين.]]
 
 **(b)**
 
-1. $S=\dfrac{12\,500}{30}=416$ duplex channels
-2. 20 control channels **in the system**: $416-20=396$, per cell $\dfrac{396}9=\mathbf{44}$
-3. Radius from the area: $R=\sqrt{\dfrac8{2.6}}=1.75$ km
-4. $D=\sqrt{27}(1.75)=\mathbf{9.1}$ km (the slide writes 9)
-5. Cells: $\dfrac{3600}8=\mathbf{450}$
-6. Calls in a cell: $44(8)=\mathbf{352}$
+1. $S=\dfrac{12\,500}{30}=416$ duplex channels [[كل القنوات، وقرب لتحت.]]
+2. 20 control channels **in the system**: $416-20=396$, per cell $\dfrac{396}9=\mathbf{44}$ [[اطرح الـ 20 تحكم **من النظام كله** الأول، وبعدين اقسم.]]
+3. Radius from the area: $R=\sqrt{\dfrac8{2.6}}=1.75$ km [[نصف القطر من المساحة.]]
+4. $D=\sqrt{27}(1.75)=\mathbf{9.1}$ km (the slide writes 9) [[مسافة إعادة الاستخدام. السلايد كاتب 9.]]
+5. Cells: $\dfrac{3600}8=\mathbf{450}$ [[عدد الخلايا.]]
+6. Calls in a cell: $44(8)=\mathbf{352}$ [[المكالمات في الخلية.]]
 :::
-::: watch Simplex or duplex?
-"Simplex channel 25 kHz" for a two-way call needs **2 × 25 kHz**. If the band is given for the uplink only, use one direction.
+::: watch Two traps
+- **Simplex or duplex?** "Simplex channel 25 kHz" for a two-way call needs **2 × 25 kHz**. If the band is given for the uplink only, use one direction. [[**simplex ولا duplex؟** قناة simplex بـ 25 kHz لمكالمة اتجاهين محتاجة **2 × 25 kHz**. لو النطاق معطى للصاعد بس، استخدم اتجاه واحد.]]
+- **Control channels per cell or in the system?** Per cell: subtract after you divide by N. In the system: subtract before. [[**قنوات التحكم في الخلية ولا في النظام؟** في الخلية: اطرح بعد القسمة على N. في النظام: اطرح قبلها.]]
 :::
-
-::: easy What the formulas say
-$S$ is the box of all channels. A cluster opens the box **once** and shares it between its $N$ cells. If the city holds $M$ clusters, the box is used $M$ times. That is all of $C=MS$.
-Smaller $N$ means a smaller cluster, so more clusters fit in the city and the box is used more often. The price: cells with the same channels are nearer, so there is more interference.
-!ar $S$ هو صندوق كل القنوات. الـ cluster بيفتح الصندوق مرة ويقسمه على $N$ خلية. لو المدينة فيها $M$ cluster يبقى استخدمنا الصندوق $M$ مرة، وده معنى $C=MS$.
-!ar $N$ أصغر يعني clusters أكتر وسعة أكبر، بس الخلايا اللي بنفس التردد أقرب من بعض، فالتداخل أكتر.
-:::
+!end
+!app cells
 !app hunt
 ::: q Try it: geometry of a cluster
-$i=3$, $j=1$, $R=1.5$ km. Find N, the cell area, the cluster area, Q and D.
+$i=3$, $j=1$, $R=1.5$ km. Find N, the cell area, the cluster area, Q and D. [[هات N ومساحة الخلية ومساحة المجموعة و Q و D.]]
 !hint Put the numbers into the formulas in order: N, cell, cluster, Q, D.
-!ar عوض في القوانين بالترتيب.
+!ar عوض في القوانين بالترتيب: N، خلية، مجموعة، Q، D.
 ---
-1. $N=9+3+1=\mathbf{13}$
-2. $A_{cell}=2.6(1.5)^2=\mathbf{5.85}$ km²
-3. Cluster: $13(5.85)=\mathbf{76.05}$ km²
-4. $Q=\sqrt{3(13)}=\mathbf{6.24}$
-5. $D=QR=6.24(1.5)=\mathbf{9.37}$ km
+1. $N=9+3+1=\mathbf{13}$ [[حجم المجموعة من $i^2+ij+j^2$.]]
+2. $A_{cell}=2.6(1.5)^2=\mathbf{5.85}$ km² [[مساحة الخلية.]]
+3. Cluster: $13(5.85)=\mathbf{76.05}$ km² [[مساحة المجموعة.]]
+4. $Q=\sqrt{3(13)}=\mathbf{6.24}$ [[نسبة إعادة الاستخدام.]]
+5. $D=QR=6.24(1.5)=\mathbf{9.37}$ km [[مسافة إعادة الاستخدام.]]
 :::
 !do reuse
 !do city
 ::: mcq
-Q: N = 4, R = 3 km. D is...
+Q: N = 4, R = 3 km. D is... [[N = 4 و R = 3 km. الـ D تساوي...]]
 - 6 km
 * 10.4 km
 - 12 km
 - 36 km
 > $3\sqrt{12}=10.39$.
-Q: Which value can be a cluster size?
+Q: Which value can be a cluster size? [[أنهي قيمة تنفع حجم مجموعة؟]]
 - 5
 - 8
 - 14
 * 12
-> $i=j=2$ gives 12.
-Q: Reducing N with the same cell size gives...
-* more capacity and more interference
-- more capacity and less interference
-- less capacity and less interference
-- no change
-> More clusters, but the co-channel cells are nearer.
+> $i=j=2$ gives 12. [[$i=j=2$ بتدي 12.]]
+Q: Reducing N with the same cell size gives... [[لو قللنا N وحجم الخلية زي ما هو...]]
+* more capacity and more interference [[سعة أكتر وتداخل أكتر]]
+- more capacity and less interference [[سعة أكتر وتداخل أقل]]
+- less capacity and less interference [[سعة أقل وتداخل أقل]]
+- no change [[مفيش تغيير]]
+> More clusters, but the co-channel cells are nearer. [[مجموعات أكتر، بس خلايا نفس القناة أقرب.]]
 :::
 
 ## Channel assignment
-!ar مين ياخد أنهي قناة؟
-!ar **Fixed:** كل خلية ليها قنواتها. بسيطة، بس لو خلصت المكالمة تترفض، أو نستلف من الجيران.
-!ar **Dynamic:** الـ MSC يوزع لكل مكالمة لوحدها. رفض أقل، بس شغل كتير على الـ MSC.
-!ar **Hybrid:** الاتنين مع بعض.
-| Strategy | How | Good | Bad |
-|---|---|---|---|
-| **Fixed (FCA)** | each cell owns its channels. May **borrow** from a neighbour under MSC control | simple, little processing | call blocked when all are busy |
-| **Dynamic (DCA)** | the MSC gives a channel for each call using real-time data (occupancy, traffic, RSSI) | better use, less blocking | heavy load on the MSC |
-| **Hybrid (HCA)** | fixed set first, then the dynamic set | works well in heavy traffic | more complex |
+!ar **توزيع القنوات (channel assignment): مين ياخد أنهي قناة**
+### 1. The question [[السؤال]]
+Each cell has a set of channels. Who decides which call gets which channel? The purpose is always more capacity and less interference. [[كل خلية ليها قنوات. مين بيقرر أنهي مكالمة تاخد أنهي قناة؟ والهدف دايما سعة أكتر وتداخل أقل.]]
+
+::: sym
+FCA | Fixed channel assignment | توزيع ثابت للقنوات
+DCA | Dynamic channel assignment | توزيع ديناميكي للقنوات
+HCA | Hybrid channel assignment | توزيع مختلط (هجين) للقنوات
+MSC | Mobile switching centre: the exchange that controls the cells | مركز تحويل المحمول: السنترال اللي بيتحكم في الخلايا
+RSSI | Received signal strength indicator: how strong the signal is | مؤشر قوة الإشارة المستقبَلة
+:::
+### 2. Fixed assignment [[التوزيع الثابت]]
+Each cell owns its channels for ever. [[كل خلية ليها قنواتها على طول.]]
+
+1. A user calls. Is there a free channel in the cell? [[مستخدم اتصل. فيه قناة فاضية في الخلية؟]]
+2. **Yes:** serve the call. [[**أيوه:** المكالمة تشتغل.]]
+3. **No:** try to **borrow** a channel from a neighbour. The MSC allows it only if it does not disturb other calls. [[**لأ:** حاول **تستلف** قناة من الجيران. الـ MSC يوافق بس لو مش هتشوش على مكالمات تانية.]]
+4. Not possible: the call is **blocked**, even when other cells are empty. [[مفيش سلف: المكالمة **تترفض**، حتى لو خلايا تانية فاضية.]]
+### 3. Dynamic assignment [[التوزيع الديناميكي]]
+No cell owns anything. For each call the cell asks the MSC, and the MSC chooses a channel. So channels go where the people are, for example a stadium on match day. [[مفيش خلية ليها حاجة. مع كل مكالمة الخلية تسأل الـ MSC وهو يختار قناة. فالقنوات تروح مكان الناس، زي الاستاد يوم الماتش.]]
+
+**What the MSC must know all the time:** channel occupancy, traffic distribution, and the signal strength (RSSI). [[**اللي الـ MSC لازم يعرفه طول الوقت:** القنوات المشغولة، وتوزيع الزحمة، وقوة الإشارة (RSSI).]]
+
+**What it looks at:** how likely is a blocked call later, and is the same frequency used inside the minimum reuse distance? [[**بيبص على إيه:** احتمال رفض مكالمة بعد كده، وهل نفس التردد مستخدم جوه أقل مسافة إعادة استخدام؟]]
+### 4. Hybrid assignment [[التوزيع المختلط]]
+Most channels are fixed and the rest are shared. The fixed set is used first. [[معظم القنوات ثابتة والباقي مشترك. والثابت بيتستخدم الأول.]]
+### 5. Compare the three [[قارن بين التلاتة]]
+| Strategy [[الطريقة]] | Good [[الميزة]] | Bad [[العيب]] |
+|---|---|---|
+| **Fixed (FCA)** [[ثابت]] | simple, little processing [[بسيط وحسابات قليلة]] | call blocked when all are busy [[المكالمة تترفض لو الكل مشغول]] |
+| **Dynamic (DCA)** [[ديناميكي]] | better use, less blocking [[استخدام أحسن ورفض أقل]] | heavy load on the MSC [[حمل كبير على الـ MSC]] |
+| **Hybrid (HCA)** [[مختلط]] | works well in heavy traffic [[كويس في الزحمة]] | more complex [[أعقد]] |
+
+**If the exam asks to compare,** use three lines: who owns the channels, blocking, and load on the MSC. [[**لو الامتحان طلب مقارنة** اكتب 3 سطور: مين صاحب القنوات، والرفض، والحمل على الـ MSC.]]
 
 ::: easy Parking places
-Fixed: every flat has its own parking place, even when the owner is away. Dynamic: a guard gives a free place to every car that comes. Hybrid: some places are owned, the rest are given by the guard.
-!ar الـ Fixed زي جراج كل شقة ليها مكان محجوز حتى لو صاحبها مسافر. الـ Dynamic زي سايس بيوزع الأماكن الفاضية على اللي ييجي. الـ Hybrid شوية محجوز وشوية مع السايس.
+Fixed: every flat has its own parking place, even when the owner is away. Dynamic: a guard gives a free place to every car that comes. Hybrid: some places are owned, the rest are given by the guard. [[الثابت: كل شقة ليها مكان محجوز حتى لو صاحبها مسافر. الديناميكي: سايس بيدي مكان فاضي لكل عربية تيجي. المختلط: شوية محجوز والباقي مع السايس.]]
 :::
+!end
 ::: mcq
-Q: Borrowing a channel from the next cell belongs to...
-* fixed assignment
-- dynamic assignment
-- power control
-- cell splitting
-> The MSC controls the loan.
-Q: The main cost of dynamic assignment is...
-- more blocked calls
-* more work for the MSC
-- larger cells
-- a lower frequency
-> It collects occupancy, traffic and RSSI all the time.
-Q: Hybrid assignment uses first...
-* the fixed set
-- the dynamic set
-- the control channels
-- the neighbour's channels
-> Then the dynamic set when the fixed one is full.
+Q: Borrowing a channel from the next cell belongs to... [[استلاف قناة من الخلية اللي جنبك تابع لـ...]]
+* fixed assignment [[التوزيع الثابت]]
+- dynamic assignment [[التوزيع الديناميكي]]
+- power control [[التحكم في القدرة]]
+- cell splitting [[تقسيم الخلايا]]
+> The MSC controls the loan. [[الـ MSC بيتحكم في السلف.]]
+Q: The main cost of dynamic assignment is... [[التمن الأساسي للتوزيع الديناميكي...]]
+- more blocked calls [[مكالمات مرفوضة أكتر]]
+* more work for the MSC [[شغل أكتر على الـ MSC]]
+- larger cells [[خلايا أكبر]]
+- a lower frequency [[تردد أقل]]
+> It collects occupancy, traffic and RSSI all the time. [[بيجمع القنوات المشغولة والزحمة و RSSI طول الوقت.]]
+Q: Hybrid assignment uses first... [[التوزيع المختلط بيستخدم الأول...]]
+* the fixed set [[المجموعة الثابتة]]
+- the dynamic set [[المجموعة الديناميكية]]
+- the control channels [[قنوات التحكم]]
+- the neighbour's channels [[قنوات الجيران]]
+> Then the dynamic set when the fixed one is full. [[وبعدين الديناميكية لما الثابتة تتملي.]]
 :::
 
 === lec1b | lectures | Chapter 1b | Interference, handoff, capacity and trunking | Chapter 1, slides 67 to 117

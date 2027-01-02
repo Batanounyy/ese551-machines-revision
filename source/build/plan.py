@@ -85,7 +85,7 @@ PRIO={
 'lec5':('2121','Strongly or weakly connected, with the reason|Full m-ary tree formulas|Count paths with the power of the matrix'),
 'lec6':('221121332','Kruskal table with the rejected edges|Prim table|Dijkstra table with the paths'),
 'lec7':('3131122','State table and state diagram, both ways|Trace an input and write the output|Run a Turing machine on a tape')},
-'mobile':{'lec1':('3112','N, D and the frequency reuse|Capacity of a city from start to end|Channels in each cell'),
+'mobile':{'lec1':('3112','N, D and the frequency reuse [[N و D وإعادة استخدام التردد]]|Capacity of a city from start to end [[سعة مدينة من الأول للآخر]]|Channels in each cell [[القنوات في كل خلية]]'),
 'lec1b':('1121','Smallest N from S/I in dB [[أصغر حجم مجموعة N من S/I بالـ dB]]|Handoff time and margin [[وقت النقل والهامش]]|Number of users with Erlang B [[عدد المستخدمين بـ Erlang B]]|Sectoring against splitting [[الفرق بين القطاعات وتقسيم الخلايا]]'),
 'lec2':('2311223','Free space loss and received power in dBm [[فقد الفراغ الحر والقدرة المستقبَلة بالـ dBm]]|Log-distance model, find n or d [[نموذج لوغاريتم المسافة: هات n أو d]]|FDMA, TDMA, CDMA in a table [[الفرق بين FDMA و TDMA و CDMA في جدول]]'),
 'lec3':('1112213','Draw GSM with the interfaces [[ارسم GSM بالوصلات]]|Slot, frame and rate numbers [[أرقام الفترة والإطار والسرعة]]|Channel types: what each one does [[أنواع القنوات وشغل كل واحدة]]|IMSI, MSISDN, LAI parts [[أجزاء IMSI و MSISDN و LAI]]'),

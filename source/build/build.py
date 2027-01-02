@@ -194,37 +194,25 @@ def blocks(ls,part=0):
         else: buf.append(l)
         i+=1
     flush();return out
-LEARN={}
-def learn():
-    for ch in re.split(r'^@@ ',(SRC/'learn.md').read_text(),flags=re.M)[1:]:
-        k,_,b=ch.partition('\n');LEARN[k.strip()]=[x.split('\n') for x in re.split(r'^%%$',b,flags=re.M)]
-LAYER=(('note','Rules, tables and pictures','القوانين والجداول والرسومات',1),('more','More from the slides','الزيادة من السلايدات',0),('ex','Solved examples','أمثلة محلولة',0),('app','Move it and see','حرّك وشوف',0),('try','Practice','تدريب',0),('mcq','Check this part','اختبر نفسك في الجزء ده',0))
-def layers(vid,body):
-    """A Mobile lecture part opens in layers: the explanation first, then notes, examples, practice and questions."""
+LAYER=(('app','Move it and see','حرّك وشوف'),('try','Practice','تدريب'),('mcq','Check this part','اختبر نفسك في الجزء ده'))
+def layers(body):
+    """A Mobile lecture part: every ### is one step in teaching order. What comes after !end goes to the end: something to move, practice, questions."""
     head,*ps=re.split(r'^## ',body,flags=re.M);out=blocks(head.split('\n'))
     for n,p in enumerate(ps,1):
-        t,_,b=p.partition('\n')
-        flow='';steps=[b] if f'{vid}.{n}' in LEARN else re.split(r'^### ',b,flags=re.M)
-        if steps[1:]:   # written in teaching order: every ### is one step, practice and questions come after the last
-            b=steps[0]
-            for s in steps[1:]:
-                name,_,x=s.partition('\n');x,cut,rest=x.partition('\n!end\n');b+=rest
-                flow+=f'<details class="ly" data-l="note" open><summary>{inline(name)}</summary><div>{blocks(x.split(chr(10)),n)}</div></details>'
-        B=collections.defaultdict(list);ls=b.split('\n');i=0
+        t,_,b=p.partition('\n');intro,*steps=re.split(r'^### ',b,flags=re.M);last,_,end=steps.pop().partition('\n!end\n')
+        out+=f'<h2>{inline(t)}</h2>{blocks(intro.split(chr(10)))}'
+        for s in [*steps,last]:
+            name,_,x=s.partition('\n');out+=f'<details class="ly" data-l="note" open><summary>{inline(name)}</summary><div>{blocks(x.split(chr(10)),n)}</div></details>'
+        B=collections.defaultdict(list);ls=end.split('\n');i=0
         while i<len(ls):
-            l=ls[i];j=i+1;k='ar' if l.startswith('!ar ') else 'app' if l.startswith('!app ') else 'try' if l.startswith('!do ') else 'note'
-            if l.startswith(':::'):
+            j=i+1;k='app' if ls[i].startswith('!app ') else 'try'
+            if ls[i].startswith(':::'):
                 while ls[j].strip()!=':::': j+=1
-                j+=1;k={'ex':'ex','q':'try','mcq':'mcq'}.get(l[3:].split()[0],'note')
+                j+=1;k='mcq' if ls[i].split()[1]=='mcq' else 'try'
             B[k]+=ls[i:j];i=j
-        if flow: out+=f'<h2>{inline(t)}</h2>{blocks(B["ar"])}{flow}'
-        else:
-            why,more=LEARN.pop(f'{vid}.{n}');B['more']=more
-            out+=f'<h2>{inline(t)}</h2>{blocks(B["ar"])}<div class="learn">{blocks(why)}</div>'
-        for k,name,ar,on in LAYER:
-            x=blocks(B[k],n)
-            c={'ex':x.count('class="work'),'try':x.count('class="work')+x.count('data-do='),'app':x.count('data-app='),'mcq':x.count('class="mcq"')}.get(k,0)
-            if x: out+=f'<details class="ly" data-l="{k}"{" open" if on else ""}><summary>{name}{f" <small>{c}</small>" if c else ""}{inline(f"[[{ar}]]")}</summary><div>{x}</div></details>'
+        for k,name,ar in LAYER:
+            x=blocks(B[k],n);c={'try':x.count('class="work')+x.count('data-do='),'app':x.count('data-app='),'mcq':x.count('class="mcq"')}[k]
+            if c: out+=f'<details class="ly" data-l="{k}"><summary>{name} <small>{c}</small>{inline(f"[[{ar}]]")}</summary><div>{x}</div></details>'
     return out
 def parse(cid):
     V=[];src=(SRC/f'{cid}.md').read_text()
@@ -234,7 +222,7 @@ def parse(cid):
     for chunk in re.split(r'^=== ',src,flags=re.M)[1:]:
         head,_,body=chunk.partition('\n');p=[x.strip() for x in re.split(r'\s\|\s',head)];p+=['']*(5-len(p))
         CUR[:]=[cid,p[0],strip(inline(p[2]))]
-        V.append(dict(id=p[0],g=p[1],t=p[2],s=p[3],src=p[4],h=layers(p[0],body) if cid=='mobile' and p[1]=='lectures' else blocks(body.split('\n'))))
+        V.append(dict(id=p[0],g=p[1],t=p[2],s=p[3],src=p[4],h=layers(body) if cid=='mobile' and p[1]=='lectures' else blocks(body.split('\n'))))
     ids={v['id'] for v in V}
     assert len(ids)==len(V),cid
     for v in V:
@@ -367,7 +355,7 @@ def shell(stat,maproad):
 {SEARCH}'''
     (OUT/'plan.html').write_text(page('Study plan','Day by day plan, the road to four final exams and a roadmap for each subject.',pl,'simple',base+['home.js']))
 def build():
-    learn();AR=arabic();titles={};maproad={}
+    AR=arabic();titles={};maproad={}
     OUT.mkdir(exist_ok=True);(OUT/'assets/katex/fonts').mkdir(parents=True,exist_ok=True)
     index=[];stat={}
     for cid,name,sub in COURSES:
@@ -412,7 +400,7 @@ def build():
         allh=''.join(v['h'] for v in V)
         stat[cid]=dict(n=len(V)-1,lec=sum(v['g']=='lectures' for v in V),work=allh.count('<section class="work'),q=allh.count('class="mcq"'))
     (OUT/'assets/search.js').write_text('window.IDX='+json.dumps(index,ensure_ascii=False,separators=(',',':')))
-    assert not AR and not LEARN,(AR.keys(),LEARN.keys())
+    assert not AR,AR.keys()
     shell(stat,maproad)
     ids=[m[2] for m in MCQ];assert len(ids)==len(set(ids)),[i for i in ids if ids.count(i)>1]
     (OUT/'assets/mcq.js').write_text('window.MCQ='+json.dumps(MCQ,ensure_ascii=False,separators=(',',':')))
