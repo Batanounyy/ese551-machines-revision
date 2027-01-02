@@ -124,7 +124,7 @@ svg.old .t-m{fill:var(--mute)}svg.old .t-v{fill:var(--v)}svg.old .t-e{fill:var(-
 /* ---- colour-coded boxes: the tint says what kind it is */
 .box{--k:var(--c);margin:1.3em 0;padding:14px 18px 10px;border-radius:var(--r);background:color-mix(in srgb,var(--k) 8%,var(--card))}
 .box.rule{background:none;border:2px solid var(--k)}
-.watch{--k:var(--bad)}.tip{--k:var(--ok)}.idea{--k:var(--warn)}.easy{--k:#4d6a00}.steps,.type{--k:var(--c)}.type .tag::after{content:none}.type li{margin:.55em 0}.type li>em{display:block;margin-top:.3em;font-style:normal;font-size:.92em;color:var(--mute)}.type li>em::before{content:"Why: ";font-weight:700;color:var(--k)}:root[data-theme=dark] .easy{--k:#b9d465}
+.watch{--k:var(--bad)}.tip{--k:var(--ok)}.idea{--k:var(--warn)}.easy{--k:#4d6a00}.steps,.type{--k:var(--c)}.type .tag::after{content:none}.type li{margin:.55em 0}:is(.type,.sol) li>em{display:block;margin-top:.3em;font-style:normal;font-size:.92em;color:var(--mute)}:is(.type,.sol) li>em::before{content:"Why: ";font-weight:700;color:var(--c)}.giv~ol .katex-base:has(.mfrac){margin-block:.28em}.giv{margin-bottom:14px;border-bottom:1px solid var(--line)}:root[data-theme=dark] .easy{--k:#b9d465}
 .box .bt{margin:0 0 .4em;font-weight:700;font-size:1.08rem}
 .tag{display:inline-block;color:var(--k,var(--c));margin-right:6px;font-size:.95rem;font-weight:700}.tag::after{content:":"}
 .box .tw{margin:.6em 0}.box>:last-child{margin-bottom:.3em}

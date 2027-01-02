@@ -4117,128 +4117,487 @@ Find the time samples.
 !do ifft
 
 === sheet1 | sheets | Sheet 1 | Cells, capacity, interference | Problem set 1 solution, recalculated, homework included
-This sheet is Chapter 1: capacity, received power and interference. Solve each question on paper first. Press **Hint** if you cannot start, then open the solution one step at a time.
+This sheet is Chapter 1: capacity, received power and interference. Solve each question on paper first. Press **Hint** if you cannot start, then open the solution one step at a time. Each solution starts with the name of every number and when you use it, then the main rule. Every step has its rule, the substitution, and **why** you do it there.
 !ar الشيت ده على Chapter 1: السعة، والـ power، والتداخل. حل كل سؤال على ورق الأول، وبعدين افتح الحل خطوة خطوة.
 ::: q 1.1. Capacity from the band
 Uplink 880 to 915 MHz, downlink 925 to 960 MHz, channel 200 kHz, 8 time slots, N = 4, 3000 clusters. Find the channels of the network, of a cluster and of a cell, and the users of a cell, a cluster and the network.
 !hint The uplink band is already separate from the downlink band, so use one direction only: 35 MHz. Divide by the channel width, then by N, then multiply by 8.
 !ar السعة من الـ band: اقسم عرض الـ band على عرض القناة، وبعدين على $N$ (قرب لتحت)، وبعدين اضرب في 8 slots.
 ---
-1. Bandwidth of one direction: $915-880=35$ MHz. The downlink has its own 35 MHz, so a channel is a pair and we count it once.
-2. Channels of the network: $S=\dfrac{35}{0.2}=\mathbf{175}$
-3. One cluster uses all channels once, so a cluster also has **175** channels.
-4. Channels of a cell: $K=\dfrac{175}{4}=43.75$, rounded **down** to $\mathbf{43}$. There is no three-quarters of a channel.
-5. Users of a cell: each channel has 8 slots, $43(8)=\mathbf{344}$
-6. Users of a cluster: $344(4)=\mathbf{1376}$
-7. Users of the network: $1376(3000)=\mathbf{4.128}$ million
+| Number | Symbol and name | When you use it |
+|---|---|---|
+| 880 to 915 MHz | uplink band, phone to tower. Its width is $B$ | to count the channels (steps 1, 2) |
+| 925 to 960 MHz | downlink band, tower to phone | **not used**: it is the pair of the uplink, with the same width |
+| 200 kHz | $B_{ch}$, width of one channel | to change a band into channels |
+| 8 | $N_{slot}$, time slots: users on one channel | to change channels into users |
+| 4 | $N$, cluster size: cells in a cluster | ÷ N from cluster to cell, × N from cell to cluster |
+| 3000 | $M$, number of clusters | from one cluster to the whole network |
+
+**Find:** $S$ (channels of the network), $K$ (channels of a cell), $U$ (users).
+
+**Main rule:** a band and a channel width are given, so count channels first, then users.
+$$S=\frac B{B_{ch}}\qquad K=\frac SN\qquad U_{cell}=K\,N_{slot}$$
+---
+1. **Width of one direction**
+   **Rule:** $B=f_{high}-f_{low}$
+   **Substitute:** $B=915-880=\mathbf{35}$ MHz
+   *A call needs one channel up and one channel down. The downlink has its own 35 MHz, so every uplink channel already has its partner. Count one direction only.*
+2. **Channels of the network**
+   **Rule:** $S=\dfrac B{B_{ch}}$
+   **Substitute:** $S=\dfrac{35}{0.2}=\mathbf{175}$ channels
+   *Channels lie beside each other in the band, so dividing tells you how many fit. Both must have the same unit: 200 kHz = 0.2 MHz.*
+3. **Channels of a cluster**
+   **Rule:** $S_{cluster}=S$
+   **Substitute:** $S_{cluster}=\mathbf{175}$ channels
+   *One cluster uses every channel once. The next cluster uses all of them again. So no division here.*
+4. **Channels of a cell**
+   **Rule:** $K=\dfrac SN$
+   **Substitute:** $K=\dfrac{175}4=43.75$, down to $\mathbf{43}$
+   *The 4 cells of a cluster share the channels without repeating. Round down, because there is no three-quarters of a channel.*
+5. **Users of a cell**
+   **Rule:** $U_{cell}=K\,N_{slot}$
+   **Substitute:** $U_{cell}=43(8)=\mathbf{344}$ users
+   *Each channel is divided into 8 time slots, and each slot carries one user.*
+6. **Users of a cluster**
+   **Rule:** $U_{cluster}=U_{cell}\,N$
+   **Substitute:** $U_{cluster}=344(4)=\mathbf{1376}$ users
+   *A cluster is 4 equal cells. Start from the 344 of the cell and not from 175 × 8 = 1400, because the rounding already lost some channels.*
+7. **Users of the network**
+   **Rule:** $U_{net}=U_{cluster}\,M$
+   **Substitute:** $U_{net}=1376(3000)=\mathbf{4.128}$ million users
+   *Every cluster repeats the same channels, so every cluster serves the same number of users. This is the gain of frequency reuse.*
 :::
 ::: q 1.2 (homework). Capacity from the band, PCS 1900
 Uplink 1850 to 1910 MHz, downlink 1930 to 1990 MHz, channel 200 kHz, 8 time slots, N = 7, 2700 clusters. Find the same values as in 1.1.
 !hint The same five steps as 1.1. Only the band, N and the number of clusters change.
 !ar نفس خطوات 1.1 بالظبط بأرقام تانية.
 ---
-1. One direction: $1910-1850=60$ MHz
-2. Channels: $S=\dfrac{60}{0.2}=\mathbf{300}$ for the network and for each cluster
-3. Cell: $\dfrac{300}{7}=42.86$, down to $\mathbf{42}$
-4. Users of a cell: $42(8)=\mathbf{336}$
-5. Users of a cluster: $336(7)=\mathbf{2352}$
-6. Network: $2352(2700)=\mathbf{6.35}$ million
+| Number | Symbol and name | When you use it |
+|---|---|---|
+| 1850 to 1910 MHz | uplink band, its width is $B$ | to count the channels (steps 1, 2) |
+| 1930 to 1990 MHz | downlink band | **not used**: it is the pair of the uplink |
+| 200 kHz | $B_{ch}$, width of one channel | to change a band into channels |
+| 8 | $N_{slot}$, time slots | to change channels into users |
+| 7 | $N$, cluster size | ÷ N from cluster to cell, × N from cell to cluster |
+| 2700 | $M$, number of clusters | from one cluster to the whole network |
+
+**Find:** $S$, $K$ and the users $U$ of a cell, a cluster and the network.
+
+**Main rule:** the same as 1.1, because the same things are given.
+$$S=\frac B{B_{ch}}\qquad K=\frac SN\qquad U_{cell}=K\,N_{slot}$$
+---
+1. **Width of one direction**
+   **Rule:** $B=f_{high}-f_{low}$
+   **Substitute:** $B=1910-1850=\mathbf{60}$ MHz
+   *The downlink has its own 60 MHz as the partner, so one direction counts all the calls.*
+2. **Channels of the network, and of each cluster**
+   **Rule:** $S=\dfrac B{B_{ch}}$
+   **Substitute:** $S=\dfrac{60}{0.2}=\mathbf{300}$ channels
+   *How many channels of 0.2 MHz fit in 60 MHz. A cluster uses all of them once, so it also has 300.*
+3. **Channels of a cell**
+   **Rule:** $K=\dfrac SN$
+   **Substitute:** $K=\dfrac{300}7=42.86$, down to $\mathbf{42}$
+   *The 7 cells share the 300 channels. Round down even at 42.86, because a 43rd channel does not exist for every cell.*
+4. **Users of a cell**
+   **Rule:** $U_{cell}=K\,N_{slot}$
+   **Substitute:** $U_{cell}=42(8)=\mathbf{336}$ users
+   *8 users take turns on each channel.*
+5. **Users of a cluster**
+   **Rule:** $U_{cluster}=U_{cell}\,N$
+   **Substitute:** $U_{cluster}=336(7)=\mathbf{2352}$ users
+   *Now you go back up from one cell to its 7 cells.*
+6. **Users of the network**
+   **Rule:** $U_{net}=U_{cluster}\,M$
+   **Substitute:** $U_{net}=2352(2700)=\mathbf{6.35}$ million users
+   *All clusters are equal and use the same channels again.*
 :::
 ::: q 1.3. 50 × 30 km, N = 12, R = 5 km, 60 MHz, 200 kHz, 8 slots
 How many users can the network serve at the same time?
 !hint Go from small to large: area of a cell, area of a cluster, number of clusters in the city. Then users of a cell, of a cluster, of the city.
 !ar المساحة كلها 1500 km². احسب مساحة الـ cluster وشوف كام cluster يغطي المدينة، وبعدين المستخدمين.
 ---
-1. City: $50(30)=1500$ km²
-2. Cell: $A_{cell}=2.6R^2=2.6(25)=\mathbf{65}$ km²
-3. Cluster: $12(65)=\mathbf{780}$ km²
-4. Number of clusters: $\dfrac{1500}{780}=1.92$, up to $\mathbf2$, because the whole city must be covered
-5. Channels: $\dfrac{60}{0.2}=300$, so a cell has $\dfrac{300}{12}=\mathbf{25}$
-6. Users: cell $25(8)=\mathbf{200}$, cluster $200(12)=\mathbf{2400}$, city $2400(2)=\mathbf{4800}$
+| Number | Symbol and name | When you use it |
+|---|---|---|
+| 50 and 30 km | sides of the city, they give $A_{total}$ | to find how many clusters cover it |
+| 12 | $N$, cluster size | area of a cluster, and channels of a cell |
+| 5 km | $R$, cell radius | only for the area of a cell |
+| 60 MHz | $B$, the band. The sheet takes it for one direction | to count the channels |
+| 200 kHz | $B_{ch}$, width of one channel | to count the channels |
+| 8 | $N_{slot}$, time slots | to change channels into users |
+
+**Find:** $U_{city}$, the users at the same time in the whole city.
+
+**Main rule:** in 1.1 the number of clusters was given. Here you get it from the areas.
+$$A_{cell}=2.6R^2\qquad M=\frac{A_{total}}{N\,A_{cell}}\qquad U_{city}=K\,N_{slot}\,N\,M$$
+---
+1. **Area of the city**
+   **Rule:** $A_{total}=\text{length}\times\text{width}$
+   **Substitute:** $A_{total}=50(30)=\mathbf{1500}$ km²
+   *You will divide it by the area of a cluster, so you need an area and not two lengths.*
+2. **Area of a cell**
+   **Rule:** $A_{cell}=2.6R^2$
+   **Substitute:** $A_{cell}=2.6(5)^2=\mathbf{65}$ km²
+   *The cell is a hexagon. Its radius is the only size that the question gives.*
+3. **Area of a cluster**
+   **Rule:** $A_{cluster}=N\,A_{cell}$
+   **Substitute:** $A_{cluster}=12(65)=\mathbf{780}$ km²
+   *The channels repeat with every cluster, so the cluster is the piece that you count in the city.*
+4. **Number of clusters**
+   **Rule:** $M=\dfrac{A_{total}}{A_{cluster}}$
+   **Substitute:** $M=\dfrac{1500}{780}=1.92$, up to $\mathbf2$
+   *Round up, because the whole city must be covered. With 1 cluster almost half of it has no signal.*
+5. **Channels of the network**
+   **Rule:** $S=\dfrac B{B_{ch}}$
+   **Substitute:** $S=\dfrac{60}{0.2}=\mathbf{300}$ channels
+   *The area part is finished. Now you start the channel part, which begins with the band.*
+6. **Channels of a cell**
+   **Rule:** $K=\dfrac SN$
+   **Substitute:** $K=\dfrac{300}{12}=\mathbf{25}$ channels
+   *The 12 cells of a cluster share the 300 channels.*
+7. **Users of a cell**
+   **Rule:** $U_{cell}=K\,N_{slot}$
+   **Substitute:** $U_{cell}=25(8)=\mathbf{200}$ users
+   *The question asks for users, and each channel carries 8 of them.*
+8. **Users of a cluster**
+   **Rule:** $U_{cluster}=U_{cell}\,N$
+   **Substitute:** $U_{cluster}=200(12)=\mathbf{2400}$ users
+   *12 equal cells.*
+9. **Users of the city**
+   **Rule:** $U_{city}=U_{cluster}\,M$
+   **Substitute:** $U_{city}=2400(2)=\mathbf{4800}$ users
+   *Here the two parts meet: users of one cluster, times the clusters from step 4.*
 :::
 ::: q 1.4 (homework). 25 × 15 km, N = 7, R = 2 km, 1000 channels
 Cell area $2.5981R^2$. Number of users at the same time?
 !hint The same as 1.3, but the channels are given. Write your assumption: do you round the clusters, and does a channel carry one user or eight?
 !ar نفس السؤال اللي قبله بأرقام تانية. ركز: هتقرب عدد الـ clusters ولا لأ؟ اكتب افتراضك.
 ---
-1. City: $25(15)=375$ km²
-2. Cell: $2.5981(4)=\mathbf{10.39}$ km²
-3. Cluster: $7(10.39)=\mathbf{72.75}$ km²
-4. Clusters: $\dfrac{375}{72.75}=5.15$. To cover the whole area take $\mathbf6$
-5. Each cluster uses all 1000 channels: $6(1000)=\mathbf{6000}$ users, with one user on each channel
-6. If you take only the 5 full clusters, the answer is **5000**. Write which one you used.
-7. The question gives no time slots. If it says GSM, multiply by 8: **48 000**.
+| Number | Symbol and name | When you use it |
+|---|---|---|
+| 25 and 15 km | sides of the city, they give $A_{total}$ | to find how many clusters cover it |
+| 7 | $N$, cluster size | only for the area of a cluster |
+| 2 km | $R$, cell radius | only for the area of a cell |
+| 1000 | $S$, all channels of the operator | at the end, every cluster uses all of them |
+| 2.5981 | $\tfrac{3\sqrt3}2$, the constant of a hexagon | the area of a cell. Usually you write 2.6 |
+
+**Find:** $C$, the capacity: users at the same time in the city.
+
+**Main rule:** $S$ is given, so there is no band and no channel width. You only need the number of clusters.
+$$M=\frac{A_{total}}{N\,A_{cell}}\qquad C=M\,S$$
+---
+1. **Area of the city**
+   **Rule:** $A_{total}=\text{length}\times\text{width}$
+   **Substitute:** $A_{total}=25(15)=\mathbf{375}$ km²
+   *You compare it with the area of a cluster in step 4.*
+2. **Area of a cell**
+   **Rule:** $A_{cell}=2.5981R^2$
+   **Substitute:** $A_{cell}=2.5981(2)^2=\mathbf{10.39}$ km²
+   *The cell is a hexagon. Use the constant of the question, so that your answer has the same decimals.*
+3. **Area of a cluster**
+   **Rule:** $A_{cluster}=N\,A_{cell}$
+   **Substitute:** $A_{cluster}=7(10.39)=\mathbf{72.75}$ km²
+   *The 1000 channels repeat with every cluster, so count clusters and not cells.*
+4. **Number of clusters**
+   **Rule:** $M=\dfrac{A_{total}}{A_{cluster}}$
+   **Substitute:** $M=\dfrac{375}{72.75}=5.15$, up to $\mathbf6$
+   *5 clusters leave a small part of the city without a signal, so you need a sixth one.*
+5. **Capacity**
+   **Rule:** $C=M\,S$
+   **Substitute:** $C=6(1000)=\mathbf{6000}$ users
+   *Every cluster uses all 1000 channels. Do not divide by 7 and multiply by 7 again. The question gives no time slots, so one channel carries one user.*
+
+**Write your assumption**
+
+- Only the 5 full clusters: $5(1000)=\mathbf{5000}$.
+- If the question says GSM, each channel has 8 slots: $6000(8)=\mathbf{48\,000}$.
 :::
 ::: q 1.5. Received power with n = 3
 1.8 GHz, isotropic antennas, $P_r(0.5\text{ km})=1$ µW. Find $P_r$ at 1, 2.5, 5 and 10 km.
 !hint One power is known, so the frequency and the gains are not needed. Change 1 µW to dBW, then subtract $30\log$ of the distance ratio.
 !ar الـ power عند مسافات مختلفة: $-60-10n\log\frac d{0.5}$ بالـ dBW.
 ---
-1. Reference: $10\log(10^{-6})=\mathbf{-60}$ dBW
-2. Formula: $P_r(d)=-60-10(3)\log\dfrac{d}{0.5}$
-3. 1 km, ratio 2: $-60-30(0.301)=\mathbf{-69.03}$ dBW
-4. 2.5 km, ratio 5: $-60-30(0.699)=\mathbf{-80.97}$ dBW
-5. 5 km, ratio 10: $-60-30(1)=\mathbf{-90}$ dBW
-6. 10 km, ratio 20: $-60-30(1.301)=\mathbf{-99.03}$ dBW
-7. In dBm add 30 to each one, for example $-39.03$ dBm at 1 km.
+| Number | Symbol and name | When you use it |
+|---|---|---|
+| 1 µW | $P_0$, received power at the reference distance | the starting point of the law, in dBW |
+| 0.5 km | $d_0$, reference distance: where $P_0$ was measured | under every distance, $d/d_0$ |
+| 3 | $n$, path loss exponent: how fast the power falls | the slope, $10n=30$ |
+| 1, 2.5, 5, 10 km | $d$, distance of the phone | one substitution for each |
+| 1.8 GHz | $f$, frequency | **not used**: its effect is already inside $P_0$ |
+| isotropic | gain $G=1$ (0 dBi) | **not used**, for the same reason |
+
+**Find:** $P_r(d)$, the received power at each distance.
+
+**Main rule:** one power at one distance is known and they ask for another distance. This is the log-distance law.
+$$P_r(d)=P_0-10\,n\log\frac d{d_0}$$
+---
+1. **Change the known power to dBW**
+   **Rule:** $P_0\,[\text{dBW}]=10\log P_0\,[\text{W}]$
+   **Substitute:** $P_0=10\log(10^{-6})=\mathbf{-60}$ dBW
+   *The law subtracts decibels, so the starting power must be in decibels too. 1 µW is $10^{-6}$ W.*
+2. **Write the law with your numbers**
+   **Rule:** $P_r(d)=P_0-10\,n\log\dfrac d{d_0}$
+   **Substitute:** $P_r(d)=-60-30\log\dfrac d{0.5}$
+   *Only $d$ changes in this question. Write the law once, then you only put in the distance.*
+3. **At 1 km**
+   **Rule:** the same law, ratio $\dfrac1{0.5}=2$, so the loss is $30\log2=9.03$ dB
+   **Substitute:** $P_r=-60-9.03=\mathbf{-69.03}$ dBW
+   *Only the ratio counts. Twice the distance costs 9 dB when n = 3.*
+4. **At 2.5 km**
+   **Rule:** the same law, ratio $\dfrac{2.5}{0.5}=5$, so the loss is $30\log5=20.97$ dB
+   **Substitute:** $P_r=-60-20.97=\mathbf{-80.97}$ dBW
+   *Always divide by 0.5 and not by the distance before it, because $P_0$ belongs to 0.5 km.*
+5. **At 5 km**
+   **Rule:** the same law, ratio $\dfrac5{0.5}=10$, so the loss is $30\log10=30$ dB
+   **Substitute:** $P_r=-60-30=\mathbf{-90}$ dBW
+   *log 10 is 1, so ten times the distance costs exactly 10n = 30 dB. Use this value to check the others.*
+6. **At 10 km**
+   **Rule:** the same law, ratio $\dfrac{10}{0.5}=20$, so the loss is $30\log20=39.03$ dB
+   **Substitute:** $P_r=-60-39.03=\mathbf{-99.03}$ dBW
+   *It is twice 5 km, so it must be 9.03 dB below step 5. It is, so the work is right.*
+7. **In dBm, if they ask**
+   **Rule:** $P\,[\text{dBm}]=P\,[\text{dBW}]+30$
+   **Substitute:** $-69.03+30=\mathbf{-39.03}$ dBm at 1 km
+   *1 W is 1000 mW, and $10\log1000=30$. Do it at the end, so that you never mix the two units.*
 :::
 ::: q 1.6 (homework). Received power with n = 4
 The same link as 1.5 with $n=4$.
 !hint Only the slope changes: $40\log$ in place of $30\log$.
 !ar نفس 1.5 بس الميل 40 بدل 30.
 ---
-1. Formula: $P_r(d)=-60-40\log\dfrac{d}{0.5}$
-2. Ratio 2: $-60-12.04=\mathbf{-72.04}$ dBW
-3. Ratio 5: $-60-27.96=\mathbf{-87.96}$ dBW
-4. Ratio 10: $-60-40=\mathbf{-100}$ dBW
-5. Ratio 20: $-60-52.04=\mathbf{-112.04}$ dBW
-6. Compare with 1.5: a larger n loses more, and the difference grows with the distance (3 dB at 1 km, 13 dB at 10 km).
+| Number | Symbol and name | When you use it |
+|---|---|---|
+| 1 µW | $P_0$, received power at the reference distance | the starting point, −60 dBW |
+| 0.5 km | $d_0$, reference distance | under every distance, $d/d_0$ |
+| **4** | $n$, path loss exponent | the slope, now $10n=40$ |
+| 1, 2.5, 5, 10 km | $d$, distance of the phone | one substitution for each |
+| 1.8 GHz, isotropic | $f$ and $G$ | **not used**, they are inside $P_0$ |
+
+**Find:** $P_r(d)$ at each distance, and compare with 1.5.
+
+**Main rule:** the same law. Only $n$ is new, so only the slope changes.
+$$P_r(d)=P_0-10\,n\log\frac d{d_0}$$
+---
+1. **Write the law with your numbers**
+   **Rule:** $P_r(d)=P_0-10\,n\log\dfrac d{d_0}$
+   **Substitute:** $P_r(d)=-60-40\log\dfrac d{0.5}$
+   *$P_0$ was measured at 0.5 km, so it stays −60 dBW. The new n works only after that point.*
+2. **At 1 km**
+   **Rule:** the same law, ratio 2, so the loss is $40\log2=12.04$ dB
+   **Substitute:** $P_r=-60-12.04=\mathbf{-72.04}$ dBW
+   *Twice the distance now costs 12 dB and not 9.*
+3. **At 2.5 km**
+   **Rule:** the same law, ratio 5, so the loss is $40\log5=27.96$ dB
+   **Substitute:** $P_r=-60-27.96=\mathbf{-87.96}$ dBW
+   *The ratio is the same as in 1.5, because the distances did not change.*
+4. **At 5 km**
+   **Rule:** the same law, ratio 10, so the loss is $40\log10=40$ dB
+   **Substitute:** $P_r=-60-40=\mathbf{-100}$ dBW
+   *Ten times the distance costs exactly 10n = 40 dB. This is your check.*
+5. **At 10 km**
+   **Rule:** the same law, ratio 20, so the loss is $40\log20=52.04$ dB
+   **Substitute:** $P_r=-60-52.04=\mathbf{-112.04}$ dBW
+   *Twice 5 km, so 12.04 dB below step 4.*
+6. **Compare with 1.5**
+   **Rule:** $\text{difference}=10(4-3)\log\dfrac d{d_0}$
+   **Substitute:** $10\log2=\mathbf3$ dB at 1 km, and $10\log20=\mathbf{13}$ dB at 10 km
+   *A larger n loses more, and the difference grows with the distance. That is also why a large n protects you from far co-channel cells.*
 :::
 ::: q 1.7. A and B are co-channel, $i=1,j=2$, 15 dB needed, $n=2.5$
 (a) N (b) S/I with the first tier (c) is it enough? If not, which N? (d) 20 MHz in total, simplex channel 25 kHz: duplex channels, channels per cell, cluster capacity.
 !hint First N from the steps i and j. Then S/I in dB and compare. If it is too low, solve the formula backwards for N. In the last part a duplex channel needs two simplex channels.
 !ar أول حاجة $N$ من $i,j$. بعدها $S/I$ وقارنه بالمطلوب. لو مش كفاية هات $N$ أكبر. آخر جزء: simplex يعني اضرب عرض القناة في 2.
 ---
-1. (a) $N=i^2+ij+j^2=1+2+4=\mathbf7$
-2. (b) $\dfrac SI=\dfrac{(\sqrt{3N})^n}{n_0}=\dfrac{(\sqrt{21})^{2.5}}6=\mathbf{7.49}$
-3. In dB: $10\log7.49=\mathbf{8.75}$ dB
-4. (c) $8.75<15$, so N = 7 is **not enough**
-5. Needed ratio: $10^{15/10}=31.62$
-6. Put it in the formula: $31.62=\dfrac{(3N)^{1.25}}6$, so $(3N)^{1.25}=189.7$
-7. $3N=189.7^{1/1.25}=66.45$, so $N\ge\mathbf{22.15}$
-8. The sheet takes $\mathbf{N=27}$ ($i=j=3$), which gives 16.07 dB
-9. (d) Duplex channel: $2(25)=50$ kHz, $S=\dfrac{20\,000}{50}=\mathbf{400}$ channels. This is also the cluster capacity.
-10. Per cell: $\dfrac{400}{27}=14.8$, down to $\mathbf{14}$
+| Number | Symbol and name | When you use it |
+|---|---|---|
+| 1 and 2 | $i$ and $j$, steps from cell A to its co-channel cell B | only to find $N$ in (a) |
+| 2.5 | $n$, path loss exponent | the power in the S/I rule |
+| first tier | $n_0=6$, number of interferers | under the S/I rule |
+| 15 dB | $(S/I)_{min}$, the S/I you need | to compare in (c), then as a **ratio** to find the new N |
+| 20 MHz in total | $B$, band of **both** directions | to count the channels in (d) |
+| 25 kHz simplex | width of a channel for **one** direction | × 2 for a call, in (d) |
 
-A smaller valid size exists: **25** ($i=5,j=0$) gives 15.66 dB, which is enough, with 16 channels per cell. Write 25 if the question says "minimum".
+**Find:** $N$, $S/I$, the new $N$, then $S$ and $K$.
+
+**Main rule:** S/I and N are in the same rule. In (b) you know N and find S/I. In (c) you know S/I and find N.
+$$\frac SI=\frac{(\sqrt{3N})^n}{n_0}\qquad N\ge\frac13\,(n_0\,r)^{2/n}$$
+---
+1. **(a) Cluster size**
+   **Rule:** $N=i^2+ij+j^2$
+   **Substitute:** $N=1^2+1(2)+2^2=\mathbf7$
+   *The drawing gives only the way from A to B. The S/I rule needs N, so this comes first.*
+2. **(b) Reuse ratio**
+   **Rule:** $Q=\dfrac DR=\sqrt{3N}$
+   **Substitute:** $Q=\sqrt{21}=\mathbf{4.58}$
+   *It says how many times further the interferers are than your own tower. This distance is your only protection.*
+3. **S/I as a ratio**
+   **Rule:** $\dfrac SI=\dfrac{Q^n}{n_0}$
+   **Substitute:** $\dfrac SI=\dfrac{4.58^{2.5}}6=\mathbf{7.49}$
+   *The power falls with $d^n$, so the ratio of distances gets the power n. Divide by 6, because six cells of the first tier interfere together.*
+4. **S/I in dB**
+   **Rule:** $10\log(\text{ratio})$
+   **Substitute:** $10\log7.49=\mathbf{8.75}$ dB
+   *The needed value is in dB. You can compare only the same unit.*
+5. **(c) Is it enough?**
+   **Rule:** $\dfrac SI\ge\left(\dfrac SI\right)_{min}$
+   **Substitute:** $8.75<15$, so **N = 7 is not enough**
+   *The interference is too strong. The co-channel cells must go further away, and that means a larger N.*
+6. **The needed S/I as a ratio**
+   **Rule:** $r=10^{dB/10}$
+   **Substitute:** $r=10^{15/10}=\mathbf{31.62}$
+   *Now you go backwards into the rule, and the rule works with ratios and not with dB.*
+7. **Take the 6 away**
+   **Rule:** $(3N)^{n/2}=n_0\,r$
+   **Substitute:** $(3N)^{1.25}=6(31.62)=\mathbf{189.7}$
+   *You want N alone, so first remove what divides it. A square root to the power 2.5 is the power 1.25.*
+8. **Take the power away**
+   **Rule:** $3N=(n_0\,r)^{2/n}$
+   **Substitute:** $3N=189.7^{1/1.25}=66.45$, so $N\ge\mathbf{22.15}$
+   *The power 1/1.25 is the opposite of the power 1.25. Then divide by 3.*
+9. **Choose a valid N**
+   **Rule:** $N=i^2+ij+j^2\ge22.15$
+   **Substitute:** the sheet takes $i=j=3$: $\mathbf{N=27}$
+   *22.15 is not a cluster. You need a size that exists and is not smaller than 22.15.*
+10. **Check the new N**
+   **Rule:** $10\log\dfrac{(3N)^{n/2}}{n_0}$
+   **Substitute:** $10\log\dfrac{81^{1.25}}6=\mathbf{16.07}$ dB, more than 15 ✓
+   *It proves that your N passes, and it finds calculator mistakes.*
+11. **(d) Width of a duplex channel**
+   **Rule:** $B_{duplex}=2\,B_{simplex}$
+   **Substitute:** $B_{duplex}=2(25)=\mathbf{50}$ kHz
+   *20 MHz is the total for both directions, and a call needs one channel up and one down. In 1.1 the two bands were separate, so there was no × 2.*
+12. **Channels, which is also the cluster capacity**
+   **Rule:** $S=\dfrac B{B_{duplex}}$
+   **Substitute:** $S=\dfrac{20\,000}{50}=\mathbf{400}$ channels
+   *Both in kHz. One cluster uses all channels once, so its capacity is 400.*
+13. **Channels of a cell**
+   **Rule:** $K=\dfrac SN$
+   **Substitute:** $K=\dfrac{400}{27}=14.8$, down to $\mathbf{14}$
+   *Use the new N = 27 and not 7, because N = 7 failed in (c).*
+
+**A smaller valid size exists: 25** ($i=5,j=0$). It gives 15.66 dB, which is enough, with $400/25=16$ channels per cell. Write 25 if the question says "minimum".
 :::
 ::: q 1.8 (homework). The same drawing, 18 dB, $n=3$, 25 MHz, 200 kHz simplex
 The same four parts as 1.7.
 !hint Copy the steps of 1.7. With n = 3 the exponent of 3N is 1.5.
 !ar نفس 1.7 بأرقام تانية. اعمله لوحدك وبعدين قارن.
 ---
-1. (a) $N=\mathbf7$
-2. (b) $\dfrac{21^{1.5}}6=\mathbf{16.04}$, that is $\mathbf{12.05}$ dB
-3. (c) $12.05<18$: **not enough**
-4. Needed ratio: $10^{1.8}=63.1$, so $(3N)^{1.5}=378.6$
-5. $3N=378.6^{1/1.5}=52.3$, so $N\ge17.44$
-6. Next valid size: $\mathbf{N=19}$. Check: $10\log\dfrac{57^{1.5}}6=18.56$ dB ✓
-7. (d) Duplex channel $2(200)=400$ kHz: $\dfrac{25\,000}{400}=62.5$, down to $\mathbf{62}$ channels in a cluster
-8. Per cell: $\dfrac{62}{19}=3.26$, down to $\mathbf3$
+| Number | Symbol and name | When you use it |
+|---|---|---|
+| 1 and 2 | $i$ and $j$, from the same drawing | only to find $N$ in (a) |
+| 3 | $n$, path loss exponent | the power in the S/I rule |
+| first tier | $n_0=6$, number of interferers | under the S/I rule |
+| 18 dB | $(S/I)_{min}$, the S/I you need | to compare in (c), then as a ratio |
+| 25 MHz | $B$, band of both directions | to count the channels in (d) |
+| 200 kHz simplex | channel for one direction | × 2 for a call, in (d) |
+
+**Find:** $N$, $S/I$, the new $N$, then $S$ and $K$.
+
+**Main rule:** the same rule as 1.7, used forwards in (b) and backwards in (c).
+$$\frac SI=\frac{(\sqrt{3N})^n}{n_0}\qquad N\ge\frac13\,(n_0\,r)^{2/n}$$
+---
+1. **(a) Cluster size**
+   **Rule:** $N=i^2+ij+j^2$
+   **Substitute:** $N=1+2+4=\mathbf7$
+   *The drawing is the same, so N is the same. You need it for S/I.*
+2. **(b) S/I as a ratio**
+   **Rule:** $\dfrac SI=\dfrac{(3N)^{n/2}}{n_0}$
+   **Substitute:** $\dfrac SI=\dfrac{21^{1.5}}6=\mathbf{16.04}$
+   *A square root to the power 3 is the power 1.5. Six cells of the first tier interfere, so divide by 6.*
+3. **S/I in dB**
+   **Rule:** $10\log(\text{ratio})$
+   **Substitute:** $10\log16.04=\mathbf{12.05}$ dB
+   *The needed value is in dB. It is better than the 8.75 dB of 1.7, because a larger n kills the far interferers faster.*
+4. **(c) Is it enough?**
+   **Rule:** $\dfrac SI\ge\left(\dfrac SI\right)_{min}$
+   **Substitute:** $12.05<18$, so **not enough**
+   *You need a larger N, so go backwards now.*
+5. **The needed S/I as a ratio**
+   **Rule:** $r=10^{dB/10}$
+   **Substitute:** $r=10^{1.8}=\mathbf{63.1}$
+   *The rule works with ratios.*
+6. **Take the 6 away**
+   **Rule:** $(3N)^{n/2}=n_0\,r$
+   **Substitute:** $(3N)^{1.5}=6(63.1)=\mathbf{378.6}$
+   *Remove what divides N first.*
+7. **Take the power away**
+   **Rule:** $3N=(n_0\,r)^{2/n}$
+   **Substitute:** $3N=378.6^{1/1.5}=52.3$, so $N\ge\mathbf{17.44}$
+   *The opposite power leaves 3N alone. Then divide by 3.*
+8. **Choose a valid N**
+   **Rule:** $N=i^2+ij+j^2\ge17.44$
+   **Substitute:** after 16 comes $\mathbf{N=19}$ ($i=3,j=2$)
+   *16 is too small, and 17 and 18 do not exist. So 19 is the smallest N that is clean enough.*
+9. **Check the new N**
+   **Rule:** $10\log\dfrac{(3N)^{n/2}}{n_0}$
+   **Substitute:** $10\log\dfrac{57^{1.5}}6=\mathbf{18.56}$ dB, more than 18 ✓
+   *It proves that 19 passes.*
+10. **(d) Width of a duplex channel**
+   **Rule:** $B_{duplex}=2\,B_{simplex}$
+   **Substitute:** $B_{duplex}=2(200)=\mathbf{400}$ kHz
+   *The word is simplex, and a call needs two directions.*
+11. **Channels, which is also the cluster capacity**
+   **Rule:** $S=\dfrac B{B_{duplex}}$
+   **Substitute:** $S=\dfrac{25\,000}{400}=62.5$, down to $\mathbf{62}$
+   *Half a channel cannot carry a call. One cluster uses all 62.*
+12. **Channels of a cell**
+   **Rule:** $K=\dfrac SN$
+   **Substitute:** $K=\dfrac{62}{19}=3.26$, down to $\mathbf3$
+   *Use the new N = 19. You see the price of good quality: only 3 channels in a cell.*
 :::
 ::: q 1.9. Minimum radius for 30 dB
 N = 12, 900 MHz, $P_t=20$ W, gains 10 and 3 dBi, $d_0=1$ km, own cell $n_1=2$, one interferer with $n_2=3.5$.
 !hint Write the signal and the interference in dB with R as the unknown. The signal travels R, the interferer travels D − R. The power at 1 km is the same in both, so it cancels.
 !ar أصغر نصف قطر: اكتب $S/I$ بالـ dB بدلالة $R$. الإشارة ماشية $R$ بـ $n_1$، والتداخل ماشي $D-R$ بـ $n_2$. الـ power والـ gains بيروحوا مع بعض.
 ---
-1. Reuse distance: $D=\sqrt{3(12)}R=\mathbf{6R}$
-2. At the cell edge the interferer is at $D-R=\mathbf{5R}$
-3. Signal: $S=P_0-10(2)\log R=P_0-20\log R$
-4. Interference: $I=P_0-35\log(5R)=P_0-24.46-35\log R$
-5. Subtract: $\dfrac SI=S-I=24.46+15\log R$. $P_0$ is gone.
-6. Set it to 30: $15\log R=5.54$
-7. $\log R=0.369$, so $R=10^{0.369}=\mathbf{2.34}$ km (the sheet writes 2.31)
-8. If you are asked for $P_0$: $\lambda=0.333$ m, $P_0=\dfrac{20(10)(2)(0.333)^2}{(4\pi)^2(1000)^2}=2.8\times10^{-7}$ W $=-65.5$ dBW
+| Number | Symbol and name | When you use it |
+|---|---|---|
+| 30 dB | $(S/I)_{min}$, the S/I you need | at the end, $S-I=30$. It stays in dB here |
+| 12 | $N$, cluster size | to find $D$ |
+| 2 | $n_1$, path loss exponent in your own cell | in the signal $S$ |
+| 3.5 | $n_2$, path loss exponent of the interferer | in the interference $I$ |
+| one | $n_0=1$ interferer | no ÷ 6 here |
+| 1 km | $d_0$, reference distance | it makes $R$ come out in km |
+| 20 W | $P_t$, transmitted power | **only for** $P_0$, which cancels |
+| 10 and 3 dBi | $G_b$ and $G_m$, gains of tower and phone | **only for** $P_0$, which cancels |
+| 900 MHz | $f$, frequency | **only for** $P_0$, which cancels |
+
+**Find:** $R$, the smallest cell radius.
+
+**Main rule:** there are **two exponents**, so $\frac{(\sqrt{3N})^n}6$ does not work. Write each power with the log-distance law and subtract.
+$$S=P_0-10n_1\log R\qquad I=P_0-10n_2\log(D-R)$$
+---
+1. **Reuse distance**
+   **Rule:** $D=\sqrt{3N}\,R$
+   **Substitute:** $D=\sqrt{36}\,R=\mathbf{6R}$
+   *You need to know where the interferer is. R is unknown, so keep it as a letter.*
+2. **Distance from the interferer to you**
+   **Rule:** $d_I=D-R$
+   **Substitute:** $d_I=6R-R=\mathbf{5R}$
+   *You stand at the edge of your cell on the side of the interferer. This is the worst place, and a minimum must hold there too.*
+3. **The signal**
+   **Rule:** $S=P_0-10n_1\log\dfrac R{d_0}$
+   **Substitute:** $S=P_0-20\log R$
+   *Your tower is R away, and inside your cell the exponent is $n_1=2$. Dividing by 1 km changes nothing.*
+4. **The interference**
+   **Rule:** $I=P_0-10n_2\log\dfrac{D-R}{d_0}$
+   **Substitute:** $I=P_0-35\log(5R)=P_0-24.46-35\log R$
+   *The interferer is 5R away with its own exponent 3.5. Split log(5R) into log 5 + log R, so that the unknown stands alone.*
+5. **Subtract**
+   **Rule:** $\dfrac SI\,[\text{dB}]=S-I$
+   **Substitute:** $S-I=-20\log R+24.46+35\log R=\mathbf{24.46+15\log R}$
+   *In dB, dividing becomes subtracting. Both towers are the same, so $P_0$ goes away with the 20 W, the gains and the 900 MHz.*
+6. **Put in the needed value**
+   **Rule:** $S-I=\left(\dfrac SI\right)_{min}$
+   **Substitute:** $24.46+15\log R=30$, so $\log R=\dfrac{5.54}{15}=\mathbf{0.369}$
+   *At the smallest radius the S/I is exactly the needed one. A larger R gives more.*
+7. **Take the log away**
+   **Rule:** $R=10^{\log R}$
+   **Substitute:** $R=10^{0.369}=\mathbf{2.34}$ km (the sheet writes 2.31)
+   *10 to the power is the opposite of log. It is in km because $d_0$ was 1 km.*
+8. **Only if they ask for $P_0$**
+   **Rule:** $P_0=\dfrac{P_tG_bG_m\lambda^2}{(4\pi)^2d_0^2}$ with $\lambda=\dfrac cf$
+   **Substitute:** $\lambda=0.333$ m, $P_0=\dfrac{20(10)(2)(0.333)^2}{(4\pi)^2(1000)^2}$. This is $2.8\times10^{-7}$ W, so $\mathbf{-65.5}$ dBW
+   *Now the "not needed" numbers are used. The gains must be ratios: 10 dBi = 10 and 3 dBi = 2. The distance is in metres, like λ.*
 
 The sheet writes −65.6 "dBm", but it is dBW (−35.5 dBm). It cancels, so the answer does not change.
 :::
@@ -4247,15 +4606,53 @@ Minimum cell radius? This was also question 1 of Assignment 1.
 !hint The drawing shows i = j = 2. Find N first, then do the same as 1.9.
 !ar نفس الفكرة: $N=12$ يعني $D=6R$ والتداخل على بعد $5R$.
 ---
-1. $N=4+4+4=\mathbf{12}$, so $D=6R$ and the interferer is at $5R$
-2. $S=P_0-20\log R$
-3. $I=P_0-25\log(5R)=P_0-17.47-25\log R$
-4. $\dfrac SI=17.47+5\log R=20$
-5. $\log R=\dfrac{2.53}5=0.505$
-6. $R=\mathbf{3.2}$ km
-7. The 50 W, the gains and the frequency were not needed. Say in one line that they cancel.
-:::
+| Number | Symbol and name | When you use it |
+|---|---|---|
+| 2 and 2 | $i$ and $j$, steps to the co-channel cell | to find $N$, then $D$ |
+| 20 dB | $(S/I)_{min}$, the S/I you need | at the end, $S-I=20$ |
+| 2 | $n_1$, exponent in your own cell | in the signal $S$ |
+| 2.5 | $n_2$, exponent of the interferer | in the interference $I$ |
+| 50 W | $P_t$, transmitted power | **not used**, it cancels |
+| 30 and 10 dBi | $G_b$ and $G_m$, the gains | **not used**, they cancel |
 
+**Find:** $R$, the smallest cell radius. $d_0=1$ km as in 1.9.
+
+**Main rule:** two exponents again, so write S and I in dB and subtract.
+$$S=P_0-10n_1\log R\qquad I=P_0-10n_2\log(D-R)$$
+---
+1. **Cluster size**
+   **Rule:** $N=i^2+ij+j^2$
+   **Substitute:** $N=4+4+4=\mathbf{12}$
+   *In 1.9 N was given. Here the drawing gives i and j, so this step is extra.*
+2. **Reuse distance**
+   **Rule:** $D=\sqrt{3N}\,R$
+   **Substitute:** $D=\sqrt{36}\,R=\mathbf{6R}$
+   *It tells you where the interferer is.*
+3. **Distance from the interferer to you**
+   **Rule:** $d_I=D-R$
+   **Substitute:** $d_I=6R-R=\mathbf{5R}$
+   *You stand on the edge nearest to it, the worst place.*
+4. **The signal**
+   **Rule:** $S=P_0-10n_1\log R$
+   **Substitute:** $S=P_0-20\log R$
+   *Your tower is R away with $n_1=2$.*
+5. **The interference**
+   **Rule:** $I=P_0-10n_2\log(D-R)$
+   **Substitute:** $I=P_0-25\log(5R)=P_0-17.47-25\log R$
+   *The interferer uses its own exponent 2.5. $25\log5=17.47$ is a number, and only log R stays unknown.*
+6. **Subtract**
+   **Rule:** $\dfrac SI\,[\text{dB}]=S-I$
+   **Substitute:** $S-I=\mathbf{17.47+5\log R}$
+   *$P_0$ is the same in both, so it goes away. Write one line that the 50 W, the gains and the frequency cancel.*
+7. **Put in the needed value**
+   **Rule:** $S-I=\left(\dfrac SI\right)_{min}$
+   **Substitute:** $17.47+5\log R=20$, so $\log R=\dfrac{2.53}5=\mathbf{0.505}$
+   *At the smallest radius the S/I is exactly 20 dB.*
+8. **Take the log away**
+   **Rule:** $R=10^{\log R}$
+   **Substitute:** $R=10^{0.505}=\mathbf{3.2}$ km
+   *10 to the power is the opposite of log. It is larger than in 1.9, although 20 dB is easier, because $n_2-n_1$ is only 0.5 and the S/I grows slowly with R.*
+:::
 === sheet2 | sheets | Sheet 2 | Handoff and trunking | Problem set 2 solution, recalculated, homework included
 This sheet has two ideas only: **handoff** (two distances and a speed) and **trunking** (the Erlang B table). When the first question of each idea is clear, the others are the same steps.
 !ar شيت الـ handoff والـ trunking. نفس الخطوات في كل سؤال، فلو فهمت أول واحد الباقي سهل.

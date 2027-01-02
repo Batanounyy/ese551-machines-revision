@@ -188,7 +188,8 @@ def blocks(ls,part=0):
             elif kind in LABEL: out+=f'<aside class="box {kind}"><p class="bt"><span class="tag">{LABEL[kind]}</span> {inline(title)}</p>{blocks(inner)}</aside>'
             elif kind in('ex','q'):
                 k=inner.index('---') if '---' in inner else len(inner)
-                sol=blocks(inner[k+1:]) if k<len(inner) else ''
+                sol=inner[k+1:];g=sol.index('---') if '---' in sol else -1  # a second --- : names of the numbers and the main rule come before the steps
+                sol=(f'<div class="giv">{blocks(sol[:g])}</div>' if g>0 else '')+blocks(sol[g+1:])
                 out+=f'<section class="work {kind}"><h3>{inline(title)}</h3>{f"<p class=src>{html.escape(src)}</p>" if src else ""}{blocks(inner[:k])}'+(f'<details class="sol"><summary>Solution</summary><div>{sol}</div></details>' if sol else '')+'</section>'
             else: raise SystemExit('unknown block '+kind)
         else: buf.append(l)
