@@ -2091,645 +2091,1119 @@ Q: EDGE is faster because... [[EDGE أسرع لأن...]]
 
 === lec4 | lectures | Chapter 4 | UMTS (3G) and WCDMA | Chapter 4, 75 slides
 ## Specifications
-!ar الـ 3G قناة واحدة عريضة **5 MHz**، وكله بيبعت في نفس الوقت على نفس التردد، والفرق في **الكود**.
-!ar احفظ: chip rate = **3.84 Mcps**، والـ frame = 10 ms = 15 slot، و QPSK نزول و BPSK طلوع.
-!ar السرعة 2 Mb/s جوه المباني و 384 kb/s في العربية.
-2G problems: coverage, low speed, quality, latency. 3G goals: capacity, spectral efficiency, multimedia, **2 Mb/s** indoors (below 10 km/h), **384 kb/s** up to 120 km/h, global roaming, works with 2G. Standard by **3GPP**.
+!ar **مواصفات الجيل التالت (UMTS)**
+### 1. Why 3G [[ليه الجيل التالت]]
+GSM could not give fast Internet, because its channel of 200 kHz is too narrow. 3G starts again with a wide channel of **5 MHz** that all users share at the same time. [[GSM مقدرش يدي إنترنت سريع لأن قناته 200 kHz ضيقة. الـ 3G بدأ من جديد بقناة عريضة **5 MHz** كل الناس بتشارك فيها في نفس الوقت.]]
 
+**Problems of 2G:** coverage, low speed, quality, latency (delay). [[**مشاكل 2G:** التغطية، والسرعة القليلة، والجودة، والتأخير (latency).]]
+
+**Goals of 3G:** high capacity, better use of the spectrum, quality of service, security, multimedia, several services at once, roaming, and work together with 2G. [[**أهداف 3G:** سعة عالية، واستخدام أحسن للطيف، وجودة خدمة، وأمان، ووسائط، وكذا خدمة مع بعض، وتجوال، ويشتغل مع 2G.]]
+
+**Speed:** **2 Mb/s** indoors or below 10 km/h, **384 kb/s** in a car up to 120 km/h. A fast user has a bad, quickly changing channel. [[**السرعة:** **2 Mb/s** جوه المباني أو تحت 10 km/h، و **384 kb/s** في العربية لحد 120 km/h. المستخدم السريع قناته وحشة وبتتغير بسرعة.]]
+### 2. The words [[الكلمات]]
+::: sym
+UMTS | Universal mobile telecommunications system: the European 3G | النظام العالمي للاتصالات المتنقلة: الـ 3G الأوروبي
+WCDMA | Wideband code division multiple access: the radio of UMTS | وصول متعدد بتقسيم الأكواد عريض النطاق: راديو UMTS
+3GPP | Third generation partnership project: the group that writes the standard | مشروع شراكة الجيل التالت: المجموعة اللي بتكتب المواصفات
+Chip | One small piece of the code. It is much shorter than a bit | شريحة: قطعة صغيرة من الكود، أقصر بكتير من الـ bit
+Mcps | Million chips per second | مليون chip في الثانية
+USIM | Universal subscriber identity module: the 3G SIM | شريحة الجيل التالت
+QPSK | Quadrature phase shift keying: 2 bits per symbol | إزاحة طور رباعية: 2 bits في الرمز
+BPSK | Binary phase shift keying: 1 bit per symbol | إزاحة طور ثنائية: bit واحد في الرمز
+:::
+### 3. The table to learn [[الجدول اللي تحفظه]]
 | | UMTS |
 |---|---|
-| Uplink / downlink | 1920 to 1980 / 2110 to 2170 MHz, duplex distance 190 MHz |
-| Channel | **5 MHz** |
-| Access | **WCDMA**: same time, same frequency, different **code** |
-| Chip rate | **3.84 Mcps** |
-| Frame | 10 ms = 38400 chips = 15 slots of 2560 chips |
-| Spreading factor | 4 to 256 up, 4 to 512 down |
-| Modulation | QPSK down, BPSK up |
-| Security | 128-bit, **mutual** authentication with USIM |
+| Uplink / downlink [[الصاعد / النازل]] | 1920 to 1980 / 2110 to 2170 MHz |
+| Duplex distance [[مسافة الازدواج]] | 190 MHz |
+| Channel [[عرض القناة]] | **5 MHz** |
+| Access [[الوصول]] | **WCDMA**: same time, same frequency, different **code** [[نفس الوقت ونفس التردد، والكود مختلف]] |
+| Chip rate [[سرعة الـ chips]] | **3.84 Mcps** |
+| Frame [[الإطار]] | 10 ms = 15 slots [[10 ms = 15 فترة]] |
+| Spreading factor [[معامل النشر]] | 4 to 256 up, 4 to 512 down [[من 4 لـ 256 صاعد، ومن 4 لـ 512 نازل]] |
+| Modulation [[التضمين]] | QPSK down, BPSK up [[QPSK نازل و BPSK صاعد]] |
+| Security [[الأمان]] | 128-bit, **mutual** authentication [[128 bit، وتحقق متبادل]] |
+### 4. Numbers that belong together [[أرقام مربوطة ببعض]]
+1. A frame lasts 10 ms, so it has $3.84\times10^6\times0.01=38400$ chips. [[الإطار 10 ms، يبقى فيه 38400 chip.]]
+2. It has 15 slots, so each slot has $\dfrac{38400}{15}=2560$ chips. [[فيه 15 فترة، يبقى الفترة 2560 chip.]]
+3. 15 slots in 10 ms are **1500 slots per second**. That is why power control works 1500 times per second. [[15 فترة في 10 ms يعني **1500 فترة في الثانية**. عشان كده التحكم في القدرة بيشتغل 1500 مرة في الثانية.]]
 
+**Why is 3.84 Mcps less than 5 MHz?** The filter needs some space at both sides, so that it does not disturb the next carrier. [[**ليه 3.84 Mcps أقل من 5 MHz؟** الفلتر محتاج مسافة على الجنبين عشان ميأثرش على الحامل اللي جنبه.]]
+
+**Mutual authentication:** the network checks you, and your USIM also checks the network. So a false base station is found. [[**التحقق المتبادل:** الشبكة بتتأكد منك، والـ USIM بتاعتك كمان بتتأكد من الشبكة. فالبرج المزيف بيتكشف.]]
+### 5. Extra details of the slides [[تفاصيل زيادة من السلايدات]]
+- **3GPP members:** ARIB and TTC (Japan), ATIS (USA), CCSA (China), ETSI (Europe), TTA (Korea). [[**أعضاء 3GPP:** من اليابان وأمريكا والصين وأوروبا وكوريا.]]
+- **Other bands:** TDD 1900 to 1920 and 2010 to 2025 MHz. Satellite 1980 to 2010 and 2170 to 2200 MHz. [[**نطاقات تانية:** TDD من 1900 لـ 1920 ومن 2010 لـ 2025 MHz. والأقمار من 1980 لـ 2010 ومن 2170 لـ 2200 MHz.]]
+- **Channel number:** the carrier moves in steps of 200 kHz, and $UARFCN=5f_{MHz}$. So 1922.6 MHz is number 9613. [[**رقم القناة:** الحامل بيتحرك بخطوات 200 kHz، و UARFCN = 5 × التردد بالـ MHz. يعني 1922.6 MHz رقمها 9613.]]
+- **Error protection:** convolutional code for voice, **turbo code** for data. [[**الحماية من الأخطاء:** convolutional code للصوت، و **turbo code** للبيانات.]]
+
+| Modulation [[التضمين]] | Bits [[عدد الـ bits]] | Used for [[مستخدم في]] |
+|---|---|---|
+| BPSK | 1 | pilot and synchronisation, very robust [[الإشارة الدليلية والتزامن، متين جدا]] |
+| QPSK | 2 | voice, data and control [[صوت وبيانات وتحكم]] |
+| 16-QAM | 4 | HSDPA, needs a good signal [[محتاج إشارة كويسة]] |
+| 64-QAM | 6 | HSPA+, very sensitive [[حساس جدا]] |
+!end
 ::: mcq
-Q: The WCDMA channel is...
+Q: The WCDMA channel is... [[قناة WCDMA عرضها...]]
 - 200 kHz
 - 1.25 MHz
 * 5 MHz
 - 20 MHz
-> 25 times wider than GSM.
-Q: One UMTS frame has...
-- 8 slots
-* 15 slots
-- 20 slots
-- 26 slots
-> 10 ms, so 1500 slots per second.
-Q: In UMTS the users are separated by...
-- time
-- frequency
-* code
-- power
+> 25 times wider than GSM. [[أعرض من GSM بـ 25 مرة.]]
+Q: One UMTS frame has... [[إطار UMTS الواحد فيه...]]
+- 8 slots [[8 فترات]]
+* 15 slots [[15 فترة]]
+- 20 slots [[20 فترة]]
+- 26 slots [[26 فترة]]
+> 10 ms, so 1500 slots per second. [[10 ms، يعني 1500 فترة في الثانية.]]
+Q: In UMTS the users are separated by... [[في UMTS المستخدمين بيتفصلوا بـ...]]
+- time [[الوقت]]
+- frequency [[التردد]]
+* code [[الكود]]
+- power [[القدرة]]
 > WCDMA.
 :::
 
 ## Spreading
-!ar **الإرسال:** اضرب كل bit في الكود (chips)، واجمع كل المستخدمين. **الاستقبال:** اضرب الإشارة في كودك، اجمع، واقسم على طول الكود.
-!ar موجب يعني +1، سالب يعني −1، **صفر يعني الكود ده محدش استخدمه**.
-!ar $SF=\dfrac{3840}{R_b}$ والـ $R_b$ بالـ kb/s. سرعة عالية يعني SF صغير.
-!app cdma
+!ar **نشر الإشارة بالكود (spreading)**
+### 1. The trick [[الفكرة]]
+Each bit is multiplied by a fast sequence of +1 and −1. This sequence is the **code**, and each small piece of it is a **chip**. [[كل bit بيتضرب في تسلسل سريع من +1 و −1. التسلسل ده هو **الكود**، وكل قطعة صغيرة منه اسمها **chip**.]]
+
+If one bit has 8 chips, the **spreading factor** is 8. The signal becomes 8 times faster, so it is 8 times wider in frequency and 8 times lower in power density. It can even hide under the noise. [[لو الـ bit فيه 8 chips يبقى **معامل النشر** 8. الإشارة تبقى أسرع 8 مرات، يعني أعرض في التردد 8 مرات وأوطى 8 مرات. ممكن كمان تستخبى تحت الضوضاء.]]
+
 !fig dsss | Multiply by the code: narrow and tall becomes wide and low. Multiply again: back to narrow.
+!ar اضرب في الكود: الضيق العالي يبقى عريض وواطي. اضرب تاني: يرجع ضيق.
+
+**Why does it come back?** $(+1)(+1)=1$ and $(-1)(-1)=1$. So when the receiver multiplies by the same code again, the code disappears and the bit is left. [[**ليه بيرجع؟** لأن $(+1)(+1)=1$ و $(-1)(-1)=1$. فلما المستقبِل يضرب في نفس الكود تاني، الكود يختفي والـ bit يفضل.]]
+
+Noise and other users do not fit your code, so they stay spread out, and a narrow filter removes most of them. [[الضوضاء والمستخدمين التانيين مش ماشيين مع كودك، فيفضلوا منشورين، وفلتر ضيق يشيل معظمهم.]]
+### 2. Symbols of this part [[رموز الجزء ده]]
+::: sym
+$R_{chip}$ | Chip rate, always 3.84 Mcps = 3840 kcps | سرعة الـ chips، دايما 3.84 Mcps | Mcps
+$R_{bit}$ | Bit rate of the user | سرعة بيانات المستخدم | kb/s
+$T_{chip}$ | Time of one chip | زمن الـ chip الواحدة | s
+$T_{bit}$ | Time of one bit | زمن الـ bit الواحد | s
+$SF$ | Spreading factor: how many chips are in one bit | معامل النشر: كام chip في الـ bit | none
+$G_p$ | Processing gain: how much the receiver wins by despreading. It equals SF | كسب المعالجة: المستقبِل بيكسب قد إيه لما يفك النشر. وهو نفسه SF | none or dB
+$S/N$ | Signal to noise ratio | نسبة الإشارة إلى الضوضاء | ratio or dB
+$C_j(i)$ | Chip number $i$ of the code number $j$: +1 or −1 | الـ chip رقم $i$ في الكود رقم $j$: +1 أو −1 | none
+:::
+### 3. The spreading factor [[معامل النشر]]
 ::: rule Spreading factor
 $$SF=\frac{T_{bit}}{T_{chip}}=\frac{R_{chip}}{R_{bit}}=G_p\qquad R_{chip}=3.84\text{ Mcps}$$
 $$\left(\frac SN\right)_{out}=\left(\frac SN\right)_{in}G_p\qquad\text{in dB: add }10\log G_p$$
-High bit rate = **small** SF. Low bit rate = large SF.
+With $R_{bit}$ in kb/s: $SF=\dfrac{3840}{R_{bit}}$ [[لو السرعة بالـ kb/s: اقسم 3840 عليها.]]
+
+High bit rate = **small** SF. Low bit rate = large SF. [[سرعة عالية = SF **صغير**. سرعة قليلة = SF كبير.]]
 :::
-**To despread**: the receiver needs the same code, **synchronised**. Multiply chip by chip, add over one bit. Positive sum: bit +1. Negative: bit −1. **Zero: the code was not used.**
+### 4. Many users: orthogonal codes [[مستخدمين كتير: أكواد متعامدة]]
+Two codes are **orthogonal** when you multiply them chip by chip, add, and get 0. [[الكودين **متعامدين (orthogonal)** لما تضربهم chip في chip وتجمع ويطلع 0.]]
+
 ::: rule Orthogonal codes
 $$\sum_iC_j(i)C_k(i)=0$$
-**OVSF tree**: from a code $C$ make $(C,\ C)$ and $(C,\ -C)$. SF 4 codes: 1111, 11−1−1, 1−11−1, 1−1−11.
+Here $j$ and $k$ are two different codes, and $i$ counts the chips. [[$j$ و $k$ كودين مختلفين، و $i$ بيعد الـ chips.]]
 :::
-!fig ovsf | The code tree. If a code is used, nothing below it can be used.
-::: ex Two users, by hand {Method of figures 4.7 to 4.9}
-$C_1=(1,-1,1,-1)$ sends +1. $C_2=(1,1,-1,-1)$ sends −1. Find the signal in the air and recover both.
----
-1. User 1: $(1,-1,1,-1)$. User 2: $(-1,-1,1,1)$. Sum: $\mathbf{(0,-2,2,0)}$
-2. × $C_1$: $(0,2,2,0)$, sum $+4$, $4/4=\mathbf{+1}$
-3. × $C_2$: $(0,-2,-2,0)$, sum $-4$, $-4/4=\mathbf{-1}$
-:::
-
 ::: easy Why the others disappear
-Your code and the other codes are orthogonal: multiply them chip by chip, add, and you get zero. So when you multiply the mixed signal by your code, your own bit adds up to a big number, and every other user adds up to nothing.
-!ar كودك وأكواد غيرك **orthogonal**: لو ضربتهم واجمعت تلاقي صفر. فلما تضرب الإشارة المخلوطة في كودك، الـ bit بتاعتك تكبر وكل الباقي يطلع صفر.
+You multiply the mixed signal by your code. Your own bit adds up to a big number, and every other user adds up to nothing. [[بتضرب الإشارة المخلوطة في كودك. الـ bit بتاعك يتجمع لرقم كبير، وكل مستخدم تاني يتجمع لصفر.]]
 :::
+**Codes must start together.** Move one of two orthogonal codes by one chip and the sum is no longer 0. In the downlink one tower sends them all, so it is easy. [[**الأكواد لازم تبدأ مع بعض.** لو كود اتأخر chip واحدة، الجمع مش هيبقى صفر. في النازل برج واحد بيبعتهم كلهم فالموضوع سهل.]]
+### 5. By hand: send and receive [[بإيدك: ابعت واستقبل]]
+1. Write the bits as +1 and −1. [[اكتب الـ bits كـ +1 و −1.]]
+2. Row of each user = bit × code. [[سطر كل مستخدم = الـ bit × الكود.]]
+3. Signal in the air = add the columns. [[الإشارة في الهوا = اجمع عمود عمود.]]
+4. Receiver = air × code, add, and divide by the code length. [[المستقبِل = الهوا × الكود، اجمع، واقسم على طول الكود.]]
+
+**Read the result.** Positive: bit +1. Negative: bit −1. **Zero: nobody used this code.** [[**اقرا الناتج:** موجب يعني +1. سالب يعني −1. **صفر يعني محدش استخدم الكود ده.**]]
+
+::: ex Two users, by hand {Method of figures 4.7 to 4.9}
+$C_1=(1,-1,1,-1)$ sends +1. $C_2=(1,1,-1,-1)$ sends −1. Find the signal in the air and recover both. [[الكود الأول بيبعت +1 والتاني بيبعت −1. هات الإشارة في الهوا وارجع بالاتنين.]]
+---
+1. User 1: $(1,-1,1,-1)$. User 2: $(-1,-1,1,1)$. Sum: $\mathbf{(0,-2,2,0)}$ [[سطر كل مستخدم، وبعدين اجمع الأعمدة.]]
+2. Receiver 1, × $C_1$: $(0,2,2,0)$, sum $+4$, $4/4=\mathbf{+1}$ [[اضرب في الكود الأول واجمع واقسم على 4.]]
+3. Receiver 2, × $C_2$: $(0,-2,-2,0)$, sum $-4$, $-4/4=\mathbf{-1}$ [[اضرب في الكود التاني واجمع واقسم على 4.]]
+:::
+**Two users with different SF:** SF 8 and SF 4 can send together. In the time of one SF 8 bit the other user sends two bits. Each receiver adds over its **own** code length. [[**مستخدمين بـ SF مختلف:** SF 8 و SF 4 ينفع يبعتوا مع بعض. في زمن bit واحد من SF 8 التاني يبعت اتنين. وكل مستقبِل يجمع على طول كوده **هو**.]]
+### 6. The code tree OVSF [[شجرة الأكواد OVSF]]
+**OVSF** means orthogonal variable spreading factor. From a code $C$ you make two children: $(C,\ C)$ and $(C,\ -C)$. [[**OVSF** يعني معامل نشر متغير متعامد. من أي كود $C$ بتعمل اتنين: $(C,\ C)$ و $(C,\ -C)$.]]
+
+!fig ovsf | The code tree. If a code is used, nothing below it can be used.
+!ar شجرة الأكواد. لو كود اتستخدم، كل اللي تحته ممنوع.
+
+- The four codes of SF 4: $(1,1,1,1)$, $(1,1,-1,-1)$, $(1,-1,1,-1)$, $(1,-1,-1,1)$ [[أكواد SF 4 الأربعة.]]
+- Codes of different lengths can work together only if none is the parent or child of another. A parent is repeated inside its children, so they are not orthogonal. [[أكواد بأطوال مختلفة ينفع تشتغل مع بعض لو مفيش واحد أب أو ابن للتاني. الأب متكرر جوه أولاده، فمش متعامدين.]]
+- A fast user needs a short code, and a short code blocks a large part of the tree. [[المستخدم السريع محتاج كود قصير، والكود القصير بيقفل جزء كبير من الشجرة.]]
+!end
+!app cdma
 ::: q Try it: three users
-$C_1=(1,1,1,1)$ sends −1, $C_2=(1,-1,1,-1)$ sends +1, $C_3=(1,1,-1,-1)$ sends +1. Signal in the air? Recover user 3. Is $C_4=(1,-1,-1,1)$ in use?
+$C_1=(1,1,1,1)$ sends −1, $C_2=(1,-1,1,-1)$ sends +1, $C_3=(1,1,-1,-1)$ sends +1. Signal in the air? Recover user 3. Is $C_4=(1,-1,-1,1)$ in use? [[هات الإشارة في الهوا، وارجع بالمستخدم 3. وهل الكود $C_4$ مستخدم؟]]
 !hint Make a table: one row for each user, then add the columns.
 !ar اعمل جدول: سطر لكل مستخدم، وبعدين اجمع عمود عمود.
 ---
-1. User 1: $(-1,-1,-1,-1)$. User 2: $(1,-1,1,-1)$. User 3: $(1,1,-1,-1)$
-2. Add the columns: $\mathbf{(1,-1,-1,-3)}$
-3. × $C_3$: $1-1+1+3=4$, $4/4=\mathbf{+1}$ ✓
-4. × $C_4$: $1+1+1-3=\mathbf0$: nobody uses this code
+1. User 1: $(-1,-1,-1,-1)$. User 2: $(1,-1,1,-1)$. User 3: $(1,1,-1,-1)$ [[سطر كل مستخدم = الـ bit × الكود.]]
+2. Add the columns: $\mathbf{(1,-1,-1,-3)}$ [[اجمع الأعمدة.]]
+3. × $C_3$: $1-1+1+3=4$, $4/4=\mathbf{+1}$ ✓ [[اضرب في الكود 3 واجمع واقسم على 4.]]
+4. × $C_4$: $1+1+1-3=\mathbf0$: nobody uses this code [[اضرب في الكود 4: طلع صفر، يبقى محدش بيستخدمه.]]
 :::
 !do spread
 !do snr
 !app tree
 !do ovsf
 ::: mcq
-Q: $R_{bit}=30$ kb/s. SF =
+Q: $R_{bit}=30$ kb/s. SF = [[السرعة 30 kb/s. معامل النشر كام؟]]
 - 256
 * 128
 - 64
 - 512
 > $3840/30$.
-Q: Code (1,1,−1,−1) and which code are orthogonal?
+Q: Code (1,1,−1,−1) and which code are orthogonal? [[الكود (1,1,−1,−1) متعامد مع أنهي كود؟]]
 - (1,1,−1,−1)
 - (−1,−1,1,1)
 * (1,−1,1,−1)
 - (1,1,−1,1)
 > $1-1-1+1=0$.
-Q: You multiply by a code, add, and get 0. This means...
-- the bit is 0
-- the bit is −1
-* nobody sends with this code
-- the noise is high
-> A bit is always +1 or −1.
+Q: You multiply by a code, add, and get 0. This means... [[ضربت في كود وجمعت وطلع 0. ده معناه...]]
+- the bit is 0 [[الـ bit بصفر]]
+- the bit is −1 [[الـ bit بـ −1]]
+* nobody sends with this code [[محدش بيبعت بالكود ده]]
+- the noise is high [[الضوضاء عالية]]
+> A bit is always +1 or −1. [[الـ bit دايما +1 أو −1.]]
 :::
 
 ## Capacity
-!ar كام مستخدم في الخلية؟ فيه حدين:
-!ar **حد التداخل:** $N=\dfrac{G_p}{(E_b/I_0)(1+rif)}+1$ وقرب لتحت. **حد الأكواد:** $\dfrac{3840}{R_{code}}$. خد **الأصغر**.
-!ar **أهم غلطة:** تسيب $E_b/I_0$ بالـ dB. حوله لرقم الأول.
+!ar **السعة: كام مستخدم في الخلية**
+### 1. Why there is no fixed number [[ليه مفيش عدد ثابت]]
+In FDMA and TDMA the cell is full when the last channel is taken. In CDMA there is no last channel. Each new user is noise for all the others. [[في FDMA و TDMA الخلية بتتملي لما آخر قناة تتاخد. في CDMA مفيش آخر قناة. كل مستخدم جديد هو ضوضاء على الباقيين.]]
+
+The cell is full when the noise is so high that the needed quality is no longer reached. This is called **soft capacity**. [[الخلية تتملي لما الضوضاء تعلى لدرجة إن الجودة المطلوبة متتحققش. ده اسمه **سعة مرنة (soft capacity)**.]]
+
+::: easy A party with loud music
+Everybody talks at the same time. Each new guest makes the room a little louder. When it is too loud to understand your friend, the room is full. There is no fixed number of chairs. [[حفلة كله بيتكلم فيها في نفس الوقت. كل ضيف جديد بيزود الدوشة شوية. لما متعرفش تسمع صاحبك يبقى المكان اتملى. مفيش عدد كراسي ثابت.]]
+
+If people speak more quietly (power control) or are silent half of the time (voice activity), more guests fit. [[لو الناس وطت صوتها (التحكم في القدرة) أو سكتت نص الوقت (voice activity)، يدخل ناس أكتر.]]
+:::
+### 2. Symbols of this part [[رموز الجزء ده]]
+::: sym
+$N$ | Number of users in the cell | عدد المستخدمين في الخلية | users
+$G_p$ | Processing gain, $R_{chip}/R_{bit}$ | كسب المعالجة | ratio
+$E_b$ | Energy of one bit | طاقة الـ bit الواحد | J
+$I_0$ | Interference density: interference in each Hz | كثافة التداخل: التداخل في كل Hz | W/Hz
+$E_b/I_0$ | Quality that the service needs | الجودة اللي الخدمة محتاجاها | ratio or dB
+$rif$ | Interference from the other cells as a part of your own. 0 for a single cell | تداخل الخلايا التانية كنسبة من تداخل خليتك. 0 لو خلية واحدة | none
+$P_s$ | Power of one user at the tower | قدرة المستخدم الواحد عند البرج | W
+$I$ | Interference from all other users | التداخل من كل المستخدمين التانيين | W
+$R_{code}$ | Channel rate of one code, also called Walsh rate | سرعة قناة الكود الواحد، واسمها كمان Walsh rate | kb/s
+$N_{Walsh}$ | Number of codes | عدد الأكواد | codes
+:::
+::: watch N again
+In Chapter 1 $N$ was the cluster size. Here $N$ is the number of **users**. In some questions $N$ is also the **noise power** in watts, so look at the unit. [[في Chapter 1 كان $N$ حجم المجموعة. هنا $N$ هو عدد **المستخدمين**. وفي شوية مسائل $N$ هي **قدرة الضوضاء** بالـ W، فبص على الوحدة.]]
+:::
+### 3. Where the formula comes from [[القانون جاي منين]]
+Assume one cell, perfect power control, and every user arrives with the same power $P_s$. [[افرض خلية واحدة وتحكم مثالي في القدرة، وكل المستخدمين بيوصلوا بنفس القدرة $P_s$.]]
+
+1. Interference from the others: $I=(N-1)P_s$ [[التداخل من الباقيين.]]
+2. Its density: $I_0=\dfrac I{R_{chip}}$ [[كثافته: اقسم على عرض النطاق.]]
+3. Energy of one bit: $E_b=\dfrac{P_s}{R_{bit}}$ [[طاقة الـ bit: القدرة على السرعة.]]
+4. Divide: $\dfrac{E_b}{I_0}=\dfrac{R_{chip}/R_{bit}}{N-1}=\dfrac{G_p}{N-1}$ [[اقسم الاتنين على بعض.]]
+5. Solve for $N$: $N=\dfrac{G_p}{E_b/I_0}+1$ [[هات $N$.]]
+6. Other cells add interference too, so divide by $(1+rif)$. [[الخلايا التانية كمان بتزود تداخل، فاقسم على $(1+rif)$.]]
+### 4. Two limits, take the smaller [[حدين، خد الأصغر]]
 ::: rule Users per cell
 $$N=\frac{G_p}{(E_b/I_0)(1+rif)}+1\qquad N_{Walsh}=\frac{R_{chip}}{R_{code}}\qquad N_{max}=\min(N,\ N_{Walsh})$$
-$E_b/I_0$ as a **ratio**, not dB. $rif$ = interference from other cells (0 for a single cell).
+$E_b/I_0$ must be a **ratio**, not dB. Round $N$ **down**. [[$E_b/I_0$ لازم **نسبة عادية** مش dB. وقرب $N$ **لتحت**.]]
 :::
-**Soft capacity**: there is no fixed number of channels. Each new user adds a little noise for everybody.
+1. **Interference limit:** calculate $N$ from the formula. [[**حد التداخل:** احسب $N$ من القانون.]]
+2. **Code limit:** in the downlink each user needs a code, so count the codes: $3840/R_{code}$. [[**حد الأكواد:** في النازل كل مستخدم محتاج كود، فعد الأكواد.]]
+3. The answer is the **smaller** number. [[الإجابة هي الرقم **الأصغر**.]]
+### 5. Solved examples [[أمثلة محلولة]]
 ::: ex Users {Chapter 4, example 4.1}
-$R_{bit}=15$ kb/s, $E_b/I_0=9$ dB.
+$R_{bit}=15$ kb/s, $E_b/I_0=9$ dB. How many users in a single cell? [[كام مستخدم في خلية واحدة؟]]
 ---
-1. $G_p=\dfrac{R_{chip}}{R_{bit}}=\dfrac{3840}{15}=\mathbf{256}$
-2. $E_b/I_0=10^{0.9}=\mathbf{7.94}$
-3. $N=\dfrac{256}{7.94}+1=33.2$, down to $\mathbf{33}$ users
+1. $G_p=\dfrac{R_{chip}}{R_{bit}}=\dfrac{3840}{15}=\mathbf{256}$ [[كسب المعالجة.]]
+2. $E_b/I_0=10^{0.9}=\mathbf{7.94}$ [[حوّل الـ dB لنسبة.]]
+3. $N=\dfrac{256}{7.94}+1=33.2$, down to $\mathbf{33}$ users [[عوض وقرب لتحت.]]
 :::
 ::: ex Signal to noise {Chapter 4, examples 4.2 and 4.3}
-(a) 4.8 kb/s, $P_s=25$ mW, $N=2$ W. (b) 9.6 kb/s, $G_p=26.02$ dB, 15 mW, 1.5 W.
+(a) 4.8 kb/s, $P_s=25$ mW, noise $N=2$ W. (b) 9.6 kb/s, $G_p=26.02$ dB, $P_s=15$ mW, $N=1.5$ W. Find S/N before and after despreading. [[هات S/N قبل فك النشر وبعده. هنا $N$ هي قدرة الضوضاء.]]
 ---
 **(a)**
 
-1. $G_p=\dfrac{3840}{4.8}=\mathbf{800}=29.03$ dB
-2. In: $\dfrac{0.025}2=0.0125=\mathbf{-19.03}$ dB
-3. Out: $-19.03+29.03=\mathbf{10}$ dB
+1. $G_p=\dfrac{3840}{4.8}=\mathbf{800}=29.03$ dB [[كسب المعالجة.]]
+2. In: $\dfrac{0.025}2=0.0125=\mathbf{-19.03}$ dB [[قبل فك النشر: الإشارة على الضوضاء.]]
+3. Out: $-19.03+29.03=\mathbf{10}$ dB [[بعد فك النشر: زود كسب المعالجة.]]
 
 **(b)**
 
-1. $G_p=10^{2.602}=\mathbf{400}$, $R_{chip}=400(9.6)=\mathbf{3.84}$ Mcps
-2. In: $\dfrac{0.015}{1.5}=0.01=\mathbf{-20}$ dB
-3. Out: $0.01(400)=4=\mathbf6$ dB
+1. $G_p=10^{2.602}=\mathbf{400}$, $R_{chip}=400(9.6)=\mathbf{3.84}$ Mcps [[حوّل الكسب لنسبة، وهات سرعة الـ chips.]]
+2. In: $\dfrac{0.015}{1.5}=0.01=\mathbf{-20}$ dB [[قبل فك النشر.]]
+3. Out: $0.01(400)=4=\mathbf6$ dB [[بعد فك النشر: اضرب في الكسب.]]
 :::
 ::: ex Chip rate from the users {Chapter 4, example 4.4}
-$E_b/I_0=10$ dB, 3.84 kb/s, 101 users.
+$E_b/I_0=10$ dB, 3.84 kb/s, 101 users. Find the chip rate. [[عندك 101 مستخدم. هات سرعة الـ chips.]]
 ---
-1. Turn the formula: $N-1=\dfrac{G_p}{E_b/I_0}$, so $G_p=(N-1)\dfrac{E_b}{I_0}$
-2. $G_p=(101-1)(10)=\mathbf{1000}$
-3. $R_{chip}=G_pR_{bit}=1000(3.84\text{ kb/s})=\mathbf{3.84}$ Mcps
+1. Turn the formula: $N-1=\dfrac{G_p}{E_b/I_0}$, so $G_p=(N-1)\dfrac{E_b}{I_0}$ [[اعكس القانون.]]
+2. $G_p=(101-1)(10)=\mathbf{1000}$ [[عوض. 10 dB يعني 10.]]
+3. $R_{chip}=G_pR_{bit}=1000(3.84\text{ kb/s})=\mathbf{3.84}$ Mcps [[اضرب في سرعة البيانات.]]
 :::
 ::: ex Interference or codes? {Chapter 4, example 4.5}
-7.5 kb/s, Walsh rate 30 kb/s. (a) 10 dB, rif 0.6 (b) 5 dB, 0.6 (c) 5 dB, 0.2.
+7.5 kb/s, Walsh rate 30 kb/s. (a) 10 dB, rif 0.6 (b) 5 dB, rif 0.6 (c) 5 dB, rif 0.2. How many users in each case? [[كام مستخدم في كل حالة؟]]
 ---
-1. $G_p=\dfrac{3840}{7.5}=\mathbf{512}$
-2. Codes: $\dfrac{3840}{30}=\mathbf{128}$
-3. (a) $\dfrac{512}{10(1.6)}+1=\mathbf{33}$ users (the slide writes 32)
-4. (b) $\dfrac{512}{3.16(1.6)}+1=102.2$, so $\mathbf{102}$ users (the slide writes 89)
-5. (c) $\dfrac{512}{3.16(1.2)}+1=135.9$, more than the codes, so $\mathbf{128}$ users
+1. $G_p=\dfrac{3840}{7.5}=\mathbf{512}$ [[كسب المعالجة، واحد في التلات حالات.]]
+2. Codes: $\dfrac{3840}{30}=\mathbf{128}$ [[حد الأكواد.]]
+3. (a) $\dfrac{512}{10(1.6)}+1=\mathbf{33}$ users (the slide writes 32) [[(أ) أقل من 128، يبقى 33. السلايد كاتب 32.]]
+4. (b) $\dfrac{512}{3.16(1.6)}+1=102.2$, so $\mathbf{102}$ users (the slide writes 89) [[(ب) 5 dB تساوي 3.16. الناتج 102. السلايد كاتب 89.]]
+5. (c) $\dfrac{512}{3.16(1.2)}+1=135.9$, more than the codes, so $\mathbf{128}$ users [[(ج) الناتج أكبر من عدد الأكواد، فخد 128.]]
 :::
+### 6. What makes room for more users [[إيه اللي بيدخل ناس أكتر]]
+- A lower $E_b/I_0$, from better coding. [[$E_b/I_0$ أقل، من تشفير أحسن.]]
+- A slower service, which has a larger $G_p$. [[خدمة أبطأ، فكسب المعالجة أكبر.]]
+- Silence in the speech (voice activity), sectors, and good power control. [[السكوت في الكلام، والقطاعات، وتحكم كويس في القدرة.]]
 
-::: easy A party with loud music
-Everybody talks at the same time. Each new guest makes the room a little louder. When it is too loud to understand your friend, the room is full. There is no fixed number of chairs: that is soft capacity. If people speak more quietly (power control) or are silent half of the time (voice activity), more guests fit.
-!ar حفلة كله بيتكلم فيها. كل ضيف جديد بيزود الدوشة شوية. لما متعرفش تسمع صاحبك يبقى المكان اتملى. مفيش عدد كراسي ثابت، وده معنى **soft capacity**. لو الناس وطت صوتها (power control) يدخل ناس أكتر.
-:::
+**Cell breathing.** When many users come, the noise rises and far users cannot reach the tower any more. The cell becomes smaller. When they leave, it grows again. [[**تنفس الخلية (cell breathing):** لما ناس كتير تدخل الضوضاء تعلى، والبعيد ميقدرش يوصل للبرج. فالخلية تصغر. ولما يمشوا تكبر تاني.]]
+!end
 ::: q Try it: users of one cell
-12.2 kb/s voice, $E_b/I_0=6$ dB, rif = 0.4, code rate 60 kb/s. How many users?
+12.2 kb/s voice, $E_b/I_0=6$ dB, rif = 0.4, code rate 60 kb/s. How many users? [[كام مستخدم؟]]
 !hint Calculate both limits and take the smaller one.
 !ar احسب الحدين وخد الأصغر.
 ---
-1. $G_p=3840/12.2=\mathbf{314.8}$
-2. $6\text{ dB}=10^{0.6}=\mathbf{3.98}$
-3. $N=\dfrac{314.8}{3.98(1.4)}+1=57.5$, so **57** (round down)
-4. Codes: $3840/60=\mathbf{64}$
-5. The smaller one: **57** users. Interference is the limit.
+1. $G_p=3840/12.2=\mathbf{314.8}$ [[كسب المعالجة.]]
+2. $6\text{ dB}=10^{0.6}=\mathbf{3.98}$ [[حوّل الـ dB لنسبة.]]
+3. $N=\dfrac{314.8}{3.98(1.4)}+1=57.5$, so **57** (round down) [[حد التداخل، وقرب لتحت.]]
+4. Codes: $3840/60=\mathbf{64}$ [[حد الأكواد.]]
+5. The smaller one: **57** users. Interference is the limit. [[الأصغر 57. يبقى التداخل هو اللي بيحدد.]]
 :::
 !do wusers
 ::: mcq
-Q: 10 dB in the user formula must be written as...
+Q: 10 dB in the user formula must be written as... [[10 dB في قانون المستخدمين تتكتب...]]
 * 10
 - 1
 - 100
 - 0.1
-> $10^{1}$. For 5 dB it is 3.16.
-Q: The formula gives 140, but there are 128 codes. Users?
+> $10^{1}$. For 5 dB it is 3.16. [[و 5 dB تبقى 3.16.]]
+Q: The formula gives 140, but there are 128 codes. Users? [[القانون طلع 140، بس عندنا 128 كود. كام مستخدم؟]]
 - 140
 * 128
 - 268
 - 12
-> Take the smaller limit.
-Q: A user who is silent half of the time...
-* makes room for more users
-- uses more codes
-- lowers the chip rate
-- changes the frequency
-> Less interference.
+> Take the smaller limit. [[خد الحد الأصغر.]]
+Q: A user who is silent half of the time... [[المستخدم اللي ساكت نص الوقت...]]
+* makes room for more users [[بيسيب مكان لناس أكتر]]
+- uses more codes [[بيستخدم أكواد أكتر]]
+- lowers the chip rate [[بيقلل سرعة الـ chips]]
+- changes the frequency [[بيغير التردد]]
+> Less interference. [[تداخل أقل.]]
 :::
 
 ## Codes in WCDMA
-!ar نوعين أكواد: **Channelization (OVSF)** بيفرد الإشارة. **Scrambling** بيميز صاحبها ومش بيغير الـ bandwidth.
-!ar **نزول:** الـ scrambling للخلية، والـ channelization للمستخدمين جواها. **طلوع:** الـ scrambling للموبايل، والـ channelization لخدمات نفس الموبايل.
-| | Channelization (OVSF) | Scrambling (PN, Gold) |
-|---|---|---|
-| Changes the bandwidth? | **yes**, it spreads | **no** |
-| Downlink | separates **users in one cell** | separates **cells** (512 primary) |
-| Uplink | separates **services of one user** | separates **users** |
-| How many | SF codes | $2^{18}-1$ down, $2^{24}$ up |
+!ar **نوعين الأكواد في WCDMA**
+### 1. Two codes, one after the other [[كودين ورا بعض]]
+A WCDMA signal is multiplied by **two** codes. [[إشارة WCDMA بتتضرب في كودين.]]
+
+1. **Channelization code** (OVSF). It is short and orthogonal. It does the spreading, so it changes the bandwidth. Its length is the SF. [[**كود القناة (channelization):** قصير ومتعامد. هو اللي بينشر، فبيغير عرض النطاق. وطوله هو الـ SF.]]
+2. **Scrambling code.** It is long and looks like noise. It has the same speed as the chips, so the bandwidth does **not** change. It is a signature: it says who sent the signal. [[**كود الخلط (scrambling):** طويل وشكله زي الضوضاء. سرعته نفس سرعة الـ chips، فعرض النطاق **مش** بيتغير. هو زي التوقيع: بيقول مين اللي بعت.]]
+### 2. Why we need both [[ليه محتاجين الاتنين]]
+There are only a few OVSF codes, and they are orthogonal only when they start together. Two towers, or two phones, do not start together. [[أكواد OVSF قليلة، ومتعامدة بس لو بدأت مع بعض. وبرجين أو موبايلين مش بيبدأوا مع بعض.]]
+
+So each source gets its own scrambling code. Then it can use the whole OVSF tree again. [[فكل مصدر ياخد كود خلط خاص بيه، وبعدها يستخدم شجرة OVSF كلها من جديد.]]
 
 ::: easy Family name and first name
-The scrambling code is the family name, the channelization code is the first name. Downlink: the family is the cell, the first names are its users. Uplink: the family is the phone, the first names are its services (data, video, control). Two families can use the same first names without confusion.
-!ar الـ scrambling هو اسم العيلة، والـ channelization هو الاسم الأول. في النزول العيلة هي الخلية. في الطلوع العيلة هي الموبايل. وعيلتين ممكن يستخدموا نفس الأسماء الأولى عادي.
+The scrambling code is the family name, the channelization code is the first name. Two families can use the same first names without confusion. [[كود الخلط هو اسم العيلة، وكود القناة هو الاسم الأول. وعيلتين ممكن يستخدموا نفس الأسماء الأولى عادي.]]
 :::
+### 3. Downlink and uplink [[النازل والصاعد]]
+| | Channelization (OVSF) [[كود القناة]] | Scrambling (PN, Gold) [[كود الخلط]] |
+|---|---|---|
+| **Changes the bandwidth?** [[بيغير عرض النطاق؟]] | **yes**, it spreads [[أيوه، بينشر]] | **no** [[لأ]] |
+| **Downlink** [[النازل]] | separates **users in one cell** [[بيفصل مستخدمين الخلية]] | separates **cells** [[بيفصل الخلايا]] |
+| **Uplink** [[الصاعد]] | separates **services of one user** [[بيفصل خدمات المستخدم الواحد]] | separates **users** [[بيفصل المستخدمين]] |
+| **Length** [[الطول]] | 4 to 512 chips down, 4 to 256 up [[من 4 لـ 512 نازل، ومن 4 لـ 256 صاعد]] | 38400 chips, one frame of 10 ms [[38400 chip، إطار كامل]] |
+| **How many** [[العدد]] | as many as the SF [[بعدد الـ SF]] | down: **512** primary codes for cells. Up: $2^{24}$ [[نازل: 512 أساسي للخلايا. صاعد: $2^{24}$]] |
+
+**PN** means pseudo noise: a sequence that looks random. **Gold** codes are one family of PN codes. [[**PN** يعني شبه ضوضاء: تسلسل شكله عشوائي. وأكواد **Gold** عيلة منها.]]
+
+In the downlink $2^{18}-1$ scrambling codes exist, 8192 are used, and 512 of them are primary. [[في النازل فيه $2^{18}-1$ كود خلط، بيتستخدم منهم 8192، و 512 منهم أساسي.]]
+### 4. What changes in a handoff [[إيه اللي بيتغير في الـ handoff]]
+1. **Downlink:** the phone moves to another tower. The source is new, so the **scrambling code changes**, and the phone gets free channelization codes there. [[**النازل:** الموبايل راح لبرج تاني. المصدر اتغير، فـ**كود الخلط يتغير**، والموبايل ياخد أكواد قناة فاضية هناك.]]
+2. **Uplink:** the phone is still the same source, so **nothing changes**. [[**الصاعد:** الموبايل هو نفس المصدر، فـ**مفيش حاجة تتغير**.]]
+
+Problem 4.11 in [Sheet 5](#sheet5) asks exactly this. Solve it after this part. [[مسألة 4.11 في [Sheet 5](#sheet5) بتسأل عن ده بالظبط. حلها بعد الجزء ده.]]
+### 5. Why the reuse factor is 1 [[ليه معامل إعادة الاستخدام 1]]
+Cells are separated by codes, so every cell can use the same 5 MHz. The cluster size is 1, and no frequency planning is needed. [[الخلايا بتتفصل بالأكواد، فكل خلية تستخدم نفس الـ 5 MHz. حجم المجموعة 1، ومش محتاجين تخطيط ترددات.]]
+
+**Name of a code:** $C_{ch,SF,k}$, where $SF$ is the length and $k$ is the number of the code, from 0 to $SF-1$. [[**اسم الكود:** $C_{ch,SF,k}$، و $SF$ هو الطول، و $k$ رقم الكود من 0 لـ $SF-1$.]]
+!end
 ::: mcq
-Q: In the downlink, different cells are separated by...
-- channelization codes
-* scrambling codes
-- time slots
-- frequencies
-> Channelization codes separate the users inside the cell.
-Q: In the uplink, two phones are separated by...
-- channelization codes
-* scrambling codes
-- time slots
-- carriers
-> Each phone has its own scrambling code.
-Q: Which code changes the bandwidth?
-* channelization
-- scrambling
-- both
-- neither
-> It spreads the signal.
+Q: In the downlink, different cells are separated by... [[في النازل الخلايا المختلفة بتتفصل بـ...]]
+- channelization codes [[أكواد القناة]]
+* scrambling codes [[أكواد الخلط]]
+- time slots [[فترات زمنية]]
+- frequencies [[ترددات]]
+> Channelization codes separate the users inside the cell. [[أكواد القناة بتفصل المستخدمين جوه الخلية.]]
+Q: In the uplink, two phones are separated by... [[في الصاعد موبايلين بيتفصلوا بـ...]]
+- channelization codes [[أكواد القناة]]
+* scrambling codes [[أكواد الخلط]]
+- time slots [[فترات زمنية]]
+- carriers [[حوامل]]
+> Each phone has its own scrambling code. [[كل موبايل له كود خلط لوحده.]]
+Q: Which code changes the bandwidth? [[أنهي كود بيغير عرض النطاق؟]]
+* channelization [[كود القناة]]
+- scrambling [[كود الخلط]]
+- both [[الاتنين]]
+- neither [[ولا واحد]]
+> It spreads the signal. [[هو اللي بينشر الإشارة.]]
 :::
 
 ## Architecture (learn this drawing)
-!ar **الرسمة:** UE ← Node B ← RNC ← Core. والوصلات: **Uu** ثم **Iub** ثم **Iu**. وبين الـ RNCs: **Iur**.
-!ar Node B هو الـ BTS بتاع 3G، والـ RNC هو الـ BSC. الـ core فيه نصين: مكالمات (MSC, GMSC) وداتا (SGSN, GGSN).
+!ar **بناء شبكة UMTS (احفظ الرسمة)**
+### 1. Learn the path first [[احفظ الطريق الأول]]
 !fig umts | UE, UTRAN and core network, with the interface names.
+!ar الموبايل (UE)، وشبكة الراديو (UTRAN)، وقلب الشبكة، مع أسامي الوصلات.
+
+1. The phone (**UE**) talks to the tower (**Node B**). This link is **Uu**. [[الموبايل (**UE**) بيكلم البرج (**Node B**). الوصلة **Uu**.]]
+2. The Node B talks to its controller, the **RNC**. This link is **Iub**. [[الـ Node B بيكلم المتحكم **RNC**. الوصلة **Iub**.]]
+3. Two RNCs talk to each other. This link is **Iur**, and it is new in 3G. [[اتنين RNC بيكلموا بعض. الوصلة **Iur**، ودي جديدة في 3G.]]
+4. The RNC talks to the core network. This link is **Iu**. [[الـ RNC بيكلم قلب الشبكة. الوصلة **Iu**.]]
+5. The core has two halves: calls through **MSC** and **GMSC**, data through **SGSN** and **GGSN**. [[القلب نصين: المكالمات عن طريق **MSC** و **GMSC**، والبيانات عن طريق **SGSN** و **GGSN**.]]
+### 2. Every block: name and job [[كل مربع: اسمه وشغلته]]
+::: sym
+UE | User equipment: the phone. It is ME + USIM | جهاز المستخدم: الموبايل. وهو ME + USIM
+Node B | The base station of 3G, like the BTS | محطة الـ 3G، زي الـ BTS
+RNC | Radio network controller, like the BSC | متحكم شبكة الراديو، زي الـ BSC
+RNS | Radio network subsystem: one RNC with its Node Bs | نظام الراديو: RNC واحد مع الـ Node Bs بتاعته
+UTRAN | UMTS terrestrial radio access network: all RNCs and Node Bs | شبكة الوصول الراديوي: كل الـ RNCs والـ Node Bs
+CN | Core network | قلب الشبكة
+SGSN | Serving GPRS support node: serves the phone for data | عقدة الخدمة: بتخدم الموبايل في البيانات
+GGSN | Gateway GPRS support node: the door to the Internet | عقدة البوابة: باب الإنترنت
+:::
+The HLR, AuC and EIR are shared by both halves, as in GSM. [[الـ HLR والـ AuC والـ EIR مشتركين بين النصين، زي GSM.]]
+### 3. The interfaces [[الوصلات]]
 | Interface [[الوصلة]] | Between [[بين]] |
 |---|---|
-| **Cu** | USIM and ME |
-| **Uu** | UE and Node B (radio) |
-| **Iub** | Node B and RNC |
-| **Iur** | RNC and RNC (**soft handover**) |
-| **Iu** | RNC and core network (IuCS, IuPS) |
+| **Cu** | USIM and ME [[الشريحة والجهاز]] |
+| **Uu** | UE and Node B, the radio [[الموبايل والبرج، الراديو]] |
+| **Iub** | Node B and RNC [[البرج والمتحكم]] |
+| **Iur** | RNC and RNC, for **soft handover** [[متحكم ومتحكم، للنقل الناعم]] |
+| **Iu** | RNC and core network. IuCS for calls, IuPS for data [[المتحكم والقلب. IuCS للمكالمات و IuPS للبيانات]] |
+### 4. Who does what [[مين بيعمل إيه]]
+The Node B is simple: it sends, receives and does the fast power control. The RNC is the brain. [[الـ Node B بسيط: يبعت ويستقبل ويعمل التحكم السريع في القدرة. والـ RNC هو المخ.]]
 
-- **Node B** (= BTS): radio, modulation, CDMA coding, **closed loop** power control.
-- **RNC** (= BSC): admission, handover, channel allocation, ciphering, **open loop** and outer loop power control.
-- **Core**: circuit switched (MSC, GMSC) and packet switched (SGSN, GGSN). HLR, AuC, EIR shared.
-
+| Node B | RNC |
+|---|---|
+| sends and receives, modulation [[إرسال واستقبال وتضمين]] | admission control: who may enter [[التحكم في القبول: مين يدخل]] |
+| spreading and channel coding [[النشر وتشفير القناة]] | channel allocation and packet scheduling [[توزيع القنوات وجدولة الحزم]] |
+| error handling [[التعامل مع الأخطاء]] | handover control [[التحكم في النقل]] |
+| **inner loop** power control [[الحلقة الداخلية للقدرة]] | **open loop** and **outer loop** power control [[الحلقة المفتوحة والخارجية للقدرة]] |
+| | ciphering, broadcast, cutting and joining packets [[التشفير والإذاعة وتقطيع الحزم وتجميعها]] |
+### 5. What is new against GSM [[إيه الجديد عن GSM]]
+- **Iur.** In GSM two BSCs never talk. In 3G a phone in soft handover can be connected to two Node Bs under different RNCs. The two RNCs must join the signals, so they need a link. [[**Iur:** في GSM مفيش BSC بيكلم BSC. في 3G الموبايل في النقل الناعم ممكن يبقى متوصل باتنين Node B تحت اتنين RNC مختلفين. لازم يجمعوا الإشارتين، فمحتاجين وصلة.]]
+- **Soft and softer.** Soft handover: two Node Bs at the same time. Softer handover: two sectors of the same Node B. [[**ناعم وأنعم:** soft يعني اتنين Node B في نفس الوقت. softer يعني قطاعين في نفس الـ Node B.]]
+- **Working with GSM.** The BSC reaches the MSC over A and the SGSN over Gb. The RNC reaches the MSC over Iu-CS and the SGSN over Iu-PS. Both share one core. [[**الشغل مع GSM:** الـ BSC بيوصل للـ MSC بـ A وللـ SGSN بـ Gb. والـ RNC بيوصل للـ MSC بـ Iu-CS وللـ SGSN بـ Iu-PS. والاتنين على نفس القلب.]]
+- Inside the core **ATM** (asynchronous transfer mode) is used: AAL2 for calls, AAL5 for packets. [[جوه القلب بيتستخدم **ATM** (نمط النقل غير المتزامن): AAL2 للمكالمات و AAL5 للحزم.]]
+!end
 !app build umts
 ::: mcq
-Q: The interface used for soft handover between RNCs?
+Q: The interface used for soft handover between RNCs? [[أنهي وصلة للنقل الناعم بين الـ RNCs؟]]
 - Iub
 - Uu
 * Iur
 - Iu
-> r between two RNCs.
-Q: Node B and RNC are connected with...
+> r between two RNCs. [[الـ r بين اتنين RNC.]]
+Q: Node B and RNC are connected with... [[الـ Node B والـ RNC متوصلين بـ...]]
 - Uu
 * Iub
 - Iur
 - Iu
-> b for the base station.
-Q: Data packets go through...
-- MSC and GMSC
-* SGSN and GGSN
+> b for the base station. [[الـ b يعني base station.]]
+Q: Data packets go through... [[حزم البيانات بتعدي من...]]
+- MSC and GMSC [[MSC و GMSC]]
+* SGSN and GGSN [[SGSN و GGSN]]
 - TRAU
 - EIR
-> The packet part of the core.
+> The packet part of the core. [[جزء الحزم في القلب.]]
 :::
 
 ## Channels
-!ar 3 طبقات: **Logical** نوع المعلومة. **Transport** طريقة النقل. **Physical** التردد والكود الفعلي.
-!ar احفظ اللي طالع من الموبايل: **RACH** و **CPCH** بس.
-**Logical** = what type of information. **Transport** = how it is sent. **Physical** = the real frequency and code.
-| Logical | |
-|---|---|
-| DTCH (both), CTCH (down) | traffic |
-| BCCH, PCCH (down), DCCH, CCCH (both) | control |
+!ar **قنوات UMTS: تلات طبقات**
+### 1. Three layers, three questions [[تلات طبقات وتلات أسئلة]]
+Three layers describe the same data from three sides. [[3 طبقات بتوصف نفس البيانات من 3 نواحي.]]
 
-| Transport | Direction [[الاتجاه]] |
-|---|---|
-| DCH | both, dedicated |
-| DSCH, BCH, PCH, FACH | down [[نازل]] |
-| RACH, CPCH | **up** [[طالع]] |
+1. **Logical channel: what is it?** User traffic or control. [[**القناة المنطقية: دي إيه؟** بيانات مستخدم ولا تحكم.]]
+2. **Transport channel: how is it sent?** Alone or shared, and with which protection. [[**قناة النقل: بتتبعت إزاي؟** لوحدها ولا مشتركة، وبأنهي حماية.]]
+3. **Physical channel: where is it really?** A carrier frequency and a code. [[**القناة المادية: فين بالظبط؟** تردد حامل وكود.]]
 
 ::: easy A letter
-Logical = what you write. Transport = the envelope and the service (normal, express, shared). Physical = the actual van and road. The same letter can travel in different envelopes.
-!ar زي الجواب: Logical هو الكلام المكتوب. Transport هو الظرف ونوع البريد. Physical هو العربية والطريق.
+Logical = what you write. Transport = the envelope and the service (normal, express, shared). Physical = the actual van and road. [[المنطقية هي الكلام المكتوب. والنقل هو الظرف ونوع البريد. والمادية هي العربية والطريق.]]
 :::
+**Example.** You open a web page. Logical: DTCH, because it is traffic. Transport: DCH, because you have a dedicated channel. Physical: a carrier with the code $C_{16,3}$. [[**مثال:** بتفتح صفحة ويب. منطقية: DTCH لأنها بيانات. نقل: DCH لأن ليك قناة مخصصة. مادية: حامل معاه الكود $C_{16,3}$.]]
+### 2. Logical channels [[القنوات المنطقية]]
+| Logical channel [[القناة المنطقية]] | Direction [[الاتجاه]] | Carries [[بتشيل]] |
+|---|---|---|
+| **DTCH** dedicated traffic channel [[قناة حركة مخصصة]] | both [[الاتجاهين]] | data of one user [[بيانات مستخدم واحد]] |
+| **CTCH** common traffic channel [[قناة حركة مشتركة]] | down [[نازل]] | data for many users [[بيانات لناس كتير]] |
+| **BCCH** broadcast control channel [[قناة إذاعة التحكم]] | down [[نازل]] | cell information [[معلومات الخلية]] |
+| **PCCH** paging control channel [[قناة تحكم النداء]] | down [[نازل]] | paging [[النداء]] |
+| **DCCH** dedicated control channel [[قناة تحكم مخصصة]] | both [[الاتجاهين]] | control of one user [[تحكم لمستخدم واحد]] |
+| **CCCH** common control channel [[قناة تحكم مشتركة]] | both [[الاتجاهين]] | control before a connection [[تحكم قبل الاتصال]] |
+### 3. Transport channels [[قنوات النقل]]
+| Transport channel [[قناة النقل]] | Direction [[الاتجاه]] | For [[لـ]] |
+|---|---|---|
+| **DCH** dedicated channel [[قناة مخصصة]] | both [[الاتجاهين]] | one user [[مستخدم واحد]] |
+| **DSCH** downlink shared channel [[قناة نازلة مشتركة]] | down [[نازل]] | shared data, together with a DCH [[بيانات مشتركة، مع DCH]] |
+| **BCH** broadcast channel [[قناة الإذاعة]] | down [[نازل]] | cell and system information [[معلومات الخلية والنظام]] |
+| **PCH** paging channel [[قناة النداء]] | down [[نازل]] | paging [[النداء]] |
+| **FACH** forward access channel [[قناة الوصول الأمامية]] | down [[نازل]] | the answer of the RNC to a phone [[رد الـ RNC على الموبايل]] |
+| **RACH** random access channel [[قناة الوصول العشوائي]] | **up** [[طالع]] | the phone asks for access [[الموبايل بيطلب دخول]] |
+| **CPCH** common packet channel [[قناة حزم مشتركة]] | **up** [[طالع]] | small packets, with fast power control [[حزم صغيرة، مع تحكم سريع في القدرة]] |
+
+**Remember the direction:** only **RACH** and **CPCH** go up alone. Broadcast and paging always go down. [[**احفظ الاتجاه:** **RACH** و **CPCH** بس هما اللي طالعين لوحدهم. والإذاعة والنداء دايما نازلين.]]
+
+Data is sent in **transport blocks**. One block takes 10 ms or a multiple of it. [[البيانات بتتبعت في **كتل نقل (transport blocks)**. الكتلة 10 ms أو مضاعفاتها.]]
+!end
 ::: mcq
-Q: "How the data is sent" describes...
-- logical channels
-* transport channels
-- physical channels
-- scrambling
-> Logical is what, physical is the real code.
-Q: Which transport channel goes up?
+Q: "How the data is sent" describes... [["البيانات بتتبعت إزاي" ده وصف...]]
+- logical channels [[القنوات المنطقية]]
+* transport channels [[قنوات النقل]]
+- physical channels [[القنوات المادية]]
+- scrambling [[الخلط]]
+> Logical is what, physical is the real code. [[المنطقية يعني إيه هي، والمادية هي الكود الفعلي.]]
+Q: Which transport channel goes up? [[أنهي قناة نقل طالعة؟]]
 - PCH
 - BCH
 - FACH
 * RACH
-> The phone asks for access.
-Q: A physical channel in WCDMA is defined by...
-- a time slot only
-* a frequency and codes
-- a phone number
-- the RNC
-> In GSM it is a carrier and a slot.
+> The phone asks for access. [[الموبايل بيطلب دخول.]]
+Q: A physical channel in WCDMA is defined by... [[القناة المادية في WCDMA بتتحدد بـ...]]
+- a time slot only [[فترة زمنية بس]]
+* a frequency and codes [[تردد وأكواد]]
+- a phone number [[رقم تليفون]]
+- the RNC [[الـ RNC]]
+> In GSM it is a carrier and a slot. [[في GSM هي حامل وفترة زمنية.]]
 :::
 
 ## Power control
-!ar ليه power control؟ عشان الـ near-far، وعشان السعة، وعشان البطارية.
-!ar **Open:** في الأول بس، الموبايل بيخمن. **Inner:** الـ Node B بيقول زود أو قلل **1500 مرة في الثانية**. **Outer:** الـ RNC بيغير الهدف نفسه (SIR target) حسب الأخطاء.
-Why: near-far effect, less interference = **more capacity**, battery.
+!ar **التحكم في القدرة**
+### 1. Why [[ليه]]
+All users share one frequency. A phone that is too loud destroys the cell for everybody. Power control keeps each phone at the **lowest power that still works**. [[كل المستخدمين على تردد واحد. موبايل صوته عالي يبوظ الخلية على الكل. التحكم في القدرة بيخلي كل موبايل على **أقل قدرة تكفي**.]]
+
+| Direction [[الاتجاه]] | Why control the power [[ليه نتحكم في القدرة]] |
+|---|---|
+| **Uplink** [[الصاعد]] | near-far effect, more capacity, battery [[تأثير القريب والبعيد، وسعة أكتر، والبطارية]] |
+| **Downlink** [[النازل]] | less interference to other cells, save base station power [[تداخل أقل على الخلايا التانية، وتوفير قدرة البرج]] |
+### 2. The words [[الكلمات]]
+::: sym
+SIR | Signal to interference ratio, measured at the receiver | نسبة الإشارة إلى التداخل، بتتقاس عند المستقبِل
+SIR target | The SIR that the loop tries to keep | الـ SIR المطلوب اللي الحلقة بتحاول تحافظ عليه
+BLER | Block error rate: the part of the blocks that arrive wrong | معدل خطأ الكتل: نسبة الكتل اللي بتوصل غلط
+TPC | Transmit power control bits: "up" or "down" | bits التحكم في القدرة: "زود" أو "قلل"
+Pilot | A known signal that the tower always sends | إشارة دليلية: إشارة معروفة البرج بيبعتها دايما
+:::
+### 3. Three loops in order [[تلات حلقات بالترتيب]]
 !fig pc | Inner loop between Node B and UE, outer loop between RNC and Node B.
-| Loop | Who [[مين]] | How often |
+!ar الحلقة الداخلية بين Node B والموبايل، والخارجية بين RNC و Node B.
+
+1. **Open loop, before the connection.** The phone has no instructions yet. It measures the pilot, guesses the loss and starts with low power. If there is no answer, it tries again a little louder. [[**الحلقة المفتوحة، قبل الاتصال:** الموبايل لسه معندوش تعليمات. يقيس الـ pilot، ويخمن الفقد، ويبدأ بقدرة قليلة. لو محدش رد، يحاول تاني أعلى شوية.]]
+2. **Inner loop, during the connection.** In every slot the Node B compares the SIR with the target. Too low: "up". Too high: "down". That is **1500 times per second**, faster than fast fading. [[**الحلقة الداخلية، أثناء الاتصال:** في كل فترة الـ Node B يقارن الـ SIR بالمطلوب. قليل: "زود". كتير: "قلل". ده **1500 مرة في الثانية**، أسرع من الخفوت السريع.]]
+3. **Outer loop, slowly.** The RNC counts the wrong blocks (BLER). Too many errors: raise the SIR target. No errors at all: lower it, because power is wasted. [[**الحلقة الخارجية، ببطء:** الـ RNC يعد الكتل الغلط (BLER). أخطاء كتير: يعلّي الـ SIR المطلوب. مفيش أخطاء خالص: يقلله، لأن القدرة بتضيع.]]
+
+The open loop guess is not exact, because uplink and downlink have different frequencies and fade differently. [[تخمين الحلقة المفتوحة مش دقيق، لأن الصاعد والنازل على ترددين مختلفين وخفوتهم مختلف.]]
+### 4. The table to learn [[الجدول اللي تحفظه]]
+| Loop [[الحلقة]] | Who [[مين]] | How often [[كل قد إيه]] |
 |---|---|---|
-| **Open** | UE estimates the loss from the downlink pilot, sends, raises the power until it gets an answer | only at the start |
-| **Inner (closed)** | Node B compares SIR with the target, sends **TPC** bits | **1500 times per second** |
-| **Outer (closed)** | RNC compares BLER with the target, changes the SIR target | every 10 ms or more |
+| **Open** [[المفتوحة]] | the phone alone [[الموبايل لوحده]] | only at the start [[في البداية بس]] |
+| **Inner (closed)** [[الداخلية (مقفولة)]] | Node B sends TPC bits to the phone [[الـ Node B يبعت TPC للموبايل]] | **1500 times per second** [[1500 مرة في الثانية]] |
+| **Outer (closed)** [[الخارجية (مقفولة)]] | RNC changes the SIR target in the Node B [[الـ RNC يغير المطلوب في الـ Node B]] | every 10 ms or more [[كل 10 ms أو أكتر]] |
+
+**One sentence for the exam:** the outer loop sets the target, the inner loop follows it, the open loop starts it. [[**جملة للامتحان:** الخارجية بتحدد المطلوب، والداخلية بتمشي وراه، والمفتوحة بتبدأ.]]
 
 ::: easy Driving a car
-Open loop: you guess the first pressure on the pedal. Inner loop: your foot makes tiny corrections all the time to keep 60. Outer loop: you decide that the target should be 50 because the road is wet.
-!ar Open: بتخمن أول دوسة بنزين. Inner: رجلك بتظبط كل لحظة عشان تفضل على 60. Outer: قررت إن الهدف يبقى 50 عشان الأرض مبلولة.
+Open loop: you guess the first pressure on the pedal. Inner loop: your foot makes tiny corrections all the time to keep 60. Outer loop: you decide that the target should be 50 because the road is wet. [[المفتوحة: بتخمن أول دوسة بنزين. الداخلية: رجلك بتظبط كل لحظة عشان تفضل على 60. الخارجية: قررت إن المطلوب يبقى 50 عشان الأرض مبلولة.]]
 :::
+!end
 ::: mcq
-Q: The inner loop power control runs at...
+Q: The inner loop power control runs at... [[الحلقة الداخلية بتشتغل على...]]
 - 100 Hz
 * 1500 Hz
 - 15 Hz
 - 3.84 MHz
-> Once in each slot: 15 slots per 10 ms.
-Q: Which loop changes the SIR target?
-- open
-- inner
-* outer
-- none
-> The RNC looks at the block errors.
-Q: The TPC bits are sent by...
+> Once in each slot: 15 slots per 10 ms. [[مرة في كل فترة: 15 فترة كل 10 ms.]]
+Q: Which loop changes the SIR target? [[أنهي حلقة بتغير الـ SIR المطلوب؟]]
+- open [[المفتوحة]]
+- inner [[الداخلية]]
+* outer [[الخارجية]]
+- none [[ولا واحدة]]
+> The RNC looks at the block errors. [[الـ RNC بيبص على أخطاء الكتل.]]
+Q: The TPC bits are sent by... [[الـ TPC bits بيبعتها...]]
 * Node B
 - RNC
 - MSC
 - HLR
-> Up or down, 1500 times each second.
+> Up or down, 1500 times each second. [[زود أو قلل، 1500 مرة في الثانية.]]
 :::
 
 ## Evolution
-!ar **HSDPA** (3.5G) نزول أسرع لحد 14.4 Mb/s، و **HSUPA** طلوع لحد 5.76.
-!ar **القانون:** $R=\dfrac{3.84\times bits\times rate\times codes}{16}$ والـ SF دايما **16**، والـ TTI = 2 ms.
-!ar **الـ schedulers:** Round Robin بالدور. Max SIR للأقوى. Proportional Fair بين الاتنين.
-| | Release [[الإصدار]] | Generation [[الجيل]] | Speed [[السرعة]] |
-|---|---|---|---|
-| UMTS | R99, R4 | 3G | 2 Mb/s |
-| **HSDPA** | R5 | 3.5G | 14.4 Mb/s down |
-| **HSUPA** | R6 | 3.75G | 5.76 Mb/s up (one slide says 15.76, a slip) |
-| HSPA+ | R7 | 3.9G | 21 down, 12 up, MIMO, 64-QAM |
-| Dual cell HSPA+ | R8 | 3.9G | 42 Mb/s |
+!ar **تطور 3G: HSDPA و HSUPA و HSPA+**
+### 1. The big change [[التغيير الكبير]]
+The first 3G (Release 99) gives each user a fixed rate and changes the **power** to follow the channel. HSDPA does the opposite: the power is constant and the **speed** changes. [[أول 3G (Release 99) بيدي كل مستخدم سرعة ثابتة ويغير **القدرة** حسب القناة. HSDPA بيعمل العكس: القدرة ثابتة و**السرعة** بتتغير.]]
 
-**Six ideas of HSDPA**: adaptive modulation and coding (power fixed, rate changes), fast scheduling in **Node B**, **H-ARQ** with soft combining, short **TTI 2 ms** (was 10), new channels (HS-DSCH, HS-SCCH, HS-PDSCH with **SF 16**, HS-DPCCH), new MAC-hs.
-| Scheduler | Gives the channel to | Result [[النتيجة]] |
+| | Release 99 | HSDPA |
 |---|---|---|
-| Round Robin | each in turn | fair time, poor speed |
-| Proportional Fair | best **relative** quality | good and fair |
-| Max SIR | best quality | fastest, not fair |
-::: rule HSDPA throughput
-$$R=\frac{3.84\text{ Mcps}\times\text{bits per symbol}\times\text{code rate}\times\text{codes}}{SF=16}$$
-16-QAM, rate ¾, 5 codes: $\dfrac{3.84(4)(0.75)(5)}{16}=\mathbf{3.6}$ Mb/s. Maximum: 16-QAM, rate 1, 15 codes: **14.4** Mb/s
-:::
+| **Near user** [[مستخدم قريب]] | less power, QPSK, rate 1/3 [[قدرة أقل]] | same power, **16-QAM, rate 3/4** [[نفس القدرة وسرعة أعلى]] |
+| **Far user** [[مستخدم بعيد]] | more power, QPSK, rate 1/3 [[قدرة أكتر]] | same power, **QPSK, rate 1/3** [[نفس القدرة وسرعة أقل]] |
 
+The phone reports the quality of the channel with the **CQI**. [[الموبايل بيبلغ عن جودة القناة بالـ **CQI**.]]
+### 2. The words [[الكلمات]]
+::: sym
+HSDPA | High-speed downlink packet access | وصول الحزم النازل عالي السرعة
+HSUPA | High-speed uplink packet access | وصول الحزم الصاعد عالي السرعة
+HSPA+ | Evolved high-speed packet access | وصول الحزم عالي السرعة المطور
+AMC | Adaptive modulation and coding | تضمين وتشفير متكيف
+CQI | Channel quality indicator | مؤشر جودة القناة
+H-ARQ | Hybrid automatic repeat request: ask again, but keep the bad copy | طلب إعادة تلقائي هجين: اطلب تاني بس احتفظ بالنسخة البايظة
+TTI | Transmission time interval: time of one packet | زمن الإرسال: وقت الحزمة الواحدة
+MIMO | Multiple input multiple output: several antennas at both sides | مداخل ومخارج متعددة: كذا هوائي في الناحيتين
+MAC-hs | The new layer in the Node B that controls HSDPA | الطبقة الجديدة في الـ Node B اللي بتتحكم في HSDPA
+:::
+### 3. The six ideas of HSDPA [[الست أفكار بتاعة HSDPA]]
+1. **Adaptive modulation and coding.** Good channel: 16-QAM and little protection. Bad channel: QPSK and much protection. [[**تضمين وتشفير متكيف:** قناة كويسة: 16-QAM وحماية قليلة. قناة وحشة: QPSK وحماية كتير.]]
+2. **Fast scheduling in the Node B.** The RNC is far away. The Node B knows the channel now, and gives the next 2 ms to a user with a good channel. [[**جدولة سريعة في الـ Node B:** الـ RNC بعيد. الـ Node B عارف القناة دلوقتي، فيدي الـ 2 ms الجاية لواحد قناته كويسة.]]
+3. **H-ARQ with soft combining.** A wrong packet is not thrown away. It is joined with the second copy. Two bad copies can make one good packet. [[**H-ARQ مع الدمج:** الحزمة الغلط مش بتترمي. بتتجمع مع النسخة التانية. نسختين وحشين ممكن يعملوا واحدة سليمة.]]
+4. **Short TTI of 2 ms** (before: 10 ms). Faster reaction and smaller delay. [[**TTI قصير 2 ms** (كان 10 ms): رد فعل أسرع وتأخير أقل.]]
+5. **New shared channels.** Up to 15 codes with **SF 16** are shared by all users. [[**قنوات مشتركة جديدة:** لحد 15 كود بـ **SF 16** كل المستخدمين بيشاركوا فيها.]]
+6. **New MAC-hs layer** in the Node B. It does points 1 to 3. [[**طبقة MAC-hs جديدة** في الـ Node B، بتعمل النقط من 1 لـ 3.]]
+
+| HSDPA channel [[قناة HSDPA]] | Direction and job [[الاتجاه والشغل]] | SF |
+|---|---|---|
+| **HS-PDSCH** | down, the data. It carries the transport channel HS-DSCH [[نازل، البيانات]] | **16** |
+| **HS-SCCH** | down, says who gets what [[نازل، مين ياخد إيه]] | 128 |
+| **HS-DPCCH** | up, ACK and CQI [[صاعد، التأكيد وجودة القناة]] | 256 |
+
+**ACK** means acknowledgement: "the packet arrived". [[**ACK** يعني تأكيد: "الحزمة وصلت".]]
+### 4. Three schedulers [[تلات طرق جدولة]]
+The scheduler decides who gets the next 2 ms. [[المجدول (scheduler) بيقرر مين ياخد الـ 2 ms الجاية.]]
+
+| Scheduler [[المجدول]] | Gives the channel to [[بيدي القناة لـ]] | Result [[النتيجة]] |
+|---|---|---|
+| **Round Robin** [[بالدور]] | each in turn [[كل واحد بدوره]] | fair time, poor speed [[عادل في الوقت وسرعته ضعيفة]] |
+| **Max SIR** [[أقوى إشارة]] | the best channel [[صاحب أحسن قناة]] | fastest, not fair [[الأسرع ومش عادل]] |
+| **Proportional Fair** [[عادل بالتناسب]] | the channel that is best against its own average [[اللي قناته أحسن من متوسطه هو]] | good and fair, the usual choice [[كويس وعادل، الاختيار المعتاد]] |
+### 5. Calculate the speed [[احسب السرعة]]
+::: rule HSDPA throughput
+$$R=\frac{3.84\text{ Mcps}\times b\times r\times n_c}{16}$$
+The 16 is the SF. It is always 16 in HSDPA. [[الـ 16 هي الـ SF، ودايما 16 في HSDPA.]]
+:::
+::: sym
+$R$ | Speed of the user (throughput) | سرعة المستخدم | Mb/s
+$b$ | Bits per symbol: QPSK 2, 16-QAM 4 | عدد الـ bits في الرمز: QPSK اتنين، 16-QAM أربعة | bits
+$r$ | Code rate: the part of the bits that is real data | نسبة التشفير: جزء الـ bits اللي بيانات حقيقية | none
+$n_c$ | Number of codes, 1 to 15 | عدد الأكواد، من 1 لـ 15 | codes
+:::
+1. 16-QAM, rate ¾, 5 codes: $\dfrac{3.84(4)(0.75)(5)}{16}=\mathbf{3.6}$ Mb/s [[مثال السلايد.]]
+2. The maximum is 16-QAM, rate 1, 15 codes: $\dfrac{3.84(4)(1)(15)}{16}=\mathbf{14.4}$ Mb/s [[أقصى سرعة.]]
+
+**Why 15 codes?** SF 16 gives 16 codes. One is kept for control, so 15 are for data. [[**ليه 15 كود؟** SF 16 بيدي 16 كود. واحد للتحكم، يبقى 15 للبيانات.]]
+### 6. The releases [[الإصدارات]]
+| | Release [[الإصدار]] | Speed [[السرعة]] |
+|---|---|---|
+| **UMTS**, 3G | R99, R4 | 2 Mb/s |
+| **HSDPA**, 3.5G | R5 | 14.4 Mb/s down [[نازل]] |
+| **HSUPA**, 3.75G | R6 | 5.76 Mb/s up [[صاعد]] |
+| **HSPA+**, 3.9G | R7 | 21 down, 12 up, with 64-QAM and MIMO [[21 نازل و 12 صاعد]] |
+| **Dual cell HSPA+**, 3.9G | R8 | 42 Mb/s, two carriers [[حاملين مع بعض]] |
+
+One slide says 15.76 for HSUPA. It is a slip: the right number is 5.76. [[سلايد كاتب 15.76 لـ HSUPA. دي غلطة، والصح 5.76.]]
+
+**HSUPA** (enhanced uplink) does the same ideas for the uplink: fast H-ARQ, scheduling in the Node B, and a TTI of 10 ms or 2 ms. New control channels: E-AGCH and E-RGCH give the permission, E-HICH sends the ACK. [[**HSUPA** بيعمل نفس الأفكار للصاعد: H-ARQ سريع، وجدولة في الـ Node B، و TTI إما 10 ms أو 2 ms. وقنوات تحكم جديدة: E-AGCH و E-RGCH بيدوا الإذن، و E-HICH بيبعت الـ ACK.]]
+
+Problem 4.14 in [Sheet 5](#sheet5) calculates the HSUPA channel rates. Solve it after this part. [[مسألة 4.14 في [Sheet 5](#sheet5) بتحسب سرعات قنوات HSUPA. حلها بعد الجزء ده.]]
+
+**HSPA+ speeds:** 64-QAM gives 21 Mb/s, MIMO with 16-QAM gives 28, and both together or two carriers give 42. Release 9 reaches 84 Mb/s. [[**سرعات HSPA+:** 64-QAM بيدي 21 Mb/s، و MIMO مع 16-QAM بيدي 28، والاتنين مع بعض أو حاملين بيدوا 42. و Release 9 بيوصل 84 Mb/s.]]
+!end
 ::: q Try it: HSDPA
-QPSK, rate ½, 10 codes. And if the channel gets better: 16-QAM, rate ¾, 10 codes?
+QPSK, rate ½, 10 codes. And if the channel gets better: 16-QAM, rate ¾, 10 codes? [[احسب السرعة في الحالتين.]]
 !hint Use the formula twice. The power stays the same, only the speed changes.
-!ar عوض مرتين. لاحظ إن الـ power ثابت والسرعة هي اللي بتتغير.
+!ar عوض مرتين. القدرة ثابتة والسرعة هي اللي بتتغير.
 ---
-1. One QPSK ½ code: $\dfrac{3.84(2)(0.5)}{16}=0.24$ Mb/s
-2. 10 codes: $\mathbf{2.4}$ Mb/s
-3. One 16-QAM ¾ code: $\dfrac{3.84(4)(0.75)}{16}=0.72$ Mb/s, 10 codes: $\mathbf{7.2}$ Mb/s
+1. One QPSK ½ code: $\dfrac{3.84(2)(0.5)}{16}=0.24$ Mb/s [[سرعة كود واحد بـ QPSK.]]
+2. 10 codes: $\mathbf{2.4}$ Mb/s [[اضرب في 10 أكواد.]]
+3. One 16-QAM ¾ code: $\dfrac{3.84(4)(0.75)}{16}=0.72$ Mb/s, 10 codes: $\mathbf{7.2}$ Mb/s [[كود واحد بـ 16-QAM، وبعدين 10 أكواد.]]
 :::
 !do hsdpa
 ::: mcq
-Q: Which HSDPA scheduler is the fairest in time but ignores the channel?
+Q: Which HSDPA scheduler is the fairest in time but ignores the channel? [[أنهي مجدول الأعدل في الوقت بس مش بيبص على القناة؟]]
 * Round Robin
 - Max SIR
 - Proportional Fair
 - H-ARQ
-> Each in turn.
-Q: The TTI of HSDPA is...
+> Each in turn. [[كل واحد بدوره.]]
+Q: The TTI of HSDPA is... [[الـ TTI في HSDPA...]]
 * 2 ms
 - 10 ms
 - 20 ms
 - 0.5 ms
-> Shorter, so it follows the channel faster.
-Q: H-ARQ with soft combining means...
-- the phone deletes a wrong packet
-* the phone keeps the wrong packet and adds the new copy to it
-- the RNC sends everything twice
-- there is no error correction
-> Two bad copies together can make one good packet.
-Q: HSDPA follows a bad channel by...
-- raising the power
-* lowering the rate (QPSK, more protection)
-- using a longer TTI
-- changing the scrambling code
-> The power stays the same. The phone reports the channel with the CQI.
+> Shorter, so it follows the channel faster. [[أقصر، فبيلحق القناة أسرع.]]
+Q: H-ARQ with soft combining means... [[H-ARQ مع الدمج معناه...]]
+- the phone deletes a wrong packet [[الموبايل يمسح الحزمة الغلط]]
+* the phone keeps the wrong packet and adds the new copy to it [[الموبايل يحتفظ بالحزمة الغلط ويجمع عليها النسخة الجديدة]]
+- the RNC sends everything twice [[الـ RNC يبعت كل حاجة مرتين]]
+- there is no error correction [[مفيش تصحيح أخطاء]]
+> Two bad copies together can make one good packet. [[نسختين وحشين مع بعض ممكن يعملوا واحدة سليمة.]]
+Q: HSDPA follows a bad channel by... [[HSDPA بيتعامل مع القناة الوحشة بـ...]]
+- raising the power [[زيادة القدرة]]
+* lowering the rate (QPSK, more protection) [[تقليل السرعة (QPSK وحماية أكتر)]]
+- using a longer TTI [[TTI أطول]]
+- changing the scrambling code [[تغيير كود الخلط]]
+> The power stays the same. The phone reports the channel with the CQI. [[القدرة ثابتة. والموبايل بيبلغ عن القناة بالـ CQI.]]
 :::
 
 === lec5 | lectures | Chapter 5 | LTE (4G) and LTE-Advanced | Chapter 5, 61 slides, and the older version of 67 slides
 ## The road to 4G
-!ar **LTE** كله packets و IP، ومفيش مكالمات circuit. نزول 300 Mb/s وطلوع 75.
-!ar الـ bandwidth: 1.4 أو 3 أو 5 أو 10 أو 15 أو 20 MHz. نزول **OFDMA** وطلوع **SC-FDMA** عشان البطارية.
-!ar **LTE-A** زود: carrier aggregation لحد 100 MHz، و MIMO 8×8، و relay، و CoMP.
-| | GSM | GPRS | EDGE | UMTS | HSDPA | HSPA+ | LTE | LTE-A |
-|---|---|---|---|---|---|---|---|---|
-| G | 2 | 2.5 | 2.75 | 3 | 3.5 | 3.9 | 4 | 4 |
-| Peak | 9.6 k | 171.2 k | 384 k | 2 M | 14.4 M | 42 to 84 M | **300 M** | **1 G** |
+!ar **الطريق للجيل الرابع (LTE)**
+### 1. Why a new system [[ليه نظام جديد]]
+People wanted Internet, not only calls. LTE throws away the circuit part: everything is an **IP packet**, even speech. That makes the network simple and fast. [[الناس عايزة إنترنت مش مكالمات بس. الـ LTE شال جزء الدوائر: كل حاجة **حزمة IP**، حتى الصوت. فالشبكة بقت بسيطة وسريعة.]]
 
-LTE = **3GPP Release 8**, LTE-A = **Release 10**.
-::: rule LTE targets
-All-IP, packet only · 300 Mb/s down, 75 up (one slide says 150) in 20 MHz · latency below 5 ms (below 10 in another table) · bandwidth **1.4, 3, 5, 10, 15, 20 MHz** · MIMO 4×4 · best at 0 to 15 km/h, works to 350 or 500 km/h · FDD (25 bands) and TDD (11 bands, numbers 33 to 43)
-Downlink **OFDMA**, uplink **SC-FDMA**. Security: EPS-AKA, AES and SNOW 3G, GUTI hides the IMSI, IPsec.
+LTE is **3GPP Release 8**. LTE-Advanced is **Release 10**. [[الـ LTE هو **Release 8**، والـ LTE-Advanced هو **Release 10**.]]
+### 2. The words [[الكلمات]]
+::: sym
+LTE | Long term evolution: the 4G of 3GPP | التطور طويل المدى: الـ 4G
+LTE-A | LTE-Advanced | الـ LTE المتقدم
+OFDMA | Orthogonal frequency division multiple access: the LTE downlink | وصول متعدد بتقسيم التردد المتعامد: النازل في LTE
+SC-FDMA | Single-carrier frequency division multiple access: the LTE uplink | وصول متعدد بتقسيم التردد بحامل واحد: الصاعد في LTE
+PAPR | Peak to average power ratio: how high the peaks are | نسبة القمة إلى المتوسط في القدرة: القمم عالية قد إيه
+MIMO | Multiple input multiple output: several antennas at both sides | مداخل ومخارج متعددة: كذا هوائي في الناحيتين
+Latency | Delay: time until the packet arrives | التأخير: الوقت لحد ما الحزمة توصل
+CoMP | Coordinated multipoint: several towers serve one user together | نقاط متعددة منسقة: كذا برج يخدموا مستخدم واحد
+ICIC | Inter-cell interference coordination | تنسيق التداخل بين الخلايا
+GUTI | Globally unique temporary identity: it hides the IMSI | هوية مؤقتة فريدة: بتخبي الـ IMSI
 :::
-**LTE-Advanced adds**: carrier aggregation (5 carriers = **100 MHz**), MIMO 8×8 down and 4×4 up, relay nodes, **CoMP** (several base stations work together), small cells (HetNet), ICIC and eICIC. 1 Gb/s down, 500 Mb/s up.
+### 3. The targets of LTE [[أهداف LTE]]
+| Target [[الهدف]] | Value [[القيمة]] |
+|---|---|
+| **Peak speed in 20 MHz** [[أقصى سرعة في 20 MHz]] | 300 Mb/s down, 75 Mb/s up [[300 نازل و 75 صاعد]] |
+| **Latency** [[التأخير]] | below 5 ms [[أقل من 5 ms]] |
+| **Bandwidth** [[عرض النطاق]] | **1.4, 3, 5, 10, 15, 20 MHz** |
+| **Antennas** [[الهوائيات]] | MIMO up to 4×4 [[لحد 4×4]] |
+| **Movement** [[الحركة]] | best at 0 to 15 km/h, works up to 350 or 500 km/h [[الأحسن من 0 لـ 15 km/h، وشغال لحد 350 أو 500]] |
+| **Duplex** [[الازدواج]] | FDD (25 bands) and TDD (11 bands) [[FDD بـ 25 نطاق و TDD بـ 11 نطاق]] |
+| **Access** [[الوصول]] | **OFDMA** down, **SC-FDMA** up [[OFDMA نازل و SC-FDMA صاعد]] |
 
+One slide says 150 Mb/s up, and another table says latency below 10 ms. [[سلايد كاتب 150 Mb/s صاعد، وجدول تاني كاتب تأخير أقل من 10 ms.]]
+### 4. Why the uplink is different [[ليه الصاعد مختلف]]
+1. OFDMA adds many carriers, so sometimes they all peak together. The **PAPR** is high. [[الـ OFDMA بيجمع حوامل كتير، فساعات قممهم تيجي مع بعض. يعني الـ **PAPR** عالي.]]
+2. A high PAPR needs a large amplifier that wastes energy. That is fine in a tower, not in a phone. [[PAPR عالي محتاج مكبر كبير بيضيع طاقة. ده عادي في البرج، مش في الموبايل.]]
+3. **SC-FDMA** has a lower PAPR, so the battery of the phone lives longer. [[**SC-FDMA** الـ PAPR بتاعه أقل، فبطارية الموبايل تعيش أكتر.]]
+### 5. LTE-Advanced: more of everything [[LTE-Advanced: أكتر من كل حاجة]]
+- **Carrier aggregation**: up to five carriers of 20 MHz work as one of **100 MHz**. [[**تجميع الحوامل (carrier aggregation):** لحد 5 حوامل كل واحد 20 MHz يشتغلوا كأنهم واحد **100 MHz**.]]
+- **More antennas**: MIMO 8×8 down and 4×4 up. [[**هوائيات أكتر:** MIMO لحد 8×8 نازل و 4×4 صاعد.]]
+- **Relay nodes**: small stations that bring the signal to the edge of the cell. [[**محطات ترحيل (relay):** محطات صغيرة بتوصل الإشارة لحافة الخلية.]]
+- **CoMP**: several base stations serve one user together, so an interferer becomes a helper. [[**CoMP:** كذا برج يخدموا مستخدم واحد، فاللي كان بيعمل تداخل يبقى بيساعد.]]
+- **HetNet with ICIC**: small cells inside big ones, with rules that keep them from disturbing each other. HetNet means heterogeneous network. [[**HetNet مع ICIC:** خلايا صغيرة جوه الكبيرة، مع قواعد تمنعهم يشوشوا على بعض. HetNet يعني شبكة غير متجانسة.]]
+
+**Speed of LTE-Advanced:** 1 Gb/s down and 500 Mb/s up. Spectral efficiency: 3 bit/s/Hz down and 1.5 up. [[**سرعة LTE-Advanced:** 1 Gb/s نازل و 500 Mb/s صاعد. وكفاءة الطيف 3 bit/s/Hz نازل و 1.5 صاعد.]]
+### 6. All speeds in one table [[كل السرعات في جدول واحد]]
+| System [[النظام]] | Generation [[الجيل]] | Peak [[أقصى سرعة]] |
+|---|---|---|
+| GSM | 2 | 9.6 kb/s |
+| GPRS | 2.5 | 171.2 kb/s |
+| EDGE | 2.75 | 384 kb/s |
+| UMTS | 3 | 2 Mb/s |
+| HSDPA | 3.5 | 14.4 Mb/s |
+| HSPA+ | 3.9 | 42 to 84 Mb/s [[من 42 لـ 84]] |
+| **LTE** | 4 | **300 Mb/s** |
+| **LTE-A** | 4 | **1 Gb/s** |
+### 7. Security and the other family [[الأمان والعيلة التانية]]
+| Security [[الأمان]] | With [[بـ]] |
+|---|---|
+| mutual authentication [[تحقق متبادل]] | EPS-AKA |
+| encryption [[تشفير]] | AES, SNOW 3G |
+| integrity: nobody changed the message [[سلامة الرسالة: محدش غيرها]] | EIA1, EIA2 |
+| hide the IMSI [[إخفاء الـ IMSI]] | **GUTI** |
+| links inside the network [[الوصلات جوه الشبكة]] | IPsec |
+
+**The other family is IEEE:** WiFi (802.11) and WiMAX (802.16). LTE was 3GPP's answer to WiMAX. [[**العيلة التانية IEEE:** الـ WiFi (802.11) والـ WiMAX (802.16). الـ LTE كان رد 3GPP على WiMAX.]]
+
+| WiFi | 802.11 | b | a | g |
+|---|---|---|---|---|
+| GHz | 2.4 | 2.4 | 5 | 2.4 |
+| Mb/s | 2 | 11 | 54 | 54 |
+
+WiMAX started with 30 to 40 Mb/s and later reached 1 Gb/s for fixed stations. [[الـ WiMAX بدأ بـ 30 لـ 40 Mb/s، وبعدين وصل 1 Gb/s للمحطات الثابتة.]]
+!end
 ::: mcq
-Q: LTE uplink uses...
+Q: LTE uplink uses... [[الصاعد في LTE بيستخدم...]]
 - OFDMA
 * SC-FDMA
 - WCDMA
 - TDMA
-> A single carrier keeps the peak power low for the phone.
-Q: Carrier aggregation in LTE-A gives at most...
+> A single carrier keeps the peak power low for the phone. [[الحامل الواحد بيخلي قمة القدرة قليلة على الموبايل.]]
+Q: Carrier aggregation in LTE-A gives at most... [[تجميع الحوامل في LTE-A بيدي لحد...]]
 - 20 MHz
 - 40 MHz
 * 100 MHz
 - 1 GHz
-> Five carriers of 20 MHz.
-Q: LTE is 3GPP Release...
+> Five carriers of 20 MHz. [[5 حوامل كل واحد 20 MHz.]]
+Q: LTE is 3GPP Release... [[الـ LTE هو Release رقم...]]
 - 5
 * 8
 - 10
 - 15
-> LTE-Advanced is Release 10.
+> LTE-Advanced is Release 10. [[الـ LTE-Advanced هو Release 10.]]
 :::
 
 ## Architecture (learn this drawing)
-!ar **الرسمة أبسط من 3G:** UE ← eNB ← الـ EPC. **مفيش RNC**، الشغل كله راح للـ eNB.
-!ar **MME** للتحكم. **HSS** بياناتك. **S-GW** طريق الداتا. **P-GW** الباب للإنترنت وبيديك الـ IP.
-!ar **الوصلات:** X2 بين الـ eNBs. S1 بين الـ eNB والـ core.
+!ar **بناء شبكة LTE (احفظ الرسمة)**
+### 1. Learn the path first [[احفظ الطريق الأول]]
 !fig lte | Two parts only: E-UTRAN (just eNBs) and the EPC. There is no RNC: its work moved to the eNB.
-| Block [[المربع]] | Job [[الشغل]] |
-|---|---|
-| **eNB** | all radio work: admission, resources, handover, ciphering |
-| **MME** | control plane: authentication, bearers, tracking the idle UE |
-| **HSS** | the subscriber database (the old HLR) |
-| **S-GW** | user data: routing, anchor for handover between eNBs and to 2G, 3G |
-| **P-GW** | door to the Internet: gives the **IP address**, QoS, anchor for WiFi |
+!ar جزئين بس: E-UTRAN (كله eNBs) والـ EPC. مفيش RNC، شغله راح للـ eNB.
 
-Interfaces: **X2** eNB to eNB · **S1** eNB to EPC (S1-MME control, S1-U user) · LTE-Uu radio · S6a MME to HSS · S11 MME to S-GW · S5 S-GW to P-GW · SGi to the Internet.
-| UE state | IP address | Position known to |
+There are two roads. This is the key to the drawing. [[فيه طريقين، وده مفتاح الرسمة.]]
+
+1. **User data** (solid line): phone → **eNB** → **S-GW** → **P-GW** → Internet. [[**البيانات** (خط متصل): الموبايل ← **eNB** ← **S-GW** ← **P-GW** ← الإنترنت.]]
+2. **Control** (dashed line): eNB → **MME** → **HSS**. [[**التحكم** (خط متقطع): eNB ← **MME** ← **HSS**.]]
+
+The MME checks who you are and knows where you are, but it never touches your data. [[الـ MME بيتأكد انت مين وعارف انت فين، بس عمره ما بيلمس بياناتك.]]
+### 2. Every block: name and job [[كل مربع: اسمه وشغلته]]
+::: sym
+UE | User equipment: the phone | جهاز المستخدم: الموبايل
+eNB | Evolved Node B: the tower. It does all the radio work | الـ Node B المطور: البرج. بيعمل شغل الراديو كله
+E-UTRAN | Evolved UMTS terrestrial radio access network: all the eNBs | شبكة الوصول الراديوي المطورة: كل الـ eNBs
+EPC | Evolved packet core: the core network | قلب الحزم المطور: قلب الشبكة
+MME | Mobility management entity: authentication, connections, and where the phone is | وحدة إدارة الحركة: التحقق والاتصالات ومكان الموبايل
+HSS | Home subscriber server: the data of all subscribers, like the HLR | خادم المشتركين: بيانات كل المشتركين، زي الـ HLR
+S-GW | Serving gateway: routes your data. It is the fixed point when you move between eNBs | بوابة الخدمة: بتوجه بياناتك. وهي النقطة الثابتة لما تتنقل بين الـ eNBs
+P-GW | Packet data network gateway: the door to the Internet. It gives you the **IP address** | بوابة شبكة الحزم: باب الإنترنت. بتديك **عنوان IP**
+PDN | Packet data network, for example the Internet | شبكة حزم البيانات، زي الإنترنت
+QoS | Quality of service | جودة الخدمة
+:::
+**Jobs of the eNB:** admission control, giving resources, handover, ciphering, broadcast, header compression, sending lost packets again. [[**شغل الـ eNB:** التحكم في القبول، وتوزيع الموارد، والنقل، والتشفير، والإذاعة، وضغط العناوين، وإعادة إرسال الحزم الضايعة.]]
+
+**Jobs of the gateways:** the S-GW also connects 2G and 3G and collects data for charging. The P-GW also controls the QoS and is the fixed point for WiFi. [[**شغل البوابات:** الـ S-GW كمان بتوصل 2G و 3G وبتجمع بيانات الحساب. والـ P-GW كمان بتتحكم في جودة الخدمة وهي النقطة الثابتة للـ WiFi.]]
+### 3. The interfaces [[الوصلات]]
+| Interface [[الوصلة]] | Between [[بين]] |
+|---|---|
+| **LTE-Uu** | phone and eNB, the radio [[الموبايل والبرج، الراديو]] |
+| **X2** | eNB and eNB [[برج وبرج]] |
+| **S1** | eNB and EPC. S1-MME for control, S1-U for data [[البرج والقلب. S1-MME للتحكم و S1-U للبيانات]] |
+| **S6a** | MME and HSS |
+| **S11** | MME and S-GW |
+| **S5** | S-GW and P-GW |
+| **SGi** | P-GW and Internet [[P-GW والإنترنت]] |
+
+Learn **X2** and **S1** first. They are the ones that the questions ask about. [[احفظ **X2** و **S1** الأول. هما اللي عليهم الأسئلة.]]
+### 4. What is new against 3G [[إيه الجديد عن 3G]]
+- **No RNC.** Its work moved into the eNB. UMTS had four levels (Node B, RNC, SGSN, GGSN). LTE has two (eNB, gateway). That is why it is called **flat**, and it has less delay and less cost. [[**مفيش RNC:** شغله راح للـ eNB. الـ UMTS كان 4 مستويات، والـ LTE اتنين بس. عشان كده اسمها **شبكة مسطحة (flat)**، وتأخيرها وتكلفتها أقل.]]
+- **eNBs talk directly** over X2, for example to prepare a handover. [[**الـ eNBs بيكلموا بعض** على X2، مثلا عشان يجهزوا النقل.]]
+- **Handover in LTE is hard**: one eNB at a time. But it is prepared over X2, so it is very fast. [[**النقل في LTE صلب:** برج واحد في المرة. بس بيتجهز على X2 فبيبقى سريع جدا.]]
+### 5. Three states of the phone [[تلات حالات للموبايل]]
+| State of the phone [[حالة الموبايل]] | IP address [[عنوان IP]] | Who knows where it is [[مين عارف مكانه]] |
 |---|---|---|
-| Detached | no | nobody |
-| Idle | yes | a **tracking area** |
-| Active (connected) | yes | the **eNB** |
+| **Detached**: off or not registered [[منفصل: مقفول أو مش مسجل]] | no [[لأ]] | nobody [[محدش]] |
+| **Idle**: registered but quiet [[خامل: مسجل بس ساكت]] | yes [[أيوه]] | the network knows a **tracking area** [[الشبكة عارفة **منطقة التتبع**]] |
+| **Active**: sending data [[نشط: بيبعت بيانات]] | yes [[أيوه]] | the **eNB** knows the cell [[الـ **eNB** عارف الخلية]] |
+
+In idle the phone sleeps most of the time and wakes up to listen. This is **DRX**, discontinuous reception. To reach it, the network must page the tracking area. [[في الخمول الموبايل نايم معظم الوقت وبيصحى يسمع. ده اسمه **DRX**، استقبال متقطع. وعشان الشبكة توصله لازم تنادي في منطقة التتبع.]]
+
+An active phone can be **in sync** (sends and receives) or **out of sync** (only receives). [[الموبايل النشط ممكن يبقى **متزامن** (بيبعت ويستقبل) أو **مش متزامن** (بيستقبل بس).]]
 
 ::: easy A hotel
-eNB = the door of your floor. MME = the reception: checks who you are, knows where you are, never carries your bags. S-GW = the lift for the bags. P-GW = the street door: it gives you an address. HSS = the guest register.
-!ar eNB باب الدور بتاعك. MME الريسبشن: يعرف انت مين وفين، بس مش بيشيل شنط. S-GW أسانسير الشنط. P-GW باب الشارع وبيديك العنوان (IP). HSS دفتر النزلاء.
+eNB = the door of your floor. MME = the reception: it knows who and where you are, but never carries your bags. S-GW = the lift for the bags. P-GW = the street door: it gives you an address. HSS = the guest register. [[الـ eNB باب الدور بتاعك. الـ MME الريسبشن: عارف انت مين وفين بس مش بيشيل شنط. الـ S-GW أسانسير الشنط. الـ P-GW باب الشارع وبيديك العنوان. الـ HSS دفتر النزلاء.]]
 :::
+!end
 !app build lte
 ::: mcq
-Q: Which block gives the UE its IP address?
+Q: Which block gives the UE its IP address? [[أنهي مربع بيدي الموبايل عنوان IP؟]]
 - MME
 - S-GW
 * P-GW
 - HSS
-> P for the packet data network.
-Q: eNBs talk to each other through...
+> P for the packet data network. [[الـ P يعني شبكة حزم البيانات.]]
+Q: eNBs talk to each other through... [[الـ eNBs بيكلموا بعض عن طريق...]]
 - S1
 * X2
 - Iur
 - S6a
-> S1 goes to the core.
-Q: Which block only does control and never carries user data?
+> S1 goes to the core. [[الـ S1 رايح للقلب.]]
+Q: Which block only does control and never carries user data? [[أنهي مربع بيعمل تحكم بس وعمره ما بيشيل بيانات؟]]
 - S-GW
 - P-GW
 * MME
 - eNB
-> Its line in the drawing is dashed.
+> Its line in the drawing is dashed. [[خطه في الرسمة متقطع.]]
 :::
 
 ## Why OFDM
-!ar موجة واحدة سريعة رموزها قصيرة، فالنسخ المتأخرة بتخبط في اللي بعدها (ISI). الحل: **موجات كتير بطيئة** جنب بعض.
-!ar **orthogonal** يعني متداخلين في الرسمة بس مش بيأثروا على بعض، بشرط $\Delta f=\frac1{T_b}$. وده 15 kHz و 66.7 µs.
-!ar **Cyclic prefix:** نسخة من آخر الرمز بتتحط في أوله، بتمنع الـ ISI وتحافظ على الـ orthogonality.
-!ar **مسألة الـ IFFT:** 1 يبقى +1 و 0 يبقى −1، وبعدين 4 قوانين ثابتة.
-!app ofdm
-**One wide carrier**: short symbols, so delayed copies disturb the next symbol (**ISI**), and the channel is frequency selective: a heavy equaliser is needed.
-**Many narrow carriers**: each one is slow, long symbols, flat channel, simple receiver.
-::: rule Orthogonality
-$$\Delta f=\frac1{T_b}\qquad\Delta f=15\text{ kHz}\ \Rightarrow\ T_b=66.7\ \mu s\gg\text{delay spread (2 to 3 µs)}$$
-The spectra **overlap** but do not disturb each other: at the peak of one, all others are zero. So OFDM saves bandwidth against FDM.
-:::
-!fig ofdm | IFFT in the transmitter, FFT in the receiver. Learn the order.
-**Guard time** stops ISI. **Cyclic prefix** = a copy of the end of the symbol put in the guard time: it **keeps orthogonality** in multipath. Normal **4.68 µs** (5.2 for the first symbol), extended **16.67 µs**.
-**OFDM** gives users different **times** only. **OFDMA** gives them different times **and frequencies**.
+!ar **ليه OFDM: موجات كتير بطيئة**
+### 1. The enemy: delay spread [[العدو: انتشار التأخير]]
+1. The signal arrives on many paths, so copies of a symbol come 2 to 3 µs late. This is the **delay spread**. [[الإشارة بتوصل من مسارات كتير، فنسخ الرمز بتتأخر 2 لـ 3 µs. ده اسمه **انتشار التأخير (delay spread)**.]]
+2. In a fast system with one carrier a symbol is shorter than that. A 10 MHz carrier has symbols of only 0.1 µs. [[في نظام سريع بحامل واحد، الرمز أقصر من كده. حامل 10 MHz رمزه 0.1 µs بس.]]
+3. So the late copies fall into the following symbols. This is **ISI**, inter-symbol interference. [[فالنسخ المتأخرة بتقع على الرموز اللي بعدها. ده **ISI**، تداخل الرموز.]]
+### 2. The idea [[الفكرة]]
+Divide the fast stream into many slow streams, and send each on its own **subcarrier**. Each symbol is now much longer than the delay. [[قسّم التيار السريع لتيارات بطيئة كتير، وابعت كل واحد على **حامل فرعي (subcarrier)** لوحده. الرمز بقى أطول بكتير من التأخير.]]
 
-::: ex BPSK on 4 subcarriers {Chapter 5, example 5.1}
-Bits 1100 1110 1000. Find the time samples of each symbol.
----
-1. 1 → +1, 0 → −1. Symbols: $(1,1,-1,-1)$, $(1,1,1,-1)$, $(1,-1,-1,-1)$
-2. 4-point IFFT: $x(n)=\dfrac14\sum X(k)\,j^{nk}$
-3. $x(0)=\frac{X_0+X_1+X_2+X_3}4$, $\ x(1)=\frac{X_0+jX_1-X_2-jX_3}4$
-4. $x(2)=\frac{X_0-X_1+X_2-X_3}4$, $\ x(3)=\frac{X_0-jX_1-X_2+jX_3}4$
-5. Symbol 1: $\mathbf{0,\ 0.5+j0.5,\ 0,\ 0.5-j0.5}$
-6. Symbol 2: $\mathbf{0.5,\ j0.5,\ 0.5,\ -j0.5}$. Symbol 3: $\mathbf{-0.5,\ 0.5,\ 0.5,\ 0.5}$
-7. Receiver: S/P, FFT gives $(1,1,-1,-1)$, demodulate: **1100**
-:::
-::: watch Conjugate at the end
-The slides make the IFFT from an FFT graph: $x^*(n)=\text{FFT}(X^*/N)$. The output is the **conjugate**, so change the sign of $j$ once more. The transmitter slide forgets it for symbol 1 (it writes $0.5-j0.5$ first), but the receiver slide has the right order.
-:::
-::: ex QPSK on 4 subcarriers {Chapter 5, example 5.2}
-Bits 11 00 11 10, phases: 11 = π/4, 01 = 3π/4, 00 = 5π/4, 10 = 7π/4. The slide puts the **phases** into the IFFT.
----
-1. Pairs of bits become phases: $11\to\dfrac\pi4$, $00\to\dfrac{5\pi}4$, $11\to\dfrac\pi4$, $10\to\dfrac{7\pi}4$
-2. $x(0)=\dfrac14\left(\dfrac\pi4+\dfrac{5\pi}4+\dfrac\pi4+\dfrac{7\pi}4\right)=\dfrac14\cdot\dfrac{14\pi}4=\mathbf{\dfrac{7\pi}8}$
-3. $x(1)=\dfrac14\left(X_0-X_2+j(X_1-X_3)\right)=\dfrac14\left(0-j\dfrac\pi2\right)=\mathbf{-j\dfrac\pi8}$
-4. $x(2)=\dfrac14\left(X_0+X_2-X_1-X_3\right)=\dfrac14\left(\dfrac\pi2-3\pi\right)=\mathbf{-\dfrac{5\pi}8}$
-5. $x(3)=\dfrac14\left(X_0-X_2-j(X_1-X_3)\right)=\mathbf{+j\dfrac\pi8}$
-6. Receiver: the FFT gives the four phases back, and the table gives the bits **11 00 11 10**
-
-In a real system the complex points $e^{j\theta}$ go into the IFFT, not the angles.
-:::
+| One wide carrier [[حامل واحد عريض]] | Many narrow carriers [[حوامل ضيقة كتير]] |
+|---|---|
+| short symbols, much ISI [[رموز قصيرة و ISI كتير]] | long symbols, little ISI [[رموز طويلة و ISI قليل]] |
+| the channel is **frequency selective**: some parts fade, others do not [[القناة **بتختار ترددات**: أجزاء بتضعف وأجزاء لأ]] | each carrier sees a **flat** channel [[كل حامل شايف قناة **مسطحة**]] |
+| a complex equaliser [[معادِل معقد]] | almost no equaliser [[تقريبا من غير معادِل]] |
 
 ::: easy Many slow bikes instead of one fast car
-A fast car on a road with echoes crashes into its own echo. Many slow bikes carry the same load, and each one is so slow that the echo arrives while the same symbol is still running. The cyclic prefix is the waiting space at the start, where echoes can land without harm.
-!ar عربية واحدة سريعة بتخبط في صدى صوتها. عجل كتير بطيء بيشيل نفس الحمل، وكل واحد بطيء لدرجة إن الصدى بيوصل وهو لسه في نفس الرمز. والـ cyclic prefix هو مكان الانتظار في الأول.
+A fast car on a road with echoes crashes into its own echo. Many slow bikes carry the same load, and each one is so slow that the echo arrives while the same symbol is still running. [[عربية سريعة بتخبط في صدى صوتها. عجل كتير بطيء بيشيل نفس الحمل، وكل واحد بطيء لدرجة إن الصدى بيوصل وهو لسه في نفس الرمز.]]
 :::
-::: q Try it: four subcarriers
-BPSK, bits 1001. Find the four time samples.
-!hint Bits to +1 and −1, then the four formulas. Check that the FFT gives the symbols back.
-!ar الترتيب: حول الـ bits، وبعدين عوض في الأربع قوانين، وراجع إن الـ FFT بيرجع نفس الأرقام.
+### 3. Symbols of this part [[رموز الجزء ده]]
+::: sym
+$\Delta f$ | Distance between two subcarriers. The sign is delta, it means difference | المسافة بين حاملين فرعيين. العلامة دلتا، يعني فرق | kHz
+$T_b$ | Useful length of one OFDM symbol | الطول المفيد لرمز OFDM الواحد | µs
+$X(k)$ | Symbol on the subcarrier number $k$ (frequency side) | الرمز على الحامل الفرعي رقم $k$ (ناحية التردد) | none
+$x(n)$ | Time sample number $n$ (time side) | العينة الزمنية رقم $n$ (ناحية الزمن) | none
+$N$ | Number of subcarriers, the size of the FFT | عدد الحوامل الفرعية، وهو حجم الـ FFT | none
+$j$ | Imaginary unit: $j^2=-1$ | الوحدة التخيلية: $j^2=-1$ | none
+FFT | Fast Fourier transform: from time to frequency | تحويل فورييه السريع: من الزمن للتردد | 
+IFFT | Inverse FFT: from frequency to time | عكس تحويل فورييه السريع: من التردد للزمن | 
+CP | Cyclic prefix: a copy of the end of the symbol, put at the start | بادئة دورية: نسخة من آخر الرمز بتتحط في أوله | 
+:::
+### 4. Orthogonal: they overlap but do not disturb [[متعامد: متداخلين بس مش بيأثروا على بعض]]
+::: rule Orthogonality
+$$\Delta f=\frac1{T_b}\qquad\Delta f=15\text{ kHz}\ \Rightarrow\ T_b=66.7\ \mu s$$
+66.7 µs is much longer than the delay spread of 2 to 3 µs. [[66.7 µs أطول بكتير من التأخير (2 لـ 3 µs).]]
+:::
+At the peak of one subcarrier all the others are zero. So the spectra may **overlap**, and OFDM saves almost half of the band against FDM. [[عند قمة أي حامل فرعي، كل الباقي بصفر. فالأطياف ينفع **تتداخل**، والـ OFDM بيوفر تقريبا نص النطاق مقارنة بـ FDM.]]
+### 5. Cyclic prefix [[البادئة الدورية CP]]
+1. Put a **guard time** before every symbol. Late copies fall into it, and the receiver throws it away. So there is no ISI. [[حط **زمن حماية** قبل كل رمز. النسخ المتأخرة بتقع فيه، والمستقبِل يرميه. فمفيش ISI.]]
+2. Do not leave it empty. Fill it with a **copy of the end of the symbol**. This is the cyclic prefix. [[متسيبوش فاضي. املاه بـ**نسخة من آخر الرمز**. ده الـ cyclic prefix.]]
+3. With a copy, the receiver always sees complete periods of each subcarrier. So they **stay orthogonal**. [[مع النسخة، المستقبِل دايما يشوف دورات كاملة من كل حامل فرعي. فيفضلوا **متعامدين**.]]
+
+Normal CP: **4.68 µs** (5.2 µs for the first symbol of a slot). Extended CP: **16.67 µs**, for very large cells. [[الـ CP العادي **4.68 µs** (و 5.2 لأول رمز في الفترة). والممتد **16.67 µs** للخلايا الكبيرة جدا.]]
+### 6. The chain, in order [[السلسلة بالترتيب]]
+!fig ofdm | IFFT in the transmitter, FFT in the receiver. Learn the order.
+!ar الـ IFFT في المرسِل والـ FFT في المستقبِل. احفظ الترتيب.
+
+1. **Transmitter:** bits → mapping → serial to parallel (S/P) → **IFFT** → parallel to serial (P/S) → add CP → send. [[**المرسِل:** bits، وبعدين تحويل لرموز، وبعدين من توالي لتوازي (S/P)، وبعدين **IFFT**، وبعدين من توازي لتوالي (P/S)، وبعدين زود CP، وابعت.]]
+2. **Receiver:** remove CP → S/P → **FFT** → P/S → bits. [[**المستقبِل:** شيل CP، وبعدين S/P، وبعدين **FFT**، وبعدين P/S، وبعدين bits.]]
+
+**Why the IFFT?** Nobody builds 1200 oscillators. The IFFT calculates the sum of all subcarriers in one step. [[**ليه IFFT؟** محدش هيعمل 1200 مذبذب. الـ IFFT بيحسب مجموع كل الحوامل الفرعية في خطوة واحدة.]]
+
+**OFDM or OFDMA?** OFDM gives users different **times** only. OFDMA gives them different times **and frequencies**. [[**OFDM ولا OFDMA؟** الـ OFDM بيدي المستخدمين **أوقات** مختلفة بس. والـ OFDMA أوقات **وترددات** مختلفة.]]
+
+**Weak points:** high PAPR, and it needs exact frequency and timing. A small frequency error destroys the orthogonality. This is **ICI**, inter-carrier interference. [[**العيوب:** PAPR عالي، ومحتاج تردد وتوقيت مظبوطين. غلطة صغيرة في التردد تبوظ التعامد. ده اسمه **ICI**، تداخل بين الحوامل.]]
+### 7. The IFFT by hand, 4 subcarriers [[الـ IFFT بإيدك، 4 حوامل فرعية]]
+1. Change bits to symbols. BPSK: 1 → +1, 0 → −1. [[حوّل الـ bits لرموز. في BPSK: الـ 1 يبقى +1، والـ 0 يبقى −1.]]
+2. Put them in these four formulas: [[عوض بيهم في الأربع قوانين دول:]]
+
+::: rule 4-point IFFT
+$$x(0)=\frac{X_0+X_1+X_2+X_3}4\qquad x(1)=\frac{X_0+jX_1-X_2-jX_3}4$$
+$$x(2)=\frac{X_0-X_1+X_2-X_3}4\qquad x(3)=\frac{X_0-jX_1-X_2+jX_3}4$$
+They come from $x(n)=\dfrac14\sum X(k)\,j^{nk}$. [[القوانين دي جاية من $x(n)=\dfrac14\sum X(k)\,j^{nk}$.]]
+:::
+::: ex BPSK on 4 subcarriers {Chapter 5, example 5.1}
+Bits 1100 1110 1000. Find the time samples of each symbol. [[هات العينات الزمنية لكل رمز.]]
 ---
-1. $X=(1,-1,-1,1)$
-2. $x(0)=\frac{1-1-1+1}4=\mathbf0$
-3. $x(1)=\frac{X_0+jX_1-X_2-jX_3}4=\frac{1-j+1-j}4=\mathbf{0.5-0.5j}$
-4. $x(2)=\frac{1+1-1-1}4=\mathbf0$
-5. $x(3)$ is the conjugate of $x(1)$: $\mathbf{0.5+0.5j}$
+1. 1 → +1, 0 → −1. Symbols: $(1,1,-1,-1)$, $(1,1,1,-1)$, $(1,-1,-1,-1)$ [[كل 4 bits رمز OFDM واحد.]]
+2. Symbol 1: $x(0)=\dfrac{1+1-1-1}4=0$, $\ x(1)=\dfrac{1+j+1+j}4=0.5+j0.5$ [[أول عينتين من الرمز الأول.]]
+3. Symbol 1: $x(2)=\dfrac{1-1-1+1}4=0$, $\ x(3)=\dfrac{1-j+1-j}4=0.5-j0.5$ [[تاني عينتين.]]
+4. So symbol 1 is $\mathbf{0,\ 0.5+j0.5,\ 0,\ 0.5-j0.5}$ [[الرمز الأول كامل.]]
+5. In the same way, symbol 2 is $\mathbf{0.5,\ j0.5,\ 0.5,\ -j0.5}$ [[الرمز التاني بنفس الطريقة.]]
+6. Symbol 3 is $\mathbf{-0.5,\ 0.5,\ 0.5,\ 0.5}$ [[الرمز التالت.]]
+7. Receiver: S/P, then the FFT gives $(1,1,-1,-1)$, demodulate: **1100** [[المستقبِل: الـ FFT بيرجع نفس الرموز، وبعدين الـ bits.]]
+:::
+::: ex QPSK on 4 subcarriers {Chapter 5, example 5.2}
+Bits 11 00 11 10, phases: 11 = π/4, 01 = 3π/4, 00 = 5π/4, 10 = 7π/4. The slide puts the **phases** into the IFFT. [[السلايد بيحط **الزوايا** نفسها في الـ IFFT.]]
+---
+1. Pairs of bits become phases: $11\to\dfrac\pi4$, $00\to\dfrac{5\pi}4$, $11\to\dfrac\pi4$, $10\to\dfrac{7\pi}4$ [[كل 2 bits زاوية.]]
+2. $x(0)=\dfrac14\left(\dfrac\pi4+\dfrac{5\pi}4+\dfrac\pi4+\dfrac{7\pi}4\right)$ $=\dfrac14\cdot\dfrac{14\pi}4=\mathbf{\dfrac{7\pi}8}$ [[اجمع الأربعة واقسم على 4.]]
+3. $x(1)=\dfrac14\left(X_0-X_2+j(X_1-X_3)\right)$ $=\dfrac14\left(0-j\dfrac\pi2\right)=\mathbf{-j\dfrac\pi8}$ [[$X_0-X_2=0$، و $X_1-X_3=-\dfrac\pi2$.]]
+4. $x(2)=\dfrac14\left(X_0+X_2-X_1-X_3\right)$ $=\dfrac14\left(\dfrac\pi2-3\pi\right)=\mathbf{-\dfrac{5\pi}8}$ [[القانون التالت.]]
+5. $x(3)=\dfrac14\left(X_0-X_2-j(X_1-X_3)\right)$ $=\mathbf{+j\dfrac\pi8}$ [[القانون الرابع.]]
+6. Receiver: the FFT gives the four phases back, and the table gives the bits **11 00 11 10** [[المستقبِل: الـ FFT يرجع الزوايا، والجدول يرجع الـ bits.]]
+
+In a real system the complex points $e^{j\theta}$ go into the IFFT, not the angles. [[في الحقيقة اللي بيدخل الـ IFFT هو النقط المركبة $e^{j\theta}$ مش الزوايا.]]
+:::
+### 8. The FFT graph, if the question asks to draw [[رسمة الـ FFT لو السؤال طالبها]]
+!fig fft4 | For the IFFT: take the conjugate of X, divide by 4, go through this graph, and take the conjugate again.
+!ar للـ IFFT: خد مرافق X، واقسم على 4، وعدّي في الرسمة دي، وخد المرافق تاني.
+
+1. Write the inputs in **bit-reversed order**: 0, 2, 1, 3. [[اكتب الدخل بترتيب **معكوس الـ bits**: 0، 2، 1، 3.]]
+2. First stage: add and subtract the pairs (0, 2) and (1, 3). [[المرحلة الأولى: اجمع واطرح الأزواج.]]
+3. Multiply the last line by $W_4^{-1}=-j$. [[اضرب آخر خط في $-j$.]]
+4. Second stage: add and subtract again. [[المرحلة التانية: اجمع واطرح تاني.]]
+
+$W$ is the **twiddle factor**, a fixed rotation. **Conjugate** means: change the sign of $j$. [[$W$ اسمه **معامل الدوران (twiddle factor)**. و**المرافق (conjugate)** يعني اعكس إشارة $j$.]]
+
+::: watch Conjugate at the end
+If you make the IFFT from the FFT graph, the output is the **conjugate**. So change the sign of $j$ once more. The transmitter slide forgets it for symbol 1 (it writes $0.5-j0.5$ first), but the receiver slide has the right order. [[لو عملت الـ IFFT من رسمة الـ FFT، الخرج بيبقى **المرافق**. فاعكس إشارة $j$ مرة كمان. سلايد المرسِل ناسيها في الرمز الأول، وسلايد المستقبِل صح.]]
+:::
+For **8 points** the order is 0, 4, 2, 6, 1, 5, 3, 7, and there are three stages. The factors are $W_8^{-1}=\frac{1-j}{\sqrt2}$, $W_8^{-2}=-j$, $W_8^{-3}=\frac{-1-j}{\sqrt2}$. [[لـ **8 نقط** الترتيب 0، 4، 2، 6، 1، 5، 3، 7، وفيه 3 مراحل، والمعاملات هي دي.]]
+
+**LTE downlink:** the bits of each user are modulated separately. Then **resource element mapping** puts each user on his own subcarriers before the IFFT. The phone uses the FFT, selects its own elements, estimates the channel, equalises and demodulates. [[**النازل في LTE:** الـ bits بتاعة كل مستخدم بتتضمن لوحدها. وبعدين **resource element mapping** بيحط كل مستخدم على حوامله قبل الـ IFFT. والموبايل بالـ FFT ياخد الجزء بتاعه، ويقدّر القناة، ويعادل، ويفك.]]
+!end
+!app ofdm
+::: q Try it: four subcarriers
+BPSK, bits 1001. Find the four time samples. [[هات الأربع عينات الزمنية.]]
+!hint Bits to +1 and −1, then the four formulas. Check that the FFT gives the symbols back.
+!ar حول الـ bits لـ +1 و −1، وبعدين عوض في الأربع قوانين، وراجع إن الـ FFT بيرجع نفس الرموز.
+---
+1. Symbols: $X=(1,-1,-1,1)$ [[حوّل الـ bits.]]
+2. $x(0)=\frac{1-1-1+1}4=\mathbf0$ [[القانون الأول.]]
+3. $x(1)=\frac{X_0+jX_1-X_2-jX_3}4$ $=\frac{1-j+1-j}4=\mathbf{0.5-0.5j}$ [[القانون التاني.]]
+4. $x(2)=\frac{1+1-1-1}4=\mathbf0$ [[القانون التالت.]]
+5. $x(3)$ is the conjugate of $x(1)$: $\mathbf{0.5+0.5j}$ [[الأخير هو مرافق $x(1)$، لأن الرموز حقيقية.]]
 :::
 !do ifft
 ::: mcq
-Q: The cyclic prefix is...
-- zeros after the symbol
-* a copy of the end of the symbol placed before it
-- the training sequence
-- the DC subcarrier
-> It keeps the carriers orthogonal.
-Q: Subcarrier spacing 15 kHz gives a useful symbol of...
+Q: The cyclic prefix is... [[الـ cyclic prefix هو...]]
+- zeros after the symbol [[أصفار بعد الرمز]]
+* a copy of the end of the symbol placed before it [[نسخة من آخر الرمز بتتحط قبله]]
+- the training sequence [[تسلسل التدريب]]
+- the DC subcarrier [[الحامل الفرعي في النص (DC)]]
+> It keeps the carriers orthogonal. [[بيخلي الحوامل متعامدة.]]
+Q: Subcarrier spacing 15 kHz gives a useful symbol of... [[مسافة 15 kHz بتدي رمز طوله المفيد...]]
 - 15 µs
 * 66.7 µs
 - 4.68 µs
 - 1 ms
 > $1/15000$.
-Q: OFDM saves bandwidth against FDM because...
-* the spectra overlap without disturbing each other
-- it uses fewer users
-- it has bigger guard bands
-- it sends less data
-> At the peak of one, all the others are zero.
-Q: The input order of the 4-point FFT graph is...
+Q: OFDM saves bandwidth against FDM because... [[الـ OFDM بيوفر عرض نطاق عن FDM لأن...]]
+* the spectra overlap without disturbing each other [[الأطياف متداخلة من غير ما تأثر على بعض]]
+- it uses fewer users [[مستخدمينه أقل]]
+- it has bigger guard bands [[مسافات الحماية أكبر]]
+- it sends less data [[بيبعت بيانات أقل]]
+> At the peak of one, all the others are zero. [[عند قمة أي واحد، الباقي كله بصفر.]]
+Q: The input order of the 4-point FFT graph is... [[ترتيب الدخل في رسمة FFT الـ 4 نقط...]]
 - 0, 1, 2, 3
 * 0, 2, 1, 3
 - 3, 2, 1, 0
 - 0, 3, 1, 2
-> Bit reversal: 00, 10, 01, 11.
+> Bit reversal: 00, 10, 01, 11. [[عكس الـ bits: 00 ثم 10 ثم 01 ثم 11.]]
 :::
 
 ## Resource grid and frame
-!ar **Resource block** = 12 subcarrier (180 kHz) في 0.5 ms = 84 مربع صغير (RE).
-!ar **الحل:** $RB=\frac{BW}{200\text{ kHz}}$ ← $\times12$ = subcarriers ← $\times$ bits ← $\times14000$ ← $\times$ (1 − overhead) ← $\times$ MIMO.
-!ar **1.4 MHz حالة خاصة** = 6 RB.
-!app grid
-!fig grid | Time to the right, frequency up. One small square is one resource element.
-::: rule Count
-$$\text{RB}=12\text{ subcarriers}\times0.5\text{ ms}=180\text{ kHz}\times7\text{ symbols}=84\text{ RE}\quad(72\text{ with extended CP})$$
-Frame **10 ms** = 10 subframes of **1 ms** = 20 slots of **0.5 ms** = 140 symbols (normal CP). The scheduler gives **pairs** of RBs (1 ms).
-RE carries 2, 4 or 6 bits (QPSK, 16-QAM, 64-QAM).
-:::
-| Bandwidth (MHz) | 1.4 | 3 | 5 | 10 | 15 | 20 |
-|---|---|---|---|---|---|---|
-| Resource blocks | 6 | 15 | 25 | 50 | 75 | 100 |
-| Subcarriers | 72 | 180 | 300 | 600 | 900 | 1200 |
-| Occupied (MHz) | 1.08 | 2.7 | 4.5 | 9 | 13.5 | 18 |
-| FFT size | 128 | 256 | 512 | 1024 | 1024 | 2048 |
+!ar **شبكة الموارد والإطار (هنا مسائل السرعة)**
+### 1. The picture [[الصورة]]
+Draw time to the right and frequency up. LTE cuts this area into small tiles. [[ارسم الزمن لليمين والتردد لفوق. الـ LTE بيقطع المساحة دي لمربعات صغيرة.]]
 
-(Real LTE uses FFT 1536 for 15 MHz. The slide table says 1024.)
-::: rule Resource block calculation (all except 1.4 MHz)
-$$RB=\frac{BW}{200\text{ kHz}}\qquad\text{subcarriers}=12RB\qquad BW_{occ}=\text{subcarriers}\times15\text{ kHz}\qquad\text{guard (each side)}=\frac{BW-BW_{occ}}2$$
-**1.4 MHz**: $N_{ref}=\lfloor1400/180\rfloor=7$, guard $=\dfrac{1400-(7-1)180}2=160$ kHz, occupied 1080 kHz, 6 RB, 72 subcarriers.
-:::
-::: ex Data rate {Older Chapter 5, last slide}
-20 MHz, 16-QAM, normal CP, 25% overhead. Rate with 1, 2×2 and 4×4 antennas? And 64-QAM with 4×4?
----
-1. $1200(4)=4800$ bits per symbol, 14 symbols per ms = 14000 per second
-2. Raw $=\mathbf{67.2}$ Mb/s, real $=67.2(0.75)=\mathbf{50.4}$ Mb/s
-3. 2×2: **100.8**, 4×4: **201.6** Mb/s
-4. 64-QAM, 4×4: $1200(6)(14000)(0.75)(4)=\mathbf{302.4}\approx300$ Mb/s
-:::
+!fig grid | Time to the right, frequency up. One small square is one resource element.
+!ar الزمن لليمين والتردد لفوق. كل مربع صغير هو resource element واحد.
 
 ::: easy A chessboard that costs money
-Rows are frequencies, columns are times. The operator buys the height of the board (MHz). Every square carries 2, 4 or 6 bits. Count the squares in one second, multiply by the bits: that is the rate. 14 columns pass in every millisecond, so 14000 in a second.
-!ar الصفوف ترددات والأعمدة وقت. كل مربع بيشيل 2 أو 4 أو 6 bits. عد المربعات في الثانية واضرب في الـ bits = السرعة. وفي كل 1 ms بيعدي 14 عمود، يعني 14000 في الثانية.
+Rows are frequencies, columns are times. The operator buys the height of the board (MHz). Every square carries 2, 4 or 6 bits. Count the squares in one second and multiply by the bits: that is the rate. [[الصفوف ترددات والأعمدة وقت. الشركة بتشتري ارتفاع اللوحة (MHz). كل مربع بيشيل 2 أو 4 أو 6 bits. عد المربعات في الثانية واضرب في الـ bits: دي السرعة.]]
 :::
-::: q Try it: rate of a 10 MHz carrier
-10 MHz, 16-QAM, 2×2 MIMO, 20% overhead. RBs, subcarriers, guard band, rate?
-!hint Blocks, subcarriers, bits, 14000, overhead, antennas.
-!ar امشي بالخطوات بالترتيب.
+### 2. Names and symbols [[الأسماء والرموز]]
+::: sym
+RE | Resource element: one subcarrier for one symbol, the smallest tile | عنصر الموارد: حامل فرعي واحد في زمن رمز واحد، أصغر مربع | 
+RB | Resource block: 12 subcarriers for one slot | كتلة الموارد: 12 حامل فرعي في فترة واحدة | 
+$BW$ | Bandwidth of the carrier | عرض نطاق الحامل | MHz
+$BW_{occ}$ | Occupied bandwidth: the part that is really used | العرض المشغول: الجزء المستخدم فعلا | MHz
+Guard | Empty space at each edge of the band | مساحة فاضية على كل طرف من النطاق | MHz
+Overhead | Part of the tiles that is not data: pilots and control | الجزء اللي مش بيانات: إشارات دليلية وتحكم | %
+MIMO layers | Number of streams sent at the same time: 1, 2 or 4 | عدد التيارات اللي بتتبعت مع بعض: 1 أو 2 أو 4 | 
+$N_{ref}$ | Helper number for the 1.4 MHz case | رقم مساعد لحالة 1.4 MHz | none
+$\lfloor\ \rfloor$ | Round down | قرب لتحت | 
+:::
+### 3. The time ladder [[سلم الزمن]]
+1. **Slot** = 0.5 ms = 7 symbols with normal CP (6 with extended). [[**الفترة (slot)** = 0.5 ms = 7 رموز مع CP العادي، و 6 مع الممتد.]]
+2. **Subframe** = 2 slots = **1 ms** = 14 symbols. [[**الإطار الفرعي (subframe)** = فترتين = **1 ms** = 14 رمز.]]
+3. **Frame** = 10 subframes = **10 ms** = 140 symbols. [[**الإطار (frame)** = 10 إطارات فرعية = **10 ms** = 140 رمز.]]
+4. So in one second there are $14\times1000=\mathbf{14000}$ symbols. With extended CP there are 12000. [[يبقى في الثانية **14000** رمز. ومع CP الممتد 12000.]]
+### 4. Count the tiles [[عد المربعات]]
+::: rule Count
+$$\text{RB}=12\times7=84\text{ RE}\qquad\text{extended CP: }12\times6=72\text{ RE}$$
+One RB is $12\times15=180$ kHz wide and 0.5 ms long. [[الـ RB عرضه 180 kHz وطوله 0.5 ms.]]
+
+One RE carries 2 bits (QPSK), 4 bits (16-QAM) or 6 bits (64-QAM). [[الـ RE بيشيل 2 bits مع QPSK، و 4 مع 16-QAM، و 6 مع 64-QAM.]]
+:::
+The scheduler gives **pairs** of RBs, so at least 1 ms. Each pair can have its own modulation and coding. [[المجدول بيدي **زوج** من الـ RBs، يعني 1 ms على الأقل. وكل زوج ممكن يبقى له تضمين وتشفير لوحده.]]
+### 5. From the bandwidth to the blocks [[من عرض النطاق لعدد الكتل]]
+::: rule Resource block calculation (all except 1.4 MHz)
+$$RB=\frac{BW}{200\text{ kHz}}\qquad\text{subcarriers}=12\times RB$$
+$$BW_{occ}=\text{subcarriers}\times15\text{ kHz}\qquad\text{guard}=\frac{BW-BW_{occ}}2$$
+The guard is on **each** side. [[الـ guard على **كل** ناحية.]]
+:::
+**Why 200 kHz and not 180?** The block is 180 kHz. The extra 20 kHz is its share of the guard bands. [[**ليه 200 kHz مش 180؟** الكتلة 180 kHz، والـ 20 الزيادة نصيبها من مسافات الحماية.]]
+
+| MHz | 1.4 | 3 | 5 | 10 | 15 | 20 |
+|---|---|---|---|---|---|---|
+| RB | 6 | 15 | 25 | 50 | 75 | 100 |
+| Subcarriers [[الحوامل الفرعية]] | 72 | 180 | 300 | 600 | 900 | 1200 |
+| Occupied [[المشغول]] | 1.08 | 2.7 | 4.5 | 9 | 13.5 | 18 |
+| Guard [[الحماية]] | 0.16 | 0.15 | 0.25 | 0.5 | 0.75 | 1 |
+| FFT | 128 | 256 | 512 | 1024 | 1024 | 2048 |
+
+Real LTE uses FFT 1536 for 15 MHz. The slide table says 1024. [[الـ LTE الحقيقي بيستخدم 1536 مع 15 MHz. جدول السلايد كاتب 1024.]]
+
+::: watch 1.4 MHz is special
+1. $N_{ref}=\lfloor1400/180\rfloor=7$ [[اقسم وقرب لتحت.]]
+2. Guard $=\dfrac{1400-(7-1)180}2=160$ kHz on each side [[مسافة الحماية على كل ناحية.]]
+3. Occupied: $1400-2(160)=1080$ kHz, so **6 RB** and 72 subcarriers [[المشغول 1080 kHz، يعني 6 كتل.]]
+:::
+### 6. From MHz to Mb/s [[من MHz لـ Mb/s]]
+1. RB = $BW\div200$ kHz. [[عدد الكتل.]]
+2. × 12: subcarriers. [[× 12 = الحوامل الفرعية.]]
+3. × bits of one RE: bits in one OFDM symbol. [[× عدد الـ bits = bits الرمز الواحد.]]
+4. × 14000: bits in one second. This is the **raw** rate. [[× 14000 = الـ bits في الثانية. دي السرعة **الخام**.]]
+5. × (1 − overhead): only the data. [[× (1 − الـ overhead) = البيانات بس.]]
+6. × MIMO layers. [[× عدد تيارات MIMO.]]
+
+::: ex Data rate {Older Chapter 5, last slide}
+20 MHz, 16-QAM, normal CP, 25% overhead. Rate with 1, 2×2 and 4×4 antennas? And 64-QAM with 4×4? [[السرعة مع هوائي واحد و 2×2 و 4×4؟ و 64-QAM مع 4×4؟]]
 ---
-1. $10000/200=\mathbf{50}$ RB, $50(12)=\mathbf{600}$ subcarriers
-2. Occupied: $600(15)=9$ MHz. Guard: $\frac{10-9}2=\mathbf{0.5}$ MHz on each side
-3. Raw: $600(4)(14000)=33.6$ Mb/s
-4. Overhead: $33.6(0.8)=26.9$ Mb/s
-5. 2×2: $\mathbf{53.8}$ Mb/s
+1. 20 MHz: $\dfrac{20000}{200}=100$ RB, $100(12)=1200$ subcarriers [[عدد الكتل والحوامل.]]
+2. $1200(4)=4800$ bits per symbol [[16-QAM يعني 4 bits.]]
+3. Raw: $4800(14000)=\mathbf{67.2}$ Mb/s [[السرعة الخام.]]
+4. Real: $67.2(0.75)=\mathbf{50.4}$ Mb/s [[اخصم 25%.]]
+5. 2×2: $50.4(2)=\mathbf{100.8}$ Mb/s, 4×4: $50.4(4)=\mathbf{201.6}$ Mb/s [[اضرب في عدد التيارات.]]
+6. 64-QAM, 4×4: $1200(6)(14000)(0.75)(4)=\mathbf{302.4}$ Mb/s, about 300 [[64-QAM يعني 6 bits. ومن هنا جت الـ 300.]]
+:::
+### 7. Extra details of the slides [[تفاصيل زيادة من السلايدات]]
+| Symbol length [[طول الرمز]] | CP | Whole symbol [[الرمز كله]] |
+|---|---|---|
+| normal, first in the slot [[عادي، أول رمز]] | 5.2 µs | 71.87 µs |
+| normal, the other six [[عادي، الستة الباقيين]] | 4.68 µs | 71.35 µs |
+| extended, all six [[ممتد، الستة كلهم]] | 16.67 µs | 83.33 µs |
+
+Check: $71.87+6(71.35)=500$ µs, which is one slot. [[تأكد: المجموع 500 µs، يعني فترة كاملة.]]
+
+- **Pilots** (reference signals) are known symbols spread over the grid. The receiver learns the channel from them. [[**الإشارات الدليلية (pilots):** رموز معروفة متوزعة على الشبكة. المستقبِل بيتعلم منها القناة.]]
+- **Sampling rate** = FFT size × 15 kHz. For 5 MHz: $512\times15=7.68$ MHz. Only 300 subcarriers carry data. The one in the centre (DC) is empty. [[**سرعة العينات** = حجم الـ FFT × 15 kHz. مع 5 MHz تبقى 7.68 MHz. و 300 حامل بس فيهم بيانات، واللي في النص (DC) فاضي.]]
+- **SFN** (system frame number) counts the frames from 0 to 1023. The slide writes 1103. [[**SFN** (رقم الإطار) بيعد من 0 لـ 1023. السلايد كاتب 1103.]]
+- **Error coding:** convolutional 1/3 for control, **turbo 1/3** for data. [[**تشفير الأخطاء:** convolutional 1/3 للتحكم، و **turbo 1/3** للبيانات.]]
+- The operator can move the centre frequency in steps of 100 kHz. [[الشركة تقدر تحرك التردد المركزي بخطوات 100 kHz.]]
+!end
+!app grid
+::: q Try it: rate of a 10 MHz carrier
+10 MHz, 16-QAM, 2×2 MIMO, 20% overhead. RBs, subcarriers, guard band, rate? [[هات عدد الكتل والحوامل ومسافة الحماية والسرعة.]]
+!hint Blocks, subcarriers, bits, 14000, overhead, antennas.
+!ar امشي بالترتيب: كتل، حوامل، bits، × 14000، overhead، هوائيات.
+---
+1. $10000/200=\mathbf{50}$ RB, $50(12)=\mathbf{600}$ subcarriers [[عدد الكتل والحوامل.]]
+2. Occupied: $600(15)=9$ MHz. Guard: $\frac{10-9}2=\mathbf{0.5}$ MHz on each side [[العرض المشغول ومسافة الحماية.]]
+3. Raw: $600(4)(14000)=33.6$ Mb/s [[السرعة الخام.]]
+4. Overhead: $33.6(0.8)=26.9$ Mb/s [[اخصم 20%.]]
+5. 2×2: $\mathbf{53.8}$ Mb/s [[اضرب في 2.]]
 :::
 !do rb
 !do rate
 ::: mcq
-Q: How many resource blocks in 10 MHz?
+Q: How many resource blocks in 10 MHz? [[كام كتلة موارد في 10 MHz؟]]
 * 50
 - 100
 - 25
 - 600
 > $10000/200$.
-Q: One resource element with 64-QAM carries...
+Q: One resource element with 64-QAM carries... [[عنصر موارد واحد مع 64-QAM بيشيل...]]
 - 2 bits
 - 4 bits
 * 6 bits
 - 64 bits
 > $\log_264$.
-Q: One resource block (normal CP) has how many resource elements?
+Q: One resource block (normal CP) has how many resource elements? [[كتلة موارد واحدة (CP عادي) فيها كام عنصر؟]]
 - 12
 - 72
 * 84
 - 180
 > $12\times7$.
-Q: The first symbol of a slot with normal CP is longer because...
-- it carries more bits
-* its cyclic prefix is 5.2 µs, not 4.68
-- its subcarriers are wider
-- it has no CP
-> 66.67 + 5.2 = 71.87 µs. Then the slot is exactly 0.5 ms.
+Q: The first symbol of a slot with normal CP is longer because... [[أول رمز في الفترة مع CP العادي أطول لأن...]]
+- it carries more bits [[بيشيل bits أكتر]]
+* its cyclic prefix is 5.2 µs, not 4.68 [[الـ cyclic prefix بتاعه 5.2 µs مش 4.68]]
+- its subcarriers are wider [[حوامله أعرض]]
+- it has no CP [[من غير CP]]
+> 66.67 + 5.2 = 71.87 µs. Then the slot is exactly 0.5 ms. [[وكده الفترة تبقى 0.5 ms بالظبط.]]
 :::
 
 === method | solve | How to solve any question | The same six moves, then the steps of every question type | Every chapter, sheet, quiz and the midterm

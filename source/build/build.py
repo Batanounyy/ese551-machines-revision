@@ -122,7 +122,7 @@ LABEL={'rule':'Rule','watch':'Watch out','tip':'Tip','idea':'Idea','easy':'In si
 ARR=lambda x:x.replace('←','\u200f←\u200f')
 def ltr(h):
     """Numbers with a unit keep their order inside Arabic: 5 MHz, not MHz 5."""
-    return ''.join(x if x.startswith('<') else re.sub(r'(?:[A-Za-z0-9](?:[A-Za-z0-9 /+×÷=−%°µ-]|[.,](?! ))*)?[A-Za-z0-9%°]',lambda m:f'<bdi dir="ltr"{" class=nb"*(len(m.group(0))<17)}>{m.group(0)}</bdi>' if re.search(r'\d',m.group(0)) and re.search(r'[^\d.,]',m.group(0)) else m.group(0),x) for x in re.split(r'(<span class="m.*?</span>|<code>.*?</code>|<[^>]+>|&\w+;)',h,flags=re.S) if x)
+    return ''.join(x if x.startswith('<') else re.sub(r'(?:(?<![\w)])[+−](?=\d))?(?:[A-Za-z0-9](?:[A-Za-z0-9 /+×÷=−%°µ-]|[.,](?! ))*)?[A-Za-z0-9%°]',lambda m:f'<bdi dir="ltr"{" class=nb"*(len(m.group(0))<17)}>{m.group(0)}</bdi>' if re.search(r'\d',m.group(0)) and re.search(r'[^\d.,]',m.group(0)) else m.group(0),x) for x in re.split(r'(<span class="m.*?</span>|<code>.*?</code>|<[^>]+>|&\w+;)',h,flags=re.S) if x)
 def mcq(ls,part=0):
     out='';cur=None;qs=[]
     for l in ls:
